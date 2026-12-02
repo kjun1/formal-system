@@ -12,7 +12,8 @@ Install Elan, then run `lake build`. The Lean version is pinned in `lean-toolcha
 - Structure: positive transitive closure, scope, acyclicity (A4), nested extraction, internal relationships.
 - Behavior: generic LTS, finite traces, reachability, invariant induction, observable trace projection, and a structure-dependent state carrier.
 - Composition: fixed synchronization product, strong simulation and bisimulation, congruence, and label hiding.
-- Dynamics: dependent configuration states, structural admissibility, state transfer, invariant preservation, dynamic simulation and cutover equivalence. See the roadmap.
+- Dynamics: dependent configuration states, structural admissibility, state transfer, invariant preservation, dynamic simulation and cutover equivalence.
+- Semantics: model/sentence satisfaction, specifications, satisfaction-preserving translation, assume–guarantee contracts, explicit realizability, and synchronized trace composition. See the roadmap.
 
 Raw models are separate from well-formed models and valid holarchies. Part-of points from part to whole; multiple parents are allowed. Only Part-of is required to be acyclic. Resolved historical references use the target time; Part-of is contemporaneous.
 

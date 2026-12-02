@@ -7,7 +7,7 @@ The framework separates domain concepts (Individual, Relationship) from mathemat
 | 1 | Core and Structure | Verified in PR #1, CI run 46887915594 |
 | 2 | Behavioral Theory | Verified in PR #2, CI run 46888337114 |
 | 3 | Compositional Theory | Verified in PR #3, CI run 46903347440 |
-| 4 | Dynamic Theory | Structure-indexed states, reconfiguration, state transfer, invariant preservation |
+| 4 | Dynamic Theory | Verified in PR #4, CI run 46906604056 |
 | 5 | Semantic Integration | Specifications, contracts, satisfaction, semantic preservation |
 | 6 | Extensions | Representation, management, design, decision, execution, evaluation |
 
