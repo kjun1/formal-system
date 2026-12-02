@@ -80,9 +80,9 @@ theorem concrete_conforms (s : CertifiedSystem A) :
 theorem concrete_invariant (s : CertifiedSystem A) (p : s.OuterState → Prop)
     (inv : s.outer.Invariant p) :
     s.inner.Invariant (fun x => p (s.project x)) := by
-  apply s.sound.invariant_transfer _ inv
-  intro x y he hp
-  exact he.symm ▸ hp
+  exact s.sound.invariant_transfer
+    (p := fun x => p (s.project x)) (q := p)
+    (fun _ _ he hp => he.symm ▸ hp) inv
 
 -- A public witness may be spurious. Nonvacuity of the implementation
 -- requires a concrete witness as a separate obligation.
