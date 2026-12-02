@@ -142,13 +142,15 @@ def identity (X : ModelOver sig) : Hom X X where
   mapKind := fun _ => rfl
   mapEndpoints := by
     intro q t es _ he
-    have h : es.map (fun e : X.Individual × X.Time => (e.1,e.2)) = es := by
-      induction es with
+    have h : ∀ xs : List (X.Individual × X.Time),
+        xs.map (fun e => (e.1,e.2)) = xs := by
+      intro xs
+      induction xs with
       | nil => rfl
-      | cons e es ih =>
+      | cons e xs ih =>
         cases e
         simp only [List.map_cons,ih]
-    rw [h]
+    rw [h es]
     exact he
   mapClassification := by
     intro x k t _ h
