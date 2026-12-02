@@ -4,7 +4,8 @@ import Lean.Util.CollectAxioms
 open Lean Elab Command
 
 -- Inspect the imported kernel environment, including private and generated
--- declarations, by module of origin rather than their spelling or namespace.
+-- safe declarations, by module of origin rather than spelling or namespace.
+-- Compiler-only unsafe roots are excluded; dependencies of safe roots are not.
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
@@ -16,7 +17,7 @@ run_cmd do
   for (n, info) in env.constants.toList do
     if let some idx := env.getModuleIdxFor? n then
       let modName := env.allImportedModuleNames[idx.toNat]!
-      if root.isPrefixOf modName then
+      if root.isPrefixOf modName && !info.isUnsafe then
         count := count + 1
         match info with
         | .thmInfo _ => theoremCount := theoremCount + 1
@@ -29,6 +30,6 @@ run_cmd do
             used := used.push dependency
   if count == 0 || theoremCount == 0 then
     throwError "No project declarations or theorems found"
-  logInfo m!"Kernel dependency audit: {count} declarations; {theoremCount} theorems"
+  logInfo m!"Kernel dependency audit: {count} safe declarations; {theoremCount} theorems"
   for dependency in used do
     logInfo m!"Used foundational dependency: {dependency}"
