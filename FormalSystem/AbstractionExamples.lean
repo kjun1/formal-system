@@ -34,7 +34,7 @@ theorem coupling_exact (y : Bool) :
     trivial
 
 theorem abstract_all (y : Bool) : correlation.composedAbstract allowed y :=
-  ⟨trivial,fun i => ⟨true,Or.inr rfl,rfl⟩⟩
+  ⟨trivial,fun _ => ⟨true,Or.inr rfl,rfl⟩⟩
 
 theorem concrete_true : image correlation.abstract (correlation.concrete allowed) true := by
   refine ⟨(true,true),⟨rfl,?_⟩,rfl⟩
