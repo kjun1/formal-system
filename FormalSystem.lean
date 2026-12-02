@@ -4,3 +4,6 @@ import FormalSystem.StructuralFacts
 import FormalSystem.Examples
 import FormalSystem.Behavior
 import FormalSystem.BehaviorExamples
+import FormalSystem.Simulation
+import FormalSystem.Composition
+import FormalSystem.CompositionExamples
