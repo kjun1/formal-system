@@ -26,3 +26,6 @@ import FormalSystem.DesignExamples
 import FormalSystem.Decision
 import FormalSystem.Control
 import FormalSystem.ControlExamples
+import FormalSystem.Assessment
+import FormalSystem.VerificationDependency
+import FormalSystem.AssessmentExamples

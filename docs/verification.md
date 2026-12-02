@@ -169,3 +169,24 @@ Purpose associations and goal choices are supplied by the domain, not derived fr
 | VO-DC12 | Concrete safe, nonempty controller and rejection of unauthorized decision | ControlExamples.hold_safe; hold_initial; hold_can_step; no_authorized_decision |
 
 Belief is a candidate-set predicate, not probabilistic confidence or fact. The feedback controller uses only its information state and observed action/observation labels; the actual state is used to define the plant semantics, not to select a control. The model assumes atomic rounds, observed action labels, a sound plant/observation abstraction and deterministic total memory update. Observation totality must be proved separately to avoid silently suppressing plant behavior. The safety proof requires environmental closure and all selected control choices to be safe; it does not synthesize a policy or ensure it is authorized unless separate action constraints are discharged. Nonblocking is one-step availability, not progress under fair scheduling. RobustPlan is finite open-loop termination in the modeled steps, not timed or contingent planning. Hierarchical control, resource budgets, probabilistic inference, causal model adequacy, general liveness and multi-agent adaptation are not covered. All new declarations require successful CI before acceptance.
+
+## Assessment Theory
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| VO-AS01 | Missing measurements are unknown; pass and fail require measured values and criteria | Assessment.unknown_iff; pass_iff; fail_iff |
+| VO-AS02 | Sound measurement interpretation justifies passing or failing a target property | Assessment.pass_sound; fail_sound |
+| VO-AS03 | Warranted evidence entails truth only under an explicit soundness condition | EvidenceModel.warranted_truth |
+| VO-AS04 | Verified obligations discharge applicable instances and have a witness only when applicable | VerificationObligation.discharge; verified_witness |
+| VO-AS05 | Tests imply universal verification with full coverage or adequate abstraction and representative coverage | VerificationObligation.verified_tests; verified_of_covered_tests; verified_of_abstract_tests |
+| VO-AS06 | Formal adequacy includes satisfiability; a model-level goal transfers to a target with sound context and goal reflection | Validation.goal_achievable; actual_goal |
+| VO-AS07 | Transitive dependency impact propagates and is monotone in the change set | VerificationDependency.footprint_trans; affected_propagates; affected_mono |
+| VO-AS08 | Absence of changes in a footprint is equivalent to agreement on that footprint | VerificationDependency.unaffected_iff_agrees |
+| VO-AS09 | Reuse requires semantic locality, agreement, and new applicability for conditional claims | VerificationDependency.reuse_of_agreement; reuse_if_unaffected; reuse_discharge |
+| VO-AS10 | Concrete sound measurement, covered abstract testing, sufficient design, indirect impact and safe reuse | AssessmentExamples.check_pass_sound; check_fail_sound; readings_distinguished; abstract_test_verification; adequate_design; indirect_impact; reuse_unrelated_change |
+| CE-31 | Accepted applicable supporting evidence need not be true | AssessmentExamples.acceptance_not_truth |
+| CE-32 | Passing a sample need not verify all models | AssessmentExamples.sample_not_verification |
+| CE-33 | Model goal satisfaction need not imply target goal satisfaction | AssessmentExamples.model_goal_not_actual_goal |
+| CE-34 | Unchanged recorded dependencies are insufficient for reuse if relevant dependencies are missing | AssessmentExamples.incomplete_dependency_not_safe; incomplete_dependency_not_local |
+
+Observation, measurement, criteria, and truth are separate. Unknown denotes missing measurement in this profile, not failure or a complete epistemic logic. Evidence soundness is a supplied obligation, not inferred from acceptance or provenance. Verification is relative to stated assumptions and model semantics; formal adequacy cannot establish stakeholder intent or empirical model validity. The dependency graph points from dependent to prerequisite and includes the root in its footprint. The reuse theorem assumes a fixed graph and claim, complete semantic dependencies through LocalClaim, and equality on the footprint. Changing the graph, semantics, claims or proof assumptions must be modeled explicitly; absence of recorded links does not establish completeness. Affected denotes a candidate for review, not a proven failure. This is logical reuse of a proposition, not a Lean proof-cache implementation or an algorithm for extracting all proof dependencies. All new declarations require successful CI before acceptance.

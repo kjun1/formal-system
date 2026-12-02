@@ -17,7 +17,8 @@ Install Elan, then run `lake build`. The Lean version is pinned in `lean-toolcha
 - Representation: partial decoding, lossless and observational reconstruction, transcoding, ordered event replay and delta history.
 - Management: version identity and lineage, revisions and provenance, configuration projection, preserving migrations, and consistency repair.
 - Design and intent: purpose associations, goal refinement, requirement sufficiency, capability and function, allocation, responsibility, authority, and typed traceability.
-- Decision and control: relational observations, candidate-state beliefs, robust action selection and finite plans, feedback controllers, environment actions, and adaptation invariants. See the roadmap.
+- Decision and control: relational observations, candidate-state beliefs, robust action selection and finite plans, feedback controllers, environment actions, and adaptation invariants.
+- Assessment: partial measurements, judgments and evidence soundness, verification and formal validation, transitive dependency impact and conditional proof reuse. See the roadmap.
 
 Raw models are separate from well-formed models and valid holarchies. Part-of points from part to whole; multiple parents are allowed. Only Part-of is required to be acyclic. Resolved historical references use the target time; Part-of is contemporaneous.
 
