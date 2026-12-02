@@ -11,7 +11,7 @@ def writeEvent : EventBinding core Unit Label where
   individual := fun _ => Node.writeEvent
   eventClass := ()
   action := fun _ => writeLabel
-  occursAt := fun _ t => t = 1
+  occursAt := fun _ t => t = (1 : Nat)
 
 theorem event_wellFormed : writeEvent.WellFormed := by
   intro _ _ _
