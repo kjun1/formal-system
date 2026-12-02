@@ -84,7 +84,6 @@ theorem concrete_invariant (s : CertifiedSystem A) (p : s.OuterState → Prop)
     (p := fun x => p (s.project x)) (q := p)
     (by
       intro x y he hp
-      change p (s.project x)
       rw [he]
       exact hp) inv
 
