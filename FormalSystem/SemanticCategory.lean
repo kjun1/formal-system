@@ -8,6 +8,21 @@ namespace Holarchy
 
 open CategoryTheory Opposite
 
+namespace SemanticTranslation
+
+variable {M N F G : Type}
+variable {src : Semantics M F} {dst : Semantics N G}
+
+theorem ext_maps {f g : SemanticTranslation src dst}
+    (hs : f.sentence = g.sentence) (hm : f.reduct = g.reduct) : f = g := by
+  cases f
+  cases g
+  cases hs
+  cases hm
+  rfl
+
+end SemanticTranslation
+
 -- Package the two existing mathematical carriers and their satisfaction
 -- relation. The homs are the existing satisfaction-preserving translations.
 structure SemanticDomain where
@@ -23,25 +38,17 @@ namespace Hom
 
 variable {X Y Z W : SemanticDomain}
 
-theorem ext_maps {f g : Hom X Y} (hs : f.sentence = g.sentence)
-    (hm : f.reduct = g.reduct) : f = g := by
-  cases f
-  cases g
-  cases hs
-  cases hm
-  rfl
-
 theorem identity_comp (f : Hom X Y) :
     (SemanticTranslation.identity X.sem).compose f = f := by
-  apply ext_maps <;> rfl
+  apply SemanticTranslation.ext_maps <;> rfl
 
 theorem comp_identity (f : Hom X Y) :
     f.compose (SemanticTranslation.identity Y.sem) = f := by
-  apply ext_maps <;> rfl
+  apply SemanticTranslation.ext_maps <;> rfl
 
 theorem comp_assoc (f : Hom X Y) (g : Hom Y Z) (h : Hom Z W) :
     (f.compose g).compose h = f.compose (g.compose h) := by
-  apply ext_maps <;> rfl
+  apply SemanticTranslation.ext_maps <;> rfl
 
 end Hom
 
@@ -111,7 +118,7 @@ def translation (I : SetInstitution C) {X Y : C} (f : X ⟶ Y) :
 
 theorem translation_id (I : SetInstitution C) (X : C) :
     I.translation (𝟙 X) = SemanticTranslation.identity (I.semanticsAt X) := by
-  apply SemanticDomain.Hom.ext_maps
+  apply SemanticTranslation.ext_maps
   · exact I.sentence.map_id X
   · change I.model.map (𝟙 (op X)) = id
     exact I.model.map_id (op X)
@@ -119,7 +126,7 @@ theorem translation_id (I : SetInstitution C) (X : C) :
 theorem translation_comp (I : SetInstitution C) {X Y Z : C}
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     I.translation (f ≫ g) = (I.translation f).compose (I.translation g) := by
-  apply SemanticDomain.Hom.ext_maps
+  apply SemanticTranslation.ext_maps
   · exact I.sentence.map_comp f g
   · change I.model.map (g.op ≫ f.op) = I.model.map g.op ≫ I.model.map f.op
     exact I.model.map_comp g.op f.op
