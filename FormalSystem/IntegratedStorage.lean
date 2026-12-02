@@ -112,7 +112,11 @@ theorem graph_matches (t : Nat) : graph.Matches () t := by
   · intro q _
     change some [(child q,none),(Node.system,none)] =
       RelativeEndpoint.encode (m := core) t (some (endpoint q t))
-    simp [endpoint,RelativeEndpoint.encode,RelativeEndpoint.normalize_current]
+    change some [(child q,none),(Node.system,none)] =
+      some [RelativeEndpoint.normalize (m := core) t (child q,t),
+        RelativeEndpoint.normalize (m := core) t (Node.system,t)]
+    rw [RelativeEndpoint.normalize_current (m := core) t (child q),
+      RelativeEndpoint.normalize_current (m := core) t Node.system]
 
 -- The first field is stored; the second is an integrity flag.
 -- Writing commits valid data. The uncontrolled action leaves state unchanged.
@@ -204,7 +208,7 @@ theorem write_observation_goal {z y : ControlState} {o : StoreState}
   have he : y.actual = hot := hs.2.1
   have ho : y.actual = o := hs.2.2.1
   have hg : o = hot := ho.symm.trans he
-  subst o
+  rw [hg]
   exact ⟨rfl,rfl⟩
 
 -- The permissions are contextual. The controller checks its memory and
@@ -230,7 +234,7 @@ theorem chosen_robust {z : ControlState} (hz : closedLoop.Reachable z)
 
 def metadata : MetadataBinding core StoreState where
   classified := fun _ x _ => classify x
-  attrValue := attributeValue
+  attrValue := fun a s x => attributeValue s a x
 
 theorem actual_matches_content (t : Nat) : (stateAt t).actual = contentAt t := by
   by_cases ht : t = 0 <;> simp [stateAt,contentAt,ht,start,finish]
@@ -322,9 +326,9 @@ theorem completed_core_goal : storedAt (1 : Nat) := by
   have h1 := hm.attributes true (.inl Node.storage) trivial
   have hg := finish_goal_from_design
   change attributeValue finish.actual false (.inl Node.storage) =
-    core.attrValue false (.inl Node.storage) 1 at h0
+    core.attrValue false (.inl Node.storage) (1 : Nat) at h0
   change attributeValue finish.actual true (.inl Node.storage) =
-    core.attrValue true (.inl Node.storage) 1 at h1
+    core.attrValue true (.inl Node.storage) (1 : Nat) at h1
   constructor
   · rw [← h0]
     change some finish.actual.1 = some true
