@@ -1,0 +1,6 @@
+name = "formal-system"
+version = "0.1.0"
+defaultTargets = ["FormalSystem"]
+
+[[lean_lib]]
+name = "FormalSystem"

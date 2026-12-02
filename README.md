@@ -1,1 +1,19 @@
 # formal-system
+
+A formal framework for recursive systems (holarchies), based on Individual and Relationship. Mathematical carriers and morphisms are not additional domain concepts.
+
+## Build
+
+Install Elan, then run `lake build`. The Lean version is pinned in `lean-toolchain`. GitHub Actions checks all imported modules on pull requests and main pushes. A failed proof or a placeholder is a build failure.
+
+## Scope
+
+- Core: temporal existence, identity, typed relationships and endpoint validity (A1–A3).
+- Structure: positive transitive closure, scope, acyclicity (A4), nested extraction, internal relationships.
+- Behavior: next milestone; see the roadmap.
+
+Raw models are separate from well-formed models and valid holarchies. Part-of points from part to whole; multiple parents are allowed. Only Part-of is required to be acyclic. Resolved historical references use the target time; Part-of is contemporaneous.
+
+The previous finite Python checks are supporting evidence, not machine proofs of the Lean definitions. CI status is the authoritative record of compilation.
+
+See [roadmap](docs/roadmap.md) and [verification obligations](docs/verification.md).
