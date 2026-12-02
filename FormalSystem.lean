@@ -34,5 +34,7 @@ import FormalSystem.IntegrationExamples
 import FormalSystem.CoreBinding
 import FormalSystem.EventBinding
 import FormalSystem.BindingExamples
+import FormalSystem.SharedComposition
+import FormalSystem.SharedExamples
 import FormalSystem.CoreLaws
 import FormalSystem.CoreLawExamples
