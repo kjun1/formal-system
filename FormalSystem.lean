@@ -57,3 +57,6 @@ import FormalSystem.RecursiveExamples
 import FormalSystem.SharedRootedComposition
 import FormalSystem.SharedRecursiveSystem
 import FormalSystem.SharedRecursiveExamples
+import FormalSystem.StructuralRetention
+import FormalSystem.DynamicCertifiedSystem
+import FormalSystem.DynamicCertifiedExamples
