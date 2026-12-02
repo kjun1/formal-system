@@ -278,10 +278,12 @@ def glueIsColimit (f : C ⟶ L) (g : C ⟶ R) : IsColimit (cocone f g) := by
     apply Hom.ext_maps <;> rfl
   · intro c h hl hr
     apply Hom.ext_maps
-    · exact descend_unique f.vertex g.vertex c.inl.vertex c.inr.vertex _ h.vertex
+    · exact descend_unique f.vertex g.vertex c.inl.vertex c.inr.vertex
+        (fun v => congrArg (fun k : C ⟶ c.pt => k.vertex v) c.condition) h.vertex
         (fun v => congrArg (fun k : L ⟶ c.pt => k.vertex v) hl)
         (fun v => congrArg (fun k : R ⟶ c.pt => k.vertex v) hr)
-    · exact descend_unique f.edge g.edge c.inl.edge c.inr.edge _ h.edge
+    · exact descend_unique f.edge g.edge c.inl.edge c.inr.edge
+        (fun e => congrArg (fun k : C ⟶ c.pt => k.edge e) c.condition) h.edge
         (fun e => congrArg (fun k : L ⟶ c.pt => k.edge e) hl)
         (fun e => congrArg (fun k : R ⟶ c.pt => k.edge e) hr)
 
