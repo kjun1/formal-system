@@ -20,3 +20,6 @@ import FormalSystem.RepresentationExamples
 import FormalSystem.Versioning
 import FormalSystem.Management
 import FormalSystem.ManagementExamples
+import FormalSystem.Intent
+import FormalSystem.Design
+import FormalSystem.DesignExamples
