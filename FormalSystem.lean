@@ -44,3 +44,5 @@ import FormalSystem.MathlibRelations
 import FormalSystem.CategoricalBridges
 import FormalSystem.ModelCategory
 import FormalSystem.ModelCategoryExamples
+import FormalSystem.SemanticCategory
+import FormalSystem.SemanticCategoryExamples
