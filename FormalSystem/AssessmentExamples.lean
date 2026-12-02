@@ -116,6 +116,7 @@ def changedUnrelated (d : Nat) : Nat := if d = 3 then 1 else 0
 theorem indirect_impact : Affected dep (Changed oldState changedInput) 0 := by
   refine ⟨2, Or.inr (Path.join (Path.edge (Or.inl ⟨rfl,rfl⟩))
     (Path.edge (Or.inr ⟨rfl,rfl⟩))), ?_⟩
+  change (0 : Nat) ≠ 1
   decide
 
 theorem footprint_bound {d : Nat} (h : Footprint dep 0 d) : d ≤ 2 := by
