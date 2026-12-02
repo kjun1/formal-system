@@ -117,7 +117,7 @@ variable {J : Type}
 
 /-- Disjoint composition of two changing configuration families.
     Normal actions synchronize according to H. Reconfiguration is a
-    synchronized transaction: both participants must admit the same R
+    synchronized transaction: both participants must accept the same R
     label, including an explicitly admitted stuttering edit if desired.
     Public states are products, without further lossy abstraction. -/
 def combine (L : CertifiedFamily G A R) (Q : CertifiedFamily J A R)
