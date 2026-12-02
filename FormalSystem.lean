@@ -7,3 +7,6 @@ import FormalSystem.BehaviorExamples
 import FormalSystem.Simulation
 import FormalSystem.Composition
 import FormalSystem.CompositionExamples
+import FormalSystem.Dynamic
+import FormalSystem.StructuralEdits
+import FormalSystem.DynamicExamples
