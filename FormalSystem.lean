@@ -42,3 +42,5 @@ import FormalSystem.IntegratedStorage
 import FormalSystem.IntegratedStorageEvidence
 import FormalSystem.MathlibRelations
 import FormalSystem.CategoricalBridges
+import FormalSystem.ModelCategory
+import FormalSystem.ModelCategoryExamples
