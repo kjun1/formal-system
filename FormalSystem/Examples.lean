@@ -1,0 +1,110 @@
+import FormalSystem.StructuralFacts
+
+set_option warningAsError true
+
+namespace Holarchy
+
+-- A nonempty witness: two individuals, one directed Part-of relation.
+def exampleModel : Model where
+  Individual := Bool
+  Relationship := Unit
+  Time := Unit
+  Identifier := Sum Bool Unit
+  Kind := Unit
+  Classification := Unit
+  Attribute := Unit
+  Value := fun _ => Unit
+  id := fun x => x
+  le := fun _ _ => True
+  existsAt := fun _ _ => True
+  kind := fun _ => ()
+  arity := fun _ => 2
+  partKind := ()
+  endpoints := fun _ t => some [(false, t), (true, t)]
+  classified := fun _ _ _ => False
+  attrValue := fun _ _ _ => none
+
+theorem example_well_formed : exampleModel.WellFormed := by
+  constructor
+  · intro x y h
+    exact h
+  · intro t
+    trivial
+  · intro t u _ _
+    cases t
+    cases u
+    rfl
+  · intro t u v _ _
+    trivial
+  · intro q t _
+    exact ⟨[(false, t), (true, t)], rfl⟩
+  · intro k
+    decide
+  · intro q t es _ h
+    have h' : some [(false, t), (true, t)] = some es := h
+    have eq := Option.some.inj h'
+    rw [← eq]
+    rfl
+  · intro q t es _ _ e _
+    trivial
+  · rfl
+  · intro q t _ _
+    exact ⟨false, true, rfl⟩
+
+theorem example_part (t : exampleModel.Time) (a b : exampleModel.Individual) :
+    exampleModel.part t a b ↔ a = false ∧ b = true := by
+  constructor
+  · intro h
+    obtain ⟨q, _, _, h⟩ := h
+    change some [(false, t), (true, t)] = some [(a, t), (b, t)] at h
+    cases a <;> cases b <;> simp_all
+  · intro h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨(), trivial, rfl, rfl⟩
+
+theorem example_path (t : exampleModel.Time) {a b : exampleModel.Individual}
+    (h : Path (exampleModel.part t) a b) : a = false ∧ b = true := by
+  induction h with
+  | edge h => exact (example_part t _ _).mp h
+  | join _ _ ih1 ih2 =>
+    have bad : true = false := ih1.2.symm.trans ih2.1
+    cases bad
+
+theorem example_valid : exampleModel.HolarchyValid := by
+  refine ⟨example_well_formed, ?_⟩
+  intro t i _ h
+  have eq := example_path t h
+  have bad : false = true := eq.1.symm.trans eq.2
+  cases bad
+
+theorem example_nonempty :
+    ∃ a b : exampleModel.Individual,
+      a ≠ b ∧ exampleModel.part () a b := by
+  refine ⟨false, true, ?_, ?_⟩
+  · decide
+  · exact (example_part () false true).mpr ⟨rfl, rfl⟩
+
+-- CE-04: the opposite singleton edge is also acyclic, but their union is not.
+def opposite (a b : Bool) : Prop := a = true ∧ b = false
+
+theorem opposite_path {a b : Bool} (p : Path opposite a b) :
+    a = true ∧ b = false := by
+  induction p with
+  | edge h => exact h
+  | join _ _ ih1 ih2 =>
+    have bad : false = true := ih1.2.symm.trans ih2.1
+    cases bad
+
+theorem opposite_acyclic : ∀ a, ¬ Path opposite a a := by
+  intro a p
+  have h := opposite_path p
+  have bad : true = false := h.1.symm.trans h.2
+  cases bad
+
+theorem union_cycle :
+    Path (fun a b : Bool => exampleModel.part () a b ∨ opposite a b) false false := by
+  apply Path.join (b := true)
+  · exact Path.edge (Or.inl ((example_part () false true).mpr ⟨rfl, rfl⟩))
+  · exact Path.edge (Or.inr ⟨rfl, rfl⟩)
+
+end Holarchy
