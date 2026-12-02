@@ -28,7 +28,7 @@ theorem shared_initial : shared.initial initialShared := ⟨rfl,rfl⟩
 
 theorem independent_trace : independent.FiniteTrace [()] := by
   refine ⟨(false,false),(true,false),⟨rfl,rfl⟩,?_⟩
-  exact Runs.cons (Or.inl ⟨trivial,rfl,rfl⟩) (Runs.nil _)
+  exact Runs.cons (t := (true,false)) (Or.inl ⟨trivial,rfl,rfl⟩) (Runs.nil _)
 
 -- Even compatible initial states and locally available synchronized
 -- actions do not guarantee a compatible successor.
@@ -59,7 +59,7 @@ def nextShared : SharedState (fun s : Bool => s) (fun s : Bool => s) :=
 
 theorem shared_write_exists : bothWrite.FiniteTrace [()] := by
   refine ⟨initialShared,nextShared,⟨rfl,rfl⟩,?_⟩
-  exact Runs.cons (Or.inl ⟨trivial,rfl,rfl⟩) (Runs.nil nextShared)
+  exact Runs.cons (t := nextShared) (Or.inl ⟨trivial,rfl,rfl⟩) (Runs.nil nextShared)
 
 -- A private transition of only one writer cannot change the shared value.
 def privateWrites : LTS (SharedState (fun s : Bool => s) (fun s : Bool => s)) Unit :=
