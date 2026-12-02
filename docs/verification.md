@@ -126,3 +126,23 @@ These are mathematical representations on fixed typed domains, not a persistence
 | CE-22 | Consistency repair need not preserve both replicas' original data | ManagementExamples.consistency_not_both_states_preserved |
 
 Version carriers and event carriers are distinct mathematical roles. They can be bound to the existing Individual and Event semantics; the generic catalog is not a replacement for Core. Parent edges are oriented from predecessor to successor and constrained to the same owner in this profile. Acyclicity is an explicit policy, and natural-number ranks are sufficient certificates, not a universal temporal assumption. Valid time and recorded time are independent metadata; no chronology of lineage is inferred from either. Revision association and provenance contributions require evidence supplied by a model; co-occurrence alone is insufficient. Replay reconstructs selected contents, not version IDs, event identities, or branch topology. Migration is relational and can be partial. Synchronization covers atomic deterministic partial repair, not distributed convergence, conflict-free merging, concurrent updates, or liveness. All new declarations require successful CI before acceptance.
+
+## Design and Intent
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| VO-DI01 | Goal entailment under a fixed domain composes; sufficient achievable goals transfer witnesses | GoalLogic.entails_refl; entails_trans; achievable_upwards |
+| VO-DI02 | AND/OR refinement and nested AND sufficiency | GoalLogic.and_refinement; or_refinement; and_refinement_nested |
+| VO-DI03 | Requirement conformance equals individual contract conformance; sufficient requirements yield goal guarantee | Requirement.conforms_all_iff; goal_guaranteed; goal_contract |
+| VO-DI04 | Possible capabilities transfer to weaker effects; functional contribution transfers realizability and nonvacuous fulfillment | CapabilityModel.can_weaken; FunctionSpec.realizable_goal; fulfilled_goal |
+| VO-DI05 | Supported assignments imply coverage; coverage and discharge provide fulfilled witnesses | Allocation.supported_covered; covered_discharge |
+| VO-DI06 | Responsibility feasibility needs a sufficient policy whose needed operations are authorized and executable | AuthorityModel.feasible_policy_admissible |
+| VO-DI07 | Typed design links induce paths; coverage gives implementation and verification paths | DesignTrace.implementation_trace; covered_paths |
+| VO-DI08 | Explicitly sufficient functional effects with evidence of implementation imply requirement conformance | DesignTrace.requirements_from_functions |
+| VO-DI09 | Concrete end-to-end design from allocated effects through requirements to a nonvacuous goal contract | DesignExamples.design_covered; requirements_sufficient; design_conforms; design_goal_contract |
+| CE-23 | Conformance to incomplete requirements need not realize the goal | DesignExamples.incomplete_requirements |
+| CE-24 | Trace coverage does not imply conformance | DesignExamples.trace_coverage_not_conformance |
+| CE-25 | Authorization and execution ability are independent | DesignExamples.authorization_independent |
+| CE-26 | Allocation coverage does not imply capability | DesignExamples.allocation_not_capability |
+
+Purpose associations and goal choices are supplied by the domain, not derived from logic. Role carriers denote definitions, individuals, or records and can be bound to Core; they are not new ontology primitives. Requirement conditions encode applicability; satisfying an implication does not imply an applicable execution. Goal refinements express sufficiency rather than necessary or exhaustive decompositions. Capability is existential and distinct from uniform realizability in Contract. The responsibility feasibility rule assumes a sound sufficient-policy predicate and a complete needed-operation description; individual operation enabledness does not guarantee joint or sequential execution. Design links record claims, not proof artifacts. Requirements-from-functions is a sufficient AND rule with explicit semantic evidence and allows multiple allocated subjects. General OR implementation allocation, architecture synthesis, temporal workflow, policy execution, resource constraints, and evidence lifecycle need further formalization. All new declarations require successful CI before acceptance.
