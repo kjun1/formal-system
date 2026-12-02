@@ -54,7 +54,8 @@ theorem unaffected_iff_agrees (dep : D → D → Prop)
   classical
   constructor
   · intro h item hi
-    by_contra hn
+    apply Classical.byContradiction
+    intro hn
     exact h ⟨item,hi,hn⟩
   · intro h ha
     obtain ⟨item,hi,hc⟩ := ha
