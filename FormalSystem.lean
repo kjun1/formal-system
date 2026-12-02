@@ -46,3 +46,5 @@ import FormalSystem.ModelCategory
 import FormalSystem.ModelCategoryExamples
 import FormalSystem.SemanticCategory
 import FormalSystem.SemanticCategoryExamples
+import FormalSystem.StructuralPushout
+import FormalSystem.StructuralPushoutExamples
