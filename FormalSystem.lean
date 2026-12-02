@@ -40,3 +40,5 @@ import FormalSystem.CoreLaws
 import FormalSystem.CoreLawExamples
 import FormalSystem.IntegratedStorage
 import FormalSystem.IntegratedStorageEvidence
+import FormalSystem.MathlibRelations
+import FormalSystem.CategoricalBridges
