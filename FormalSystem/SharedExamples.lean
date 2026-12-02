@@ -32,21 +32,24 @@ theorem independent_trace : independent.FiniteTrace [()] := by
 
 -- Even compatible initial states and locally available synchronized
 -- actions do not guarantee a compatible successor.
+theorem shared_step_blocked
+    {x y : SharedState (fun s : Bool => s) (fun s : Bool => s)}
+    (hi : shared.initial x) (hs : shared.step x () y) : False := by
+  change writer.initial x.val.1 ∧ reader.initial x.val.2 at hi
+  change independent.step x.val () y.val at hs
+  rcases hs with ⟨_,hw,hr⟩ | ⟨hn,_⟩
+  · have hw' : y.val.1 = true := hw
+    have hr' : y.val.2 = false := hr.trans hi.2
+    have bad : true = false :=
+      hw'.symm.trans (y.property.trans hr')
+    cases bad
+  · exact hn trivial
+
 theorem shared_trace_blocked : ¬ shared.FiniteTrace [()] := by
   intro h
   obtain ⟨x,y,hi,hr⟩ := h
   cases hr with
-  | cons hs rest =>
-    cases rest
-    change writer.initial x.val.1 ∧ reader.initial x.val.2 at hi
-    change independent.step x.val () y.val at hs
-    rcases hs with ⟨_,hw,hr⟩ | ⟨hn,_⟩
-    · have hw' : y.val.1 = true := hw
-      have hr' : y.val.2 = false := hr.trans hi.2
-      have bad : true = false :=
-        hw'.symm.trans (y.property.trans hr')
-      cases bad
-    · exact hn trivial
+  | cons hs _ => exact shared_step_blocked hi hs
 
 def bothWrite : LTS (SharedState (fun s : Bool => s) (fun s : Bool => s)) Unit :=
   sharedProduct (fun _ => True) writer writer (fun s => s) (fun s => s)

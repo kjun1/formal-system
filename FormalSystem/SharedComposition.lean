@@ -44,7 +44,7 @@ theorem restrict_runs_forget (b : LTS S A) (p : S → Prop)
     RunsWithin b p x.val w y.val := by
   induction h with
   | nil x => exact RunsWithin.nil x.property
-  | cons hs _ ih => exact RunsWithin.cons _ hs ih
+  | @cons x _ _ _ _ hs _ ih => exact RunsWithin.cons x.property hs ih
 
 theorem restrict_runs_lift (b : LTS S A) (p : S → Prop)
     {s t : S} {w : List A} (h : RunsWithin b p s w t) :
