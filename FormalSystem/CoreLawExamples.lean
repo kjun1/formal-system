@@ -71,7 +71,7 @@ theorem no_part_except_cycle (omitted : CoreLaw) (hn : omitted ≠ .acyclic)
   have ht : t + 1 = t := by
     have hh := congrArg (fun xs : List (Bool × Nat) => xs.map Prod.snd)
       (Option.some.inj he)
-    simpa using hh
+    simp at hh
   omega
 
 theorem no_cycle_except_cycle (omitted : CoreLaw) (hn : omitted ≠ .acyclic)
@@ -79,6 +79,11 @@ theorem no_cycle_except_cycle (omitted : CoreLaw) (hn : omitted ≠ .acyclic)
   induction p with
   | edge h => exact no_part_except_cycle omitted hn t _ _ h
   | join _ _ ih _ => exact ih
+
+private theorem order_antisymm (omitted : CoreLaw)
+    (different : omitted ≠ .timeAntisymmetric) (t u : Nat)
+    (h : order omitted t u) (k : order omitted u t) : t = u := by
+  cases omitted <;> simp_all [order] <;> omega
 
 theorem satisfies_other_laws (omitted : CoreLaw) :
     AllExcept (witnessModel omitted) omitted := by
@@ -95,9 +100,7 @@ theorem satisfies_other_laws (omitted : CoreLaw) :
     cases omitted <;> simp_all [order]
   | timeAntisymmetric =>
     intro t u h k
-    change order omitted t u at h
-    change order omitted u t at k
-    cases omitted <;> simp_all [order] <;> omega
+    exact order_antisymm omitted different t u h k
   | timeTransitive =>
     intro t u v h k
     change order omitted t u at h
@@ -118,7 +121,7 @@ theorem satisfies_other_laws (omitted : CoreLaw) :
     change active omitted (.inr q) at hq
     change endpointData omitted q t = some es at he
     change es.length = arity omitted q
-    cases q <;> cases omitted <;> simp_all [active,endpointData,arity]
+    cases q <;> cases omitted <;> simp_all [active,endpointData,arity] <;> subst es <;> rfl
   | endpointExistence =>
     intro _ _ _ _ _ e _
     change omitted ≠ .endpointExistence
