@@ -37,6 +37,16 @@ theorem sync_runs_split (H : A → Prop) (b : LTS S A) (c : LTS T A)
       rw [heq] at hr1
       exact ⟨u, _ :: v, Alignment.right hh hal, hr1, Runs.cons hstep hr2⟩
 
+private theorem sync_left_step (H : A → Prop) (b : LTS S A) (c : LTS T A)
+    {s t : S} {p : T} {a : A} (hh : ¬ H a) (hs : b.step s a t) :
+    (syncProduct H b c).step (s,p) a (t,p) :=
+  Or.inr ⟨hh, Or.inl ⟨hs,rfl⟩⟩
+
+private theorem sync_right_step (H : A → Prop) (b : LTS S A) (c : LTS T A)
+    {s : S} {p q : T} {a : A} (hh : ¬ H a) (hs : c.step p a q) :
+    (syncProduct H b c).step (s,p) a (s,q) :=
+  Or.inr ⟨hh, Or.inr ⟨hs,rfl⟩⟩
+
 theorem sync_runs_join (H : A → Prop) (b : LTS S A) (c : LTS T A)
     {u v w : List A} (al : Alignment H u v w) :
     ∀ {s t : S} {p q : T}, b.Runs s u t → c.Runs p v q →
@@ -58,12 +68,12 @@ theorem sync_runs_join (H : A → Prop) (b : LTS S A) (c : LTS T A)
     intro s t p q hr1 hr2
     cases hr1 with
     | cons hs1 rest1 =>
-      exact Runs.cons (Or.inr ⟨hh, Or.inl ⟨hs1,rfl⟩⟩) (ih rest1 hr2)
+      exact Runs.cons (sync_left_step H b c (p := p) hh hs1) (ih rest1 hr2)
   | right hh _ ih =>
     intro s t p q hr1 hr2
     cases hr2 with
     | cons hs2 rest2 =>
-      exact Runs.cons (Or.inr ⟨hh, Or.inr ⟨hs2,rfl⟩⟩) (ih hr1 rest2)
+      exact Runs.cons (sync_right_step H b c (s := s) hh hs2) (ih hr1 rest2)
 
 -- Exact finite-trace characterization of the fixed synchronization product.
 theorem sync_trace_iff (H : A → Prop) (b : LTS S A) (c : LTS T A)
