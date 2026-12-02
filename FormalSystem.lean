@@ -54,3 +54,6 @@ import FormalSystem.AbstractionExamples
 import FormalSystem.RootedComposition
 import FormalSystem.RecursiveSystem
 import FormalSystem.RecursiveExamples
+import FormalSystem.SharedRootedComposition
+import FormalSystem.SharedRecursiveSystem
+import FormalSystem.SharedRecursiveExamples
