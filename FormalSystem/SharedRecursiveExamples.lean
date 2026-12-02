@@ -21,7 +21,7 @@ def localRank (b : Bool) : Nat := if b then 1 else 0
 def topology : RootedStructure where
   graph := localGraph
   root := true
-  acyclic := rank_acyclic localGraph localRank (fun _ => by decide)
+  acyclic := rank_acyclic localGraph localRank (fun _ => by change (0 : Nat) < 1; decide)
   covers := by
     intro v
     cases v
@@ -54,15 +54,23 @@ def overlap : RootedStructure.Overlap topology topology where
   left := embed
   right := embed
   valid := glue_acyclic_of_rank embed embed localRank localRank
-    (fun _ => rfl) (fun _ => by decide) (fun _ => by decide)
+    (fun _ => rfl) (fun _ => by change (0 : Nat) < 1; decide) (fun _ => by change (0 : Nat) < 1; decide)
   leftVertices := by
     intro a b h
     exact congrArg identifyBoth h
   rightVertices := by
     intro a b h
     exact congrArg identifyBoth h
-  leftEdges := fun _ _ _ => Subsingleton.elim _ _
-  rightEdges := fun _ _ _ => Subsingleton.elim _ _
+  leftEdges := by
+    intro a b _
+    cases a
+    cases b
+    rfl
+  rightEdges := by
+    intro a b _
+    cases a
+    cases b
+    rfl
   vertexOverlap := by
     intro a b
     constructor
