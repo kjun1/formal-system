@@ -38,3 +38,5 @@ import FormalSystem.SharedComposition
 import FormalSystem.SharedExamples
 import FormalSystem.CoreLaws
 import FormalSystem.CoreLawExamples
+import FormalSystem.IntegratedStorage
+import FormalSystem.IntegratedStorageEvidence
