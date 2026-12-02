@@ -4,7 +4,7 @@ set_option warningAsError true
 
 namespace Holarchy
 
-/-- A fixed deterministic partial interpretation of stored operations.
+/- A fixed deterministic partial interpretation of stored operations.
     Context, operation versions and external inputs must be included in
     the supplied event/state types if required for reproducibility. -/
 namespace Replay
