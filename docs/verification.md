@@ -15,4 +15,17 @@
 | VO-F03 | Boundary classification (exhaustive and disjoint) | Model.boundary_partition |
 | CE-04 | Acyclic pieces may compose into a cycle | opposite_acyclic; example_valid; union_cycle |
 
-A1–A3 constrain resolved models. A4 is required only for valid holarchies. Model assumptions appear as explicit predicates/hypotheses, not unconditional declarations. The proof declarations listed here are pending verification until a successful CI run.
+A1–A3 constrain resolved models. A4 is required only for valid holarchies. Model assumptions appear as explicit predicates/hypotheses, not unconditional declarations. The core declarations passed PR #1, CI run 46887915594. New declarations require CI on the commit containing them.
+
+## Behavioral Theory
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| VO-B01 | Sequential composition of runs | LTS.runs_append |
+| VO-B02 | Initial states are reachable; reachability closed under steps | LTS.reachable_initial; LTS.reachable_step |
+| VO-B03 | Inductive invariant preservation | LTS.run_preserves; LTS.invariant_induction |
+| VO-B04 | Finite traces are prefix closed | LTS.trace_prefix |
+| VO-B05 | Trace refinement is a preorder and preserves projection | LTS.trace_refines_refl; LTS.trace_refines_trans; LTS.external_trace_refines |
+| CE-02 | Observed finite trace does not determine the possible behavior | observed_trace_does_not_determine_behavior |
+
+Finite traces do not encode progress, branching or input readiness. DynamicState is the carrier only; structure-changing transitions and state transfer remain a later stage.

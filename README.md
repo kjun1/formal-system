@@ -10,7 +10,7 @@ Install Elan, then run `lake build`. The Lean version is pinned in `lean-toolcha
 
 - Core: temporal existence, identity, typed relationships and endpoint validity (A1–A3).
 - Structure: positive transitive closure, scope, acyclicity (A4), nested extraction, internal relationships.
-- Behavior: next milestone; see the roadmap.
+- Behavior: generic LTS, finite traces, reachability, invariant induction, observable trace projection, and a structure-dependent state carrier. See the roadmap.
 
 Raw models are separate from well-formed models and valid holarchies. Part-of points from part to whole; multiple parents are allowed. Only Part-of is required to be acyclic. Resolved historical references use the target time; Part-of is contemporaneous.
 

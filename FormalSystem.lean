@@ -2,3 +2,5 @@ import FormalSystem.Core
 import FormalSystem.Structure
 import FormalSystem.StructuralFacts
 import FormalSystem.Examples
+import FormalSystem.Behavior
+import FormalSystem.BehaviorExamples

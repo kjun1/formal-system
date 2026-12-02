@@ -4,7 +4,7 @@ The framework separates domain concepts (Individual, Relationship) from mathemat
 
 | Stage | Scope | Exit condition |
 | --- | --- | --- |
-| 1 | Core and Structure | A1–A4 typed; scope proofs compile; nonempty model witness and boundary partition |
+| 1 | Core and Structure | Verified in PR #1, CI run 46887915594 |
 | 2 | Behavioral Theory | LTS, finite traces, reachability, inductive invariants, external action projection |
 | 3 | Compositional Theory | Synchronization, simulation, bisimulation, congruence and counterexamples |
 | 4 | Dynamic Theory | Structure-indexed states, reconfiguration, state transfer, invariant preservation |
