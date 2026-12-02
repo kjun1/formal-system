@@ -39,6 +39,7 @@ theorem example_well_formed : exampleModel.WellFormed := by
   · intro q t _
     exact ⟨[(false, t), (true, t)], rfl⟩
   · intro k
+    change 0 < (2 : Nat)
     decide
   · intro q t es _ h
     have h' : some [(false, t), (true, t)] = some es := h
@@ -81,7 +82,9 @@ theorem example_nonempty :
     ∃ a b : exampleModel.Individual,
       a ≠ b ∧ exampleModel.part () a b := by
   refine ⟨false, true, ?_, ?_⟩
-  · decide
+  · intro h
+    change false = true at h
+    cases h
   · exact (example_part () false true).mpr ⟨rfl, rfl⟩
 
 -- CE-04: the opposite singleton edge is also acyclic, but their union is not.
