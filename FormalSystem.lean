@@ -36,3 +36,5 @@ import FormalSystem.EventBinding
 import FormalSystem.BindingExamples
 import FormalSystem.SharedComposition
 import FormalSystem.SharedExamples
+import FormalSystem.IntegratedStorage
+import FormalSystem.IntegratedStorageEvidence
