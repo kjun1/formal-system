@@ -26,7 +26,10 @@ def singletonTopology : RootedStructure where
   graph := singletonGraph
   root := ()
   acyclic := fun _ p => no_singleton_path p
-  covers := fun v => Or.inl (Subsingleton.elim v ())
+  covers := by
+    intro v
+    cases v
+    exact Or.inl rfl
 
 -- Each component has an actual hidden Boolean state. A read toggles
 -- that state; only the read action is permitted.
