@@ -146,3 +146,26 @@ Version carriers and event carriers are distinct mathematical roles. They can be
 | CE-26 | Allocation coverage does not imply capability | DesignExamples.allocation_not_capability |
 
 Purpose associations and goal choices are supplied by the domain, not derived from logic. Role carriers denote definitions, individuals, or records and can be bound to Core; they are not new ontology primitives. Requirement conditions encode applicability; satisfying an implication does not imply an applicable execution. Goal refinements express sufficiency rather than necessary or exhaustive decompositions. Capability is existential and distinct from uniform realizability in Contract. The responsibility feasibility rule assumes a sound sufficient-policy predicate and a complete needed-operation description; individual operation enabledness does not guarantee joint or sequential execution. Design links record claims, not proof artifacts. Requirements-from-functions is a sufficient AND rule with explicit semantic evidence and allows multiple allocated subjects. General OR implementation allocation, architecture synthesis, temporal workflow, policy execution, resource constraints, and evidence lifecycle need further formalization. All new declarations require successful CI before acceptance.
+
+## Decision and Control
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| VO-DC01 | Sound prediction and observation update retain the actual state | Belief.predict_sound; condition_sound; update_sound |
+| VO-DC02 | Prediction/update are monotone; conditioning narrows the candidate set | Belief.predict_mono; condition_narrows; update_mono |
+| VO-DC03 | Robust actions guarantee authorization, enabledness and safety at the actual state when belief is sound; nonempty narrowing preserves robustness | Belief.robust_action_actual; robust_action_narrows |
+| VO-DC04 | Admissibility is separate from preference; greatest implies maximal; empty admissible set forces a sound partial decision to return none | ChoiceSpace.greatest_maximal; sound_selection; empty_decision_none |
+| VO-DC05 | Robust finite open-loop plan has an execution and every execution reaches its goal | LTS.robust_plan_exists; robust_plan_all |
+| VO-DC06 | Feedback update preserves belief soundness on reachable states with sound initialization | FeedbackController.step_sound; belief_invariant |
+| VO-DC07 | Closed-loop safety requires control safety and environmental closure | FeedbackController.closed_loop_safe |
+| VO-DC08 | Total observations permit environment steps independently of policy; robust chosen steps exist | FeedbackController.environment_step_available; chosen_step_available |
+| VO-DC09 | One-step nonblocking under a sound belief and available control | FeedbackController.nonblocking |
+| VO-DC10 | Permitted memory/policy-version adaptation is invariant under explicit closure | FeedbackController.adaptation_invariant |
+| VO-DC11 | Projection to plant action labels strongly simulates the plant and refines its finite traces | FeedbackController.plant_simulation; plant_trace_refinement |
+| CE-27 | Disabling all controllable actions does not ensure safety | ControlExamples.disabled_controls_not_safe |
+| CE-28 | Observation need not identify the state | ControlExamples.ambiguous_observation |
+| CE-29 | Vacuous safety of an empty belief does not imply robust action | ControlExamples.empty_belief_not_robust |
+| CE-30 | Possible successful plan does not imply robust plan | ControlExamples.possible_not_robust_plan |
+| VO-DC12 | Concrete safe, nonempty controller and rejection of unauthorized decision | ControlExamples.hold_safe; hold_initial; hold_can_step; no_authorized_decision |
+
+Belief is a candidate-set predicate, not probabilistic confidence or fact. The feedback controller uses only its information state and observed action/observation labels; the actual state is used to define the plant semantics, not to select a control. The model assumes atomic rounds, observed action labels, a sound plant/observation abstraction and deterministic total memory update. Observation totality must be proved separately to avoid silently suppressing plant behavior. The safety proof requires environmental closure and all selected control choices to be safe; it does not synthesize a policy or ensure it is authorized unless separate action constraints are discharged. Nonblocking is one-step availability, not progress under fair scheduling. RobustPlan is finite open-loop termination in the modeled steps, not timed or contingent planning. Hierarchical control, resource budgets, probabilistic inference, causal model adequacy, general liveness and multi-agent adaptation are not covered. All new declarations require successful CI before acceptance.

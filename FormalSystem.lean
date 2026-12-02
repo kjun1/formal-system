@@ -23,3 +23,6 @@ import FormalSystem.ManagementExamples
 import FormalSystem.Intent
 import FormalSystem.Design
 import FormalSystem.DesignExamples
+import FormalSystem.Decision
+import FormalSystem.Control
+import FormalSystem.ControlExamples
