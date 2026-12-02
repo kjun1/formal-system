@@ -29,3 +29,17 @@ A1–A3 constrain resolved models. A4 is required only for valid holarchies. Mod
 | CE-02 | Observed finite trace does not determine the possible behavior | observed_trace_does_not_determine_behavior |
 
 Finite traces do not encode progress, branching or input readiness. DynamicState is the carrier only; structure-changing transitions and state transfer remain a later stage.
+
+## Compositional Theory
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| T8 | Strong simulation implies finite trace inclusion | LTS.Simulation.trace_refines |
+| VO-C08 | Simulation transports reachable state invariants with an explicit predicate preservation premise | LTS.Simulation.invariant_transfer |
+| VO-C09 | Strong bisimilarity is an equivalence | LTS.Bisimilar.refl; symm; trans |
+| VO-C10 | Simulation is preserved by a fixed synchronization product | LTS.simulation_sync; simulates_sync |
+| T9 | Strong bisimilarity is a congruence for that product | LTS.bisimulation_sync; bisimilar_sync |
+| VO-C11 | Common relabeling and hiding preserve strong bisimulation | LTS.bisimulation_relabel; bisimilar_hide |
+| CE-06 | Finite trace equivalence does not imply strong bisimilarity | ChoiceExample.same_traces; not_bisimilar |
+
+The product assumes independent state carriers and a common fixed synchronization predicate. Hiding relabels to Option.none; it does not delete transitions. Weak equivalence, divergence, input/output polarity, shared state, multi-party synchronization and dynamic configuration are not covered by these results. All new declarations require successful CI before acceptance.
