@@ -60,3 +60,25 @@ The product assumes independent state carriers and a common fixed synchronizatio
 | VO-D07 | Nontrivial safe and unsafe migrations are reachable | StorageExample.safe_invariant; safe_migration_reachable; reset_migration_reachable |
 
 Configuration types and fiber relations are parameters; reconfiguration rules are fixed at the meta-level. A reconfiguration may leave the configuration index unchanged. PartEdit changes only the projected binary Part-of relation, not relationship IDs or full typed endpoint records; Core validity and identity preservation must be checked independently. The example covers an atomic read-only storage cutover, not concurrent writes, in-flight requests, failure recovery, progress, or all contracts. No fairness or termination guarantee is inferred from finite traces. All new declarations require CI on the exact commit before acceptance.
+
+## Semantic Integration
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| VO-S01 | Specification refinement is reflexive and transitive; sentence inclusion and union | Semantics.refines_refl; refines_trans; sentence_inclusion_refines; satisfies_union_iff |
+| VO-S02 | Specification refinement preserves satisfiability upwards | Semantics.refinement_preserves_satisfiability_upwards |
+| VO-S03 | Sentence translation preserves satisfaction and composes | SemanticTranslation.satisfaction_iff; compose; translate_compose_iff |
+| VO-S04 | Refinement transfers under translation; existence of expansions is a separate condition | SemanticTranslation.translate_refinement; satisfiable_reduct; satisfiable_expand |
+| VO-S05 | Trace specification and contract conformance transfer under refinement | LTS.trace_spec_of_refinement; trace_contract_of_refinement; trace_contract_of_simulation |
+| VO-S06 | Sufficient assume–guarantee refinement preorder preserves conformance | Contract.Refines.refl; trans; admits; conforms |
+| VO-S07 | Nonvacuous and uniform realizability imply an existential witness | Contract.nonvacuous_witness; uniform_implies_witness |
+| T10 | Local contracts with explicit discharge imply a global contract | Contract.compose_sound; serial_sound |
+| VO-S08 | Finite traces of the fixed synchronous product correspond exactly to aligned local traces | LTS.sync_runs_split; sync_runs_join; sync_trace_iff |
+| VO-S09 | Contract composition for the actual synchronized LTS product | LTS.sync_contract |
+| VO-S10 | Contract transport along a history map | Contract.conforms_pullback_iff |
+| CE-11 | Conditional conformance does not imply applicability or realizability | SemanticExamples.vacuous_conformance |
+| CE-12 | Circular assumptions do not establish a global guarantee | SemanticExamples.circular_assumptions_not_sufficient |
+| CE-13 | An existential witness does not establish uniform policy realizability | SemanticExamples.witness_not_uniform |
+| VO-S11 | Nontrivial translated specification and nonvacuous synchronized contract witnesses | SemanticExamples.translated_spec_satisfiable; synchronized_contract; synchronized_nonempty_trace; synchronized_nonvacuous |
+
+The semantic layer operates on fixed typed model and sentence domains, not a fully formalized signature category or institution. A translation must supply satisfaction preservation; model expansion is an independent premise. Contracts are predicates on a chosen history domain. Finite action traces alone do not establish input receptiveness, liveness, absence of deadlock, or realizability of a causal policy. UniformRealizable is relative to a supplied nonempty environment domain, allowed policy space and outcome relation; it does not construct a controller. The synchronization theorem uses an alignment witness rather than an unjustified deterministic trace projection. General cyclic assume–guarantee reasoning and shared-state or dynamic contract composition remain open. New declarations require successful CI before acceptance.

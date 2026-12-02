@@ -10,3 +10,7 @@ import FormalSystem.CompositionExamples
 import FormalSystem.Dynamic
 import FormalSystem.StructuralEdits
 import FormalSystem.DynamicExamples
+import FormalSystem.Specification
+import FormalSystem.Contract
+import FormalSystem.SyncContracts
+import FormalSystem.SemanticExamples
