@@ -51,3 +51,6 @@ import FormalSystem.StructuralPushoutExamples
 import FormalSystem.CompositionAbstraction
 import FormalSystem.StateAbstraction
 import FormalSystem.AbstractionExamples
+import FormalSystem.RootedComposition
+import FormalSystem.RecursiveSystem
+import FormalSystem.RecursiveExamples
