@@ -102,11 +102,11 @@ def Matches (binding : StructureBinding m G) (g : G) (t : m.Time) : Prop :=
 
 theorem matches_acyclic (binding : StructureBinding m G)
     (valid : m.HolarchyValid) {g : G} {t : m.Time}
-    (matches : binding.Matches g t) :
+    (hmatch : binding.Matches g t) :
     ∀ i, ¬ Path (binding.part g) i i := by
   intro i hp
   have hc : Path (m.part t) i i :=
-    path_mono (fun a b h => (matches.2 a b).mp h) hp
+    path_mono (fun a b h => (hmatch.2 a b).mp h) hp
   exact (holarchy_strict_order m valid t).1 i hc
 
 -- Normal steps cannot change the matched active-individual or Part-of
