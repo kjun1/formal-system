@@ -14,7 +14,8 @@ Install Elan, then run `lake build`. The Lean version is pinned in `lean-toolcha
 - Composition: fixed synchronization product, strong simulation and bisimulation, congruence, and label hiding.
 - Dynamics: dependent configuration states, structural admissibility, state transfer, invariant preservation, dynamic simulation and cutover equivalence.
 - Semantics: model/sentence satisfaction, specifications, satisfaction-preserving translation, assume–guarantee contracts, explicit realizability, and synchronized trace composition.
-- Representation: partial decoding, lossless and observational reconstruction, transcoding, ordered event replay and delta history. See the roadmap.
+- Representation: partial decoding, lossless and observational reconstruction, transcoding, ordered event replay and delta history.
+- Management: version identity and lineage, revisions and provenance, configuration projection, preserving migrations, and consistency repair. See the roadmap.
 
 Raw models are separate from well-formed models and valid holarchies. Part-of points from part to whole; multiple parents are allowed. Only Part-of is required to be acyclic. Resolved historical references use the target time; Part-of is contemporaneous.
 
