@@ -24,4 +24,4 @@ Raw models are separate from well-formed models and valid holarchies. Part-of po
 
 The previous finite Python checks are supporting evidence, not machine proofs of the Lean definitions. CI status is the authoritative record of compilation.
 
-See [roadmap](docs/roadmap.md) and [verification obligations](docs/verification.md).
+See [roadmap](docs/roadmap.md), [verification obligations](docs/verification.md), and [integration audit](docs/integration-audit.md).

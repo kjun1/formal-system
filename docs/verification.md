@@ -190,3 +190,15 @@ Belief is a candidate-set predicate, not probabilistic confidence or fact. The f
 | CE-34 | Unchanged recorded dependencies are insufficient for reuse if relevant dependencies are missing | AssessmentExamples.incomplete_dependency_not_safe; incomplete_dependency_not_local |
 
 Observation, measurement, criteria, and truth are separate. Unknown denotes missing measurement in this profile, not failure or a complete epistemic logic. Evidence soundness is a supplied obligation, not inferred from acceptance or provenance. Verification is relative to stated assumptions and model semantics; formal adequacy cannot establish stakeholder intent or empirical model validity. The dependency graph points from dependent to prerequisite and includes the root in its footprint. The reuse theorem assumes a fixed graph and claim, complete semantic dependencies through LocalClaim, and equality on the footprint. Changing the graph, semantics, claims or proof assumptions must be modeled explicitly; absence of recorded links does not establish completeness. Affected denotes a candidate for review, not a proven failure. This is logical reuse of a proposition, not a Lean proof-cache implementation or an algorithm for extracting all proof dependencies. All new declarations require successful CI before acceptance.
+
+## Integration audit: temporal and structural binding
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| VO-IA01 | Model-level scope excludes absent roots; its members exist under well-formedness; nested active scopes compose | Model.active_scope_member_exists; active_scope_trans; absent_root_not_active |
+| VO-IA02 | Timed runs preserve temporal order and project to the existing LTS runs, finite traces and trace contracts | TimedRun.time_le; strict_time; to_run; initial_trace; contract_of_run |
+| VO-IA03 | Matching structure projections inherit acyclicity; a normal step cannot change a matched active/Part-of slice | StructureBinding.matches_acyclic; normal_step_preserves_slice |
+| VO-IA04 | Concrete valid temporal model, detachment, matching dynamic configuration, and recorded conforming run | IntegrationExamples.temporal_well_formed; temporal_valid; detach_at; binding_matches; observed_run; recorded_trace |
+| CE-35 | Detachment need not destroy the Individual; a normal step cannot implement the recorded detachment with matching slices | IntegrationExamples.detached_child_still_exists; detach_requires_reconfiguration |
+
+Strictly ordered timed runs are a restricted execution profile. The action/time sequence is supplied evidence; its conformance does not establish actual occurrence. StructureBinding matches active Individual membership and projected Part-of pairs only. Full graph/identity binding, semantic dependency completeness, and a cross-layer intent-to-assessment example remain open. CI also checks root import coverage and transitive foundational dependencies of project declarations.

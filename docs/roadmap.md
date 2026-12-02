@@ -26,3 +26,5 @@ All stages are incremental. CI success proves the checked Lean declarations, not
 These increments track scope, not estimated effort.
 
 The initial ten implementation increments are now verified and merged. This closes the first-pass roadmap, not the entire mathematical research program. The next phase is an integration audit: inventory assumptions and gaps, check module interfaces and proof dependencies, construct an end-to-end model, and distinguish verified fragments from unformalized concepts.
+
+See [integration audit](integration-audit.md) for baseline inventory, priorities, and outstanding integration obligations.
