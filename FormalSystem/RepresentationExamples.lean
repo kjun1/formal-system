@@ -46,7 +46,7 @@ theorem reordered_deltas_rejected :
     Replay.states guardedDelta.applyDelta 2 [(7,9),(2,7)] = none := by
   decide
 
--- The same event labels admit different interpretations.
+-- The same event labels can have different interpretations.
 def addEvent (s e : Nat) : Option Nat := some (s+e)
 def setEvent (_ : Nat) (e : Nat) : Option Nat := some e
 
