@@ -14,3 +14,6 @@ import FormalSystem.Specification
 import FormalSystem.Contract
 import FormalSystem.SyncContracts
 import FormalSystem.SemanticExamples
+import FormalSystem.Representation
+import FormalSystem.Replay
+import FormalSystem.RepresentationExamples

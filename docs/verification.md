@@ -82,3 +82,22 @@ Configuration types and fiber relations are parameters; reconfiguration rules ar
 | VO-S11 | Nontrivial translated specification and nonvacuous synchronized contract witnesses | SemanticExamples.translated_spec_satisfiable; synchronized_contract; synchronized_nonempty_trace; synchronized_nonvacuous |
 
 The semantic layer operates on fixed typed model and sentence domains, not a fully formalized signature category or institution. A translation must supply satisfaction preservation; model expansion is an independent premise. Contracts are predicates on a chosen history domain. Finite action traces alone do not establish input receptiveness, liveness, absence of deadlock, or realizability of a causal policy. UniformRealizable is relative to a supplied nonempty environment domain, allowed policy space and outcome relation; it does not construct a controller. The synchronization theorem uses an alignment witness rather than an unjustified deterministic trace projection. General cyclic assume–guarantee reasoning and shared-state or dynamic contract composition remain open. New declarations require successful CI before acceptance.
+
+## Representation Theory
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| T5 | Exact decoding implies injective encoding | Codec.lossless_injective |
+| VO-R01 | Exact reconstruction implies observational preservation; observation agrees for collisions | Codec.lossless_preserves; collision_preserves_observation |
+| VO-R02 | Exact codecs compose and include identity | Codec.compose_lossless; identity_lossless |
+| VO-R03 | Transcoding retains the decoded model; canonicalization is idempotent | Codec.transcode_encoded; transcode_preserves_model; canonicalize_idempotent |
+| VO-R04 | Exact reconstruction preserves satisfaction | Codec.satisfaction_preserved |
+| VO-R05 | Replay composes over concatenated logs and successful state history has the expected length | Replay.final_append; states_length |
+| VO-R06 | Sound event interpretation produces a model-level run | Replay.final_run |
+| VO-R07 | Correct adjacent-state deltas reconstruct all states and give an exact finite-history codec | DeltaCodec.replay_reconstructs; history_lossless |
+| CE-14 | Observational reconstruction need not be exact | RepresentationExamples.observed_not_lossless |
+| CE-15 | Identical events require an interpretation to determine the result | RepresentationExamples.event_interpretation_matters |
+| CE-16 | Initial/final states do not determine intermediate states | RepresentationExamples.endpoints_do_not_determine_history |
+| VO-R08 | Guarded delta example reconstructs and rejects mismatched bases and reordering | RepresentationExamples.guarded_correct; guarded_history_lossless; wrong_base_rejected; ordered_deltas_reconstruct; reordered_deltas_rejected |
+
+These are mathematical representations on fixed typed domains, not a persistence engine or a concrete wire format. Replay assumes an ordered finite sequence and a deterministic partial interpretation. Event identity, actual occurrence, effect-version metadata, environmental inputs, nondeterministic choices and timing must be supplied if required by the reconstruction target. A state-history codec does not by itself recover actual event histories or the full Behavior. All new declarations require successful CI before acceptance.
