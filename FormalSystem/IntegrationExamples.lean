@@ -121,12 +121,13 @@ theorem observed_run :
     TimedRun temporalModel system.toLTS stateAt (0 : Nat) recorded (1 : Nat) := by
   change TimedRun temporalModel system.toLTS stateAt (0 : Nat)
     [(.inr (), (1 : Nat))] (1 : Nat)
-  refine TimedRun.cons ?_ ?_ ?_ (TimedRun.nil (1 : Nat))
+  refine TimedRun.cons ?_ ?_ ?_ ?_
   · change (0 : Nat) ≤ 1
     decide
   · change ¬ (1 : Nat) ≤ 0
     decide
   · exact ⟨⟨rfl,rfl⟩,trivial⟩
+  · exact TimedRun.nil (m := temporalModel) (b := system.toLTS) (stateAt := stateAt) (1 : Nat)
 
 theorem recorded_trace : system.toLTS.FiniteTrace [Sum.inr ()] :=
   observed_run.initial_trace rfl
