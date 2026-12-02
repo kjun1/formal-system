@@ -28,7 +28,7 @@ def includeVertices (reverse : Bool) : overlap ⟶ oneEdge reverse where
 
 theorem local_acyclic (reverse : Bool) : (oneEdge reverse).Acyclic := by
   apply rank_acyclic (oneEdge reverse)
-    (fun v => if v = reverse then 0 else 1)
+    (fun v : Bool => if v = reverse then 0 else 1)
   intro e
   change (if reverse = reverse then 0 else 1) <
     (if (!reverse) = reverse then 0 else 1)
@@ -62,12 +62,14 @@ theorem opposite_gluing_cycle :
 theorem parallel_gluing_acyclic :
     (glue (includeVertices false) (includeVertices false)).Acyclic := by
   apply glue_acyclic_of_rank (includeVertices false) (includeVertices false)
-    (fun v => if v then 1 else 0) (fun v => if v then 1 else 0)
+    (fun v : Bool => if v then 1 else 0) (fun v : Bool => if v then 1 else 0)
   · intro _
     rfl
   · intro _
+    change (0 : Nat) < 1
     decide
   · intro _
+    change (0 : Nat) < 1
     decide
 
 end StructuralPushoutExamples
