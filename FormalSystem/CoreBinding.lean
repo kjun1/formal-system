@@ -21,7 +21,7 @@ noncomputable def normalize (t : m.Time)
   exact (e.1, if e.2 = t then none else some e.2)
 
 theorem resolve_normalize (t : m.Time) (e : m.Individual × m.Time) :
-    resolve t (normalize t e) = e := by
+    resolve (m := m) t (normalize (m := m) t e) = e := by
   classical
   rcases e with ⟨i,u⟩
   by_cases h : u = t
@@ -30,26 +30,26 @@ theorem resolve_normalize (t : m.Time) (e : m.Individual × m.Time) :
   · simp [resolve,normalize,h]
 
 theorem normalize_current (t : m.Time) (i : m.Individual) :
-    normalize t (i,t) = (i,none) := by
+    normalize (m := m) t (i,t) = (i,none) := by
   classical
   simp [normalize]
 
 theorem normalize_other (t u : m.Time) (i : m.Individual) (h : u ≠ t) :
-    normalize t (i,u) = (i,some u) := by
+    normalize (m := m) t (i,u) = (i,some u) := by
   classical
   simp [normalize,h]
 
 def decode (t : m.Time) (es : Option (List (RelativeEndpoint m))) :
     Option (List (m.Individual × m.Time)) :=
-  es.map (fun xs => xs.map (resolve t))
+  es.map (fun xs => xs.map (resolve (m := m) t))
 
 noncomputable def encode (t : m.Time)
     (es : Option (List (m.Individual × m.Time))) :
     Option (List (RelativeEndpoint m)) :=
-  es.map (fun xs => xs.map (normalize t))
+  es.map (fun xs => xs.map (normalize (m := m) t))
 
 theorem decode_list (t : m.Time) (es : List (m.Individual × m.Time)) :
-    (es.map (normalize t)).map (resolve t) = es := by
+    (es.map (normalize (m := m) t)).map (resolve (m := m) t) = es := by
   induction es with
   | nil => rfl
   | cons e es ih =>
@@ -57,19 +57,20 @@ theorem decode_list (t : m.Time) (es : List (m.Individual × m.Time)) :
 
 theorem decode_encode (t : m.Time)
     (es : Option (List (m.Individual × m.Time))) :
-    decode t (encode t es) = es := by
+    decode (m := m) t (encode (m := m) t es) = es := by
   cases es with
   | none => rfl
   | some xs =>
-    change some ((xs.map (normalize t)).map (resolve t)) = some xs
+    change some ((xs.map (normalize (m := m) t)).map (resolve (m := m) t)) = some xs
     rw [decode_list]
 
 theorem encode_injective (t : m.Time)
     {x y : Option (List (m.Individual × m.Time))}
-    (h : encode t x = encode t y) : x = y := by
-  have he := congrArg (decode t) h
-  rw [decode_encode,decode_encode] at he
-  exact he
+    (h : encode (m := m) t x = encode (m := m) t y) : x = y := by
+  calc
+    x = decode (m := m) t (encode (m := m) t x) := (decode_encode (m := m) t x).symm
+    _ = decode (m := m) t (encode (m := m) t y) := congrArg (decode (m := m) t) h
+    _ = y := decode_encode (m := m) t y
 
 end RelativeEndpoint
 
@@ -91,7 +92,7 @@ structure Matches (b : GraphBinding m G) (g : G) (t : m.Time) : Prop where
   relationships : ∀ q, b.activeRelationship g q ↔ m.relationshipExists q t
   kinds : ∀ q, b.activeRelationship g q → b.kind g q = m.kind q
   endpoints : ∀ q, b.activeRelationship g q →
-    b.endpointRefs g q = RelativeEndpoint.encode t (m.endpoints q t)
+    b.endpointRefs g q = RelativeEndpoint.encode (m := m) t (m.endpoints q t)
 
 def part (b : GraphBinding m G) (g : G) (a c : m.Individual) : Prop :=
   ∃ q, b.activeRelationship g q ∧ b.kind g q = m.partKind ∧
@@ -108,7 +109,7 @@ theorem part_iff (b : GraphBinding m G) {g : G} {t : m.Time}
   · intro h
     obtain ⟨q,hq,hk,he⟩ := h
     refine ⟨q,(hm.relationships q).mp hq,(hm.kinds q hq).symm.trans hk,?_⟩
-    have hd := congrArg (RelativeEndpoint.decode t) (hm.endpoints q hq)
+    have hd := congrArg (RelativeEndpoint.decode (m := m) t) (hm.endpoints q hq)
     rw [RelativeEndpoint.decode_encode,he] at hd
     exact hd.symm
   · intro h
@@ -132,7 +133,7 @@ theorem projected_acyclic (b : GraphBinding m G) (valid : m.HolarchyValid)
 theorem endpoint_roundtrip (b : GraphBinding m G) {g : G} {t : m.Time}
     (hm : b.Matches g t) {q : m.Relationship}
     (hq : b.activeRelationship g q) :
-    RelativeEndpoint.decode t (b.endpointRefs g q) = m.endpoints q t := by
+    RelativeEndpoint.decode (m := m) t (b.endpointRefs g q) = m.endpoints q t := by
   rw [hm.endpoints q hq,RelativeEndpoint.decode_encode]
 
 -- A fixed configuration preserves active identities and relative
@@ -145,8 +146,8 @@ theorem normal_preserves_graph (b : GraphBinding m G)
     (∀ i, m.individualExists i t ↔ m.individualExists i u) ∧
     (∀ q, m.relationshipExists q t ↔ m.relationshipExists q u) ∧
     (∀ q, m.relationshipExists q t →
-      RelativeEndpoint.encode t (m.endpoints q t) =
-        RelativeEndpoint.encode u (m.endpoints q u)) := by
+      RelativeEndpoint.encode (m := m) t (m.endpoints q t) =
+        RelativeEndpoint.encode (m := m) u (m.endpoints q u)) := by
   have hg : x.1 = y.1 := d.normal_preserves_structure hs
   constructor
   · intro i
@@ -168,7 +169,7 @@ end GraphBinding
 -- A normal transition may change them even with an unchanged graph.
 structure MetadataBinding (m : Model) (S : Type) where
   classified : S → Sum m.Individual m.Relationship → m.Classification → Prop
-  attribute : (a : m.Attribute) → S → Sum m.Individual m.Relationship → Option (m.Value a)
+  attrValue : (a : m.Attribute) → S → Sum m.Individual m.Relationship → Option (m.Value a)
 
 namespace MetadataBinding
 
@@ -178,7 +179,7 @@ structure Matches (b : MetadataBinding m S) (s : S) (t : m.Time) : Prop where
   classifications : ∀ x k, m.existsAt x t →
     (b.classified s x k ↔ m.classified x k t)
   attributes : ∀ a x, m.existsAt x t →
-    b.attribute a s x = m.attrValue a x t
+    b.attrValue a s x = m.attrValue a x t
 
 theorem same_state_attribute (b : MetadataBinding m S) {s : S} {t u : m.Time}
     (ht : b.Matches s t) (hu : b.Matches s u)

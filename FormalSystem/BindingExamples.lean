@@ -23,12 +23,12 @@ theorem graph_matches (t : Nat) : graph.Matches (stateAt t).1 t := by
     simp
   · intro _ _
     rfl
-  · intro q h
+  · intro _ h
     change decide (t = 0) = true at h
     have ht : t = 0 := of_decide_eq_true h
     subst t
     change some [(false,none),(true,none)] =
-      RelativeEndpoint.encode (m := temporalModel) 0 (some [(false,0),(true,0)])
+      RelativeEndpoint.encode (m := temporalModel) (0 : Nat) (some [(false,(0 : Nat)),(true,(0 : Nat))])
     simp [RelativeEndpoint.encode,RelativeEndpoint.normalize_current]
 
 theorem graph_part (t : Nat) (a b : Bool) :
@@ -38,13 +38,13 @@ theorem graph_part (t : Nat) (a b : Bool) :
 -- Identical relative endpoints at different anchors do not imply equal
 -- absolute timestamps.
 theorem relative_anchor_advances :
-    RelativeEndpoint.normalize (m := temporalModel) (0 : Nat) (false,0) =
-      RelativeEndpoint.normalize (m := temporalModel) (1 : Nat) (false,1) := by
-  rw [RelativeEndpoint.normalize_current,RelativeEndpoint.normalize_current]
+    RelativeEndpoint.normalize (m := temporalModel) (0 : Nat) (false,(0 : Nat)) =
+      RelativeEndpoint.normalize (m := temporalModel) (1 : Nat) (false,(1 : Nat)) := by
+  simp only [RelativeEndpoint.normalize_current]
 
 theorem historical_reference_retained :
-    RelativeEndpoint.normalize (m := temporalModel) (1 : Nat) (false,0) =
-      (false,some 0) := by
+    RelativeEndpoint.normalize (m := temporalModel) (1 : Nat) (false,(0 : Nat)) =
+      (false,some (0 : Nat)) := by
   apply RelativeEndpoint.normalize_other
   change (0 : Nat) ≠ 1
   decide
@@ -72,11 +72,11 @@ theorem no_occurrences_well_formed : noOccurrences.WellFormed := by
 
 theorem action_trace_not_event_log :
     system.toLTS.FiniteTrace [Sum.inr ()] ∧
-      ¬ noOccurrences.ConformingLog system.toLTS stateAt (0 : Nat) [((),1)] (1 : Nat) := by
+      ¬ noOccurrences.ConformingLog system.toLTS stateAt (0 : Nat) [((),(1 : Nat))] (1 : Nat) := by
   constructor
   · exact recorded_trace
   · intro h
-    exact h.1 ((),1) (by simp)
+    exact h.1 ((),(1 : Nat)) (by simp)
 
 end BindingExamples
 end Holarchy
