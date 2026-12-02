@@ -101,3 +101,28 @@ The semantic layer operates on fixed typed model and sentence domains, not a ful
 | VO-R08 | Guarded delta example reconstructs and rejects mismatched bases and reordering | RepresentationExamples.guarded_correct; guarded_history_lossless; wrong_base_rejected; ordered_deltas_reconstruct; reordered_deltas_rejected |
 
 These are mathematical representations on fixed typed domains, not a persistence engine or a concrete wire format. Replay assumes an ordered finite sequence and a deterministic partial interpretation. Event identity, actual occurrence, effect-version metadata, environmental inputs, nondeterministic choices and timing must be supplied if required by the reconstruction target. A state-history codec does not by itself recover actual event histories or the full Behavior. All new declarations require successful CI before acceptance.
+
+## Management Theory
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| VO-MG01 | Version identity and content equality are distinct; content equality is an equivalence | VersionCatalog.identifier_content; same_content_refl; same_content_symm; same_content_trans |
+| VO-MG02 | Lineage preserves ownership under well-formedness; acyclic ancestry is asymmetric | VersionCatalog.lineage_preserves_owner; ancestor_asymmetric |
+| VO-MG03 | Strict rank along edges is sufficient for acyclic lineage and provenance | path_rank_increases; ranked_acyclic; VersionCatalog.ranked_lineage; Provenance.ranked_derivation |
+| VO-MG04 | Selected version content histories reconstruct via correct adjacent deltas | VersionCatalog.selected_history_roundtrip |
+| VO-MG05 | Revision input/output compatibility and explicitly recorded lineage | RevisionLog.recorded_revision_matches; recorded_revision_has_lineage |
+| VO-MG06 | Configuration changes imply state changes; configuration validity can be invariant | ConfigurationView.changed_implies_state_change; invariant_of_steps |
+| T6 | Relational migrations compose while preserving a common observation | Migration.compose_preserves; identity_preserves |
+| VO-MG07 | Totality requires explicit witnesses and compatible intermediate domains | Migration.compose_total_on; identity_total |
+| VO-MG08 | Preserved observations preserve predicates; compatible model reducts preserve satisfaction | Migration.preserves_predicate; translated_satisfaction |
+| VO-MG09 | Sound, stable repairs are idempotent; restoration requires existence | SyncPolicy.successful_repair_idempotent; repair_idempotent; restore_exists |
+| VO-MG10 | Repair plus consistency-preserving ordinary actions preserves reachable consistency | SyncPolicy.consistency_invariant |
+| VO-MG11 | Concrete branching/merging catalog, version-content replay, and idempotent repair | ManagementExamples.catalog_well_formed; catalog_lineage_valid; branch_and_merge; selected_contents_reconstruct; copy_idempotent |
+| CE-17 | Content equality does not imply version identity | ManagementExamples.content_does_not_identify_version |
+| CE-18 | A revision need not create a new version | ManagementExamples.revision_without_new_version |
+| CE-19 | Shared event participation does not establish derivation | ManagementExamples.participation_not_derivation |
+| CE-20 | Equal configuration does not imply equal state | ManagementExamples.same_configuration_different_state |
+| CE-21 | Semantic preservation does not imply migration enabledness | ManagementExamples.preservation_not_executability |
+| CE-22 | Consistency repair need not preserve both replicas' original data | ManagementExamples.consistency_not_both_states_preserved |
+
+Version carriers and event carriers are distinct mathematical roles. They can be bound to the existing Individual and Event semantics; the generic catalog is not a replacement for Core. Parent edges are oriented from predecessor to successor and constrained to the same owner in this profile. Acyclicity is an explicit policy, and natural-number ranks are sufficient certificates, not a universal temporal assumption. Valid time and recorded time are independent metadata; no chronology of lineage is inferred from either. Revision association and provenance contributions require evidence supplied by a model; co-occurrence alone is insufficient. Replay reconstructs selected contents, not version IDs, event identities, or branch topology. Migration is relational and can be partial. Synchronization covers atomic deterministic partial repair, not distributed convergence, conflict-free merging, concurrent updates, or liveness. All new declarations require successful CI before acceptance.

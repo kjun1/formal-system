@@ -17,3 +17,6 @@ import FormalSystem.SemanticExamples
 import FormalSystem.Representation
 import FormalSystem.Replay
 import FormalSystem.RepresentationExamples
+import FormalSystem.Versioning
+import FormalSystem.Management
+import FormalSystem.ManagementExamples
