@@ -35,7 +35,7 @@ theorem refines_trans (sem : Semantics M F) {p q r : Specification F}
 theorem sentence_inclusion_refines (sem : Semantics M F)
     {detail abstract : Specification F}
     (h : ∀ f, abstract f → detail f) : sem.Refines detail abstract :=
-  fun m hm f hf => hm f (h f hf)
+  fun _ hm f hf => hm f (h f hf)
 
 theorem satisfies_union_iff (sem : Semantics M F) (m : M)
     (p q : Specification F) :
