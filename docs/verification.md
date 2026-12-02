@@ -43,3 +43,20 @@ Finite traces do not encode progress, branching or input readiness. DynamicState
 | CE-06 | Finite trace equivalence does not imply strong bisimilarity | ChoiceExample.same_traces; not_bisimilar |
 
 The product assumes independent state carriers and a common fixed synchronization predicate. Hiding relabels to Option.none; it does not delete transitions. Weak equivalence, divergence, input/output polarity, shared state, multi-party synchronization and dynamic configuration are not covered by these results. All new declarations require successful CI before acceptance.
+
+## Dynamic Theory
+
+| ID | Claim | Declaration |
+| --- | --- | --- |
+| VO-D01 | Normal steps preserve the configuration index | DynamicSystem.normal_preserves_structure |
+| VO-D02 | Reconfiguration requires both a structural rule and a transfer relation | DynamicSystem.reconfig_iff |
+| VO-D03 | Existence of a transfer result permits a reconfiguration | DynamicSystem.reconfig_enabled |
+| T12 | Fiberwise invariant preservation under normal and reconfiguration steps | DynamicSystem.invariant_induction |
+| VO-D04 | Explicit observation preservation for every allowed transfer | DynamicSystem.reconfig_preserves_observation |
+| T13 | Local matching conditions yield strong simulation of dynamic systems | DynamicSystem.fiber_simulation; fiber_trace_refines |
+| VO-D05 | Related cutover states preserve bisimulation and finite traces | LTS.bisimulation_at_states; cutover_trace_iff |
+| VO-D06 | Guarded projected Part-of edits preserve acyclicity across temporal slices | PartEdit.preserves_acyclic; Model.part_edit_at_preserves |
+| CE-08 | Static equivalence alone cannot justify a reset at runtime | StorageExample.static_equiv; reset_violates_invariant; cutover_not_equiv |
+| VO-D07 | Nontrivial safe and unsafe migrations are reachable | StorageExample.safe_invariant; safe_migration_reachable; reset_migration_reachable |
+
+Configuration types and fiber relations are parameters; reconfiguration rules are fixed at the meta-level. A reconfiguration may leave the configuration index unchanged. PartEdit changes only the projected binary Part-of relation, not relationship IDs or full typed endpoint records; Core validity and identity preservation must be checked independently. The example covers an atomic read-only storage cutover, not concurrent writes, in-flight requests, failure recovery, progress, or all contracts. No fairness or termination guarantee is inferred from finite traces. All new declarations require CI on the exact commit before acceptance.
