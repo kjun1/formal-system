@@ -19,7 +19,7 @@ All stages are incremental. CI success proves the checked Lean declarations, not
 | --- | --- | --- |
 | 6a | Representation | Verified in PR #6, CI run 46913016101 |
 | 6b | Management | Verified in PR #7, CI run 46913913340 |
-| 6c | Design and intent | Goal, requirement, allocation, responsibility, traceability |
+| 6c | Design and intent | Verified in PR #8, CI run 46914900026 |
 | 6d | Decision and control | Observation, feasible alternatives, policy, execution and adaptation |
 | 6e | Assessment | Evidence, evaluation and verification dependencies |
 
