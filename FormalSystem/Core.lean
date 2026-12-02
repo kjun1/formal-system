@@ -22,7 +22,7 @@ structure Model where
   partKind : Kind
   endpoints : Relationship → Time → Option (List (Individual × Time))
   classified : Sum Individual Relationship → Classification → Time → Prop
-  attribute : (a : Attribute) → Sum Individual Relationship → Time → Option (Value a)
+  attrValue : (a : Attribute) → Sum Individual Relationship → Time → Option (Value a)
 
 namespace Model
 
