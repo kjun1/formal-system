@@ -4,21 +4,18 @@ A Lean formalization of recursive systems (holarchies). Individual and Relations
 
 ## Build and verify
 
-Install Elan and Python 3, then run:
+Install Elan, then run:
 
 ```sh
 lake build
-python3 scripts/check_modules.py
-lake env lean audit/CheckAxioms.lean
 ```
 
-The Lean version and dependency configuration are in `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json`. Import `FormalSystem` for the library.
+The Lean version and dependency configuration are in `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json`. Import `FormalSystem` for the library. GitHub Actions runs continuous verification.
 
 ## Source layout
 
 - `FormalSystem/`: mathematical definitions, system semantics, theorems, and checked examples.
 - `FormalSystem.lean`: library entry point.
-- `audit/` and `scripts/`: executable verification checks.
 - `.github/workflows/`: continuous verification.
 
 Raw models, well-formedness, valid holarchies, and behavioral conformance are distinct. Part-of edges point from part to whole and may have multiple parents; only the Part-of projection is required to be acyclic. Historical references use their specified endpoint times. Each theorem states its own assumptions.
