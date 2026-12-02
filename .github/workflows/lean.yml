@@ -1,0 +1,27 @@
+name: Lean verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reject proof placeholders and new axioms
+        run: |
+          if grep -En '\b(sorry|admit|sorryAx|axiom|native_decide)\b' FormalSystem.lean FormalSystem/*.lean; then
+            echo "Unapproved proof placeholder or axiom"
+            exit 1
+          fi
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
