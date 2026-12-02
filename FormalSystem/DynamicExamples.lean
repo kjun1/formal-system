@@ -49,7 +49,7 @@ def storage (reset : Bool) : DynamicSystem Mode Local Nat Unit where
   transfer := fun g h _ s t =>
     logical h t = if reset then 0 else logical g s
 
-def oldFive : DynamicState Mode Local := ⟨.old, 5⟩
+def oldFive : DynamicState Mode Local := ⟨.old, (5 : Nat)⟩
 def freshFive : DynamicState Mode Local := ⟨.fresh, (5,())⟩
 def freshZero : DynamicState Mode Local := ⟨.fresh, (0,())⟩
 
@@ -90,10 +90,10 @@ theorem reset_violates_invariant : ¬ (storage true).toLTS.Invariant DataInvaria
   omega
 
 theorem cutover_not_equiv :
-    ¬ ((localLTS .old).atState 5).Bisimilar ((localLTS .fresh).atState (0,())) := by
+    ¬ ((localLTS .old).atState (5 : Nat)).Bisimilar ((localLTS .fresh).atState (0,())) := by
   intro h
-  have oldTrace : ((localLTS .old).atState 5).FiniteTrace [5] :=
-    ⟨5, 5, rfl, LTS.Runs.cons ⟨rfl,rfl⟩ (LTS.Runs.nil _)⟩
+  have oldTrace : ((localLTS .old).atState (5 : Nat)).FiniteTrace [5] :=
+    ⟨(5 : Nat), (5 : Nat), rfl, LTS.Runs.cons ⟨rfl,rfl⟩ (LTS.Runs.nil _)⟩
   obtain ⟨i, t, hi, run⟩ := (h.trace_iff [5]).mp oldTrace
   change i = (0,()) at hi
   subst i
