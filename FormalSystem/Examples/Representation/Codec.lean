@@ -1,4 +1,4 @@
-import FormalSystem.Replay
+import FormalSystem.Representation.Replay
 
 set_option warningAsError true
 

@@ -1,4 +1,4 @@
-import FormalSystem.Specification
+import FormalSystem.Semantics.Specification
 
 set_option warningAsError true
 

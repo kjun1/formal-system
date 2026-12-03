@@ -1,4 +1,4 @@
-import FormalSystem.Design
+import FormalSystem.Design.Allocation
 
 set_option warningAsError true
 

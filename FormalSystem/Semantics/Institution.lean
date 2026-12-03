@@ -1,4 +1,4 @@
-import FormalSystem.Specification
+import FormalSystem.Semantics.Specification
 import Mathlib.CategoryTheory.Types
 import Mathlib.CategoryTheory.Opposites
 

@@ -1,4 +1,4 @@
-import FormalSystem.SemanticCategory
+import FormalSystem.Semantics.Institution
 import FormalSystem.Examples.Semantics.Contracts
 
 set_option warningAsError true

@@ -1,6 +1,6 @@
 import FormalSystem.StructuralFacts
 import FormalSystem.System.Dynamic.Model
-import FormalSystem.Contract
+import FormalSystem.Semantics.Contract
 
 set_option warningAsError true
 
