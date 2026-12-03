@@ -16,26 +16,6 @@ theorem ext_relation {p q : PartialMatch S T} (h : p.relates = q.relates) :
   cases h
   rfl
 
--- Reuse the standard relational composition. Both uniqueness
--- properties survive composition, even when either domain is partial.
-def compose (p : PartialMatch S T) (q : PartialMatch T U) :
-    PartialMatch S U where
-  relates := Relation.Comp p.relates q.relates
-  forward := by
-    intro s u v hu hv
-    obtain ⟨t,ht,htu⟩ := hu
-    obtain ⟨w,hw,hwv⟩ := hv
-    have he := p.forward ht hw
-    subst w
-    exact q.forward htu hwv
-  backward := by
-    intro s t u hs ht
-    obtain ⟨v,hsv,hvu⟩ := hs
-    obtain ⟨w,htw,hwu⟩ := ht
-    have he := q.backward hvu hwu
-    subst w
-    exact p.backward hsv htw
-
 theorem compose_relates (p : PartialMatch S T) (q : PartialMatch T U)
     (s : S) (u : U) :
     (p.compose q).relates s u ↔ ∃ t, p.relates s t ∧ q.relates t u :=
@@ -79,19 +59,6 @@ theorem ext_matches {p q : Retention X Y}
   cases hv
   cases he
   rfl
-
-def compose (p : Retention X Y) (q : Retention Y Z) : Retention X Z where
-  vertex := p.vertex.compose q.vertex
-  edge := p.edge.compose q.edge
-  root := ⟨Y.root,p.root,q.root⟩
-  source := by
-    intro e f h
-    obtain ⟨m,hm,hn⟩ := h
-    exact ⟨Y.graph.source m,p.source _ _ hm,q.source _ _ hn⟩
-  target := by
-    intro e f h
-    obtain ⟨m,hm,hn⟩ := h
-    exact ⟨Y.graph.target m,p.target _ _ hm,q.target _ _ hn⟩
 
 theorem identity_comp (p : Retention X Y) :
     (identity X).compose p = p :=

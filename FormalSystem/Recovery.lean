@@ -6,29 +6,12 @@ namespace Holarchy
 
 namespace PartialMatch
 
-variable {S T U : Type}
+variable {S T : Type}
 
 def reverse (p : PartialMatch S T) : PartialMatch T S where
   relates t s := p.relates s t
   forward := p.backward
   backward := p.forward
-
-def compose (p : PartialMatch S T) (q : PartialMatch T U) : PartialMatch S U where
-  relates s u := ∃ t, p.relates s t ∧ q.relates t u
-  forward := by
-    intro s u v h k
-    obtain ⟨t,ht,hu⟩ := h
-    obtain ⟨t',ht',hv⟩ := k
-    have he := p.forward ht ht'
-    subst t'
-    exact q.forward hu hv
-  backward := by
-    intro s t u h k
-    obtain ⟨v,hv,hu⟩ := h
-    obtain ⟨v',hv',hu'⟩ := k
-    have he := q.backward hu hu'
-    subst v'
-    exact p.backward hv hv'
 
 -- Reversing a correspondence recovers exactly its retained domain.
 -- A deleted identity is not made continuously retained by recreating it.
@@ -48,7 +31,7 @@ end PartialMatch
 
 namespace RootedStructure.Retention
 
-variable {X Y Z : RootedStructure}
+variable {X Y : RootedStructure}
 
 def reverse (p : Retention X Y) : Retention Y X where
   vertex := p.vertex.reverse
@@ -56,19 +39,6 @@ def reverse (p : Retention X Y) : Retention Y X where
   root := p.root
   source := fun _ _ h => p.source _ _ h
   target := fun _ _ h => p.target _ _ h
-
-def compose (p : Retention X Y) (q : Retention Y Z) : Retention X Z where
-  vertex := p.vertex.compose q.vertex
-  edge := p.edge.compose q.edge
-  root := ⟨Y.root,p.root,q.root⟩
-  source := by
-    intro e e' h
-    obtain ⟨m,hp,hq⟩ := h
-    exact ⟨Y.graph.source m,p.source e m hp,q.source m e' hq⟩
-  target := by
-    intro e e' h
-    obtain ⟨m,hp,hq⟩ := h
-    exact ⟨Y.graph.target m,p.target e m hp,q.target m e' hq⟩
 
 theorem roundtrip_root (p : Retention X Y) :
     (p.compose p.reverse).vertex.relates X.root X.root :=
