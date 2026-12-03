@@ -194,5 +194,50 @@ theorem recorded_mixed :
   exact ⟨_,RecordedRetention.cons (m := core) (F := mixedFamily) (stateAt := stateAt) (binding := bindingAt) h01 h10 first agree1 (identity_matches (stateAt 0).1 0)
     (RecordedRetention.cons (m := core) (F := mixedFamily) (stateAt := stateAt) (binding := bindingAt) h12 h21 second agree2 (identity_matches (stateAt 1).1 1) tail)⟩
 
+-- The same retained owner can have two recorded versions without
+-- any parent link. Recording a conforming history does not invent
+-- version lineage.
+def endpointCatalog : VersionCatalog Bool core.Individual Bool
+    (DynamicState Bool mixedFamily.Inner) core.Time where
+  identifier := id
+  owner := fun _ => Node.system
+  content b := if b then expanded else start
+  validTime b := if b then (2 : Nat) else (0 : Nat)
+  recordedTime b := if b then (2 : Nat) else (0 : Nat)
+  parent := fun _ _ => False
+
+theorem endpoint_versions_match :
+    mixedFamily.VersionMatches endpointCatalog (stateAt 0) (0 : Nat)
+      (bindingAt (0 : Nat)) false ∧
+    mixedFamily.VersionMatches endpointCatalog (stateAt 2) (2 : Nat)
+      (bindingAt (2 : Nat)) true :=
+  ⟨⟨rfl,rfl,rfl⟩,⟨rfl,rfl,rfl⟩⟩
+
+theorem endpoint_catalog_well_formed : endpointCatalog.WellFormed :=
+  ⟨fun _ _ h => h,fun _ _ h => False.elim h⟩
+
+theorem no_endpoint_lineage {v w : Bool} (h : Path endpointCatalog.parent v w) :
+    False := by
+  induction h with
+  | edge h => exact h
+  | join _ _ ih _ => exact ih
+
+theorem endpoint_catalog_acyclic : endpointCatalog.LineageValid :=
+  fun _ h => no_endpoint_lineage h
+
+theorem retained_owner_distinct_versions_no_lineage :
+    endpointCatalog.owner false = endpointCatalog.owner true ∧
+    false ≠ true ∧ ¬ Path endpointCatalog.parent false true := by
+  obtain ⟨p,h⟩ := recorded_mixed
+  have nonempty : ([((.inl true : Sum Bool Unit),(1 : Nat)),
+      (.inr (),(2 : Nat))] : List (Sum Bool Unit × core.Time)) ≠ [] := by
+    intro e
+    cases e
+  exact ⟨recorded_versions_same_owner h endpointCatalog
+      endpoint_versions_match.1 endpoint_versions_match.2,
+    recorded_versions_distinct h IntegratedStorage.core_wellFormed nonempty
+      endpointCatalog endpoint_versions_match.1 endpoint_versions_match.2,
+    no_endpoint_lineage⟩
+
 end TrackedHistoryExamples
 end Holarchy
