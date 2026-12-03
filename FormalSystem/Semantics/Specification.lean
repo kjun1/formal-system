@@ -1,4 +1,4 @@
-import FormalSystem.Simulation
+import FormalSystem.Behavior.Simulation
 
 set_option warningAsError true
 

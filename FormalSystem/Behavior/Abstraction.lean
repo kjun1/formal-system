@@ -1,4 +1,4 @@
-import FormalSystem.SharedComposition
+import FormalSystem.Behavior.Shared
 import Mathlib.Logic.Function.Basic
 
 set_option warningAsError true

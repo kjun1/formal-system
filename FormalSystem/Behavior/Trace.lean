@@ -1,4 +1,4 @@
-import FormalSystem.SharedComposition
+import FormalSystem.Behavior.Shared
 import Mathlib.CategoryTheory.Types
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
 import Mathlib.CategoryTheory.Category.Preorder

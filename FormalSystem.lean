@@ -2,10 +2,10 @@ import FormalSystem.Core
 import FormalSystem.Structure
 import FormalSystem.StructuralFacts
 import FormalSystem.Examples.Core.Basic
-import FormalSystem.Behavior
+import FormalSystem.Behavior.LTS
 import FormalSystem.Examples.Behavior.LTS
-import FormalSystem.Simulation
-import FormalSystem.Composition
+import FormalSystem.Behavior.Simulation
+import FormalSystem.Behavior.Composition
 import FormalSystem.Examples.Behavior.Composition
 import FormalSystem.System.Dynamic.Model
 import FormalSystem.StructuralEdits
@@ -34,7 +34,7 @@ import FormalSystem.Examples.History.Timed
 import FormalSystem.CoreBinding
 import FormalSystem.History.Event
 import FormalSystem.Examples.History.Binding
-import FormalSystem.SharedComposition
+import FormalSystem.Behavior.Shared
 import FormalSystem.Examples.Behavior.Shared
 import FormalSystem.CoreLaws
 import FormalSystem.Examples.Core.Laws
