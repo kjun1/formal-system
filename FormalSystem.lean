@@ -79,3 +79,5 @@ import FormalSystem.BoundHistory
 import FormalSystem.BoundHistoryExamples
 import FormalSystem.BehaviorCategory
 import FormalSystem.BehaviorCategoryExamples
+import FormalSystem.BehaviorPushout
+import FormalSystem.BehaviorPushoutExamples
