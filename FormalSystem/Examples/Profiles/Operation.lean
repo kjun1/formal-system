@@ -1,4 +1,4 @@
-import FormalSystem.Operation
+import FormalSystem.Profiles.Operation
 
 set_option warningAsError true
 

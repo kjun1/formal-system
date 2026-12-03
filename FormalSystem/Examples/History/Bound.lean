@@ -1,4 +1,4 @@
-import FormalSystem.BoundHistory
+import FormalSystem.History.Bound
 import FormalSystem.Examples.Integration.StorageEvidence
 import FormalSystem.Examples.History.Binding
 

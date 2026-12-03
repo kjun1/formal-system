@@ -1,4 +1,4 @@
-import FormalSystem.TrackedHistory
+import FormalSystem.History.Tracked
 import FormalSystem.Examples.System.Dynamic.Certified
 import FormalSystem.Examples.Integration.Storage
 
