@@ -75,5 +75,7 @@ import FormalSystem.ResourceCost
 import FormalSystem.ResourceCostExamples
 import FormalSystem.HierarchicalControl
 import FormalSystem.HierarchicalControlExamples
+import FormalSystem.BoundHistory
+import FormalSystem.BoundHistoryExamples
 import FormalSystem.BehaviorCategory
 import FormalSystem.BehaviorCategoryExamples
