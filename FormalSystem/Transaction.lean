@@ -139,7 +139,7 @@ theorem safe_repair_run (T : Transaction S A) (saved : S) (safe : S → Prop)
 
 theorem recover_then_abort (T : Transaction S A) (saved s : S) (safe : S → Prop)
     (recover : (T.repairModel saved).Recoverable safe s (T.restored saved)) :
-    ∃ w t, LTS.RunsWithin T.toLTS (fun x => safe x.actual)
+    ∃ (w : List A) (t : S), LTS.RunsWithin T.toLTS (fun x => safe x.actual)
       (.failed saved s) (w.map TxLabel.repair ++ [.abort]) (.idle t) ∧ T.restored saved t := by
   obtain ⟨w,t,hr,hg⟩ := recover
   refine ⟨w,t,?_,hg⟩
