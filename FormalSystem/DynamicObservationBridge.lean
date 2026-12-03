@@ -18,6 +18,7 @@ abbrev Matched (p : PartialMatch S T) :=
 theorem matched_fst_injective (p : PartialMatch S T) :
     Function.Injective (fun x : p.Matched => x.val.1) := by
   intro x y he
+  change x.val.1 = y.val.1 at he
   have hy : p.relates x.val.1 y.val.2 := by
     rw [he]
     exact y.property
@@ -26,6 +27,7 @@ theorem matched_fst_injective (p : PartialMatch S T) :
 theorem matched_snd_injective (p : PartialMatch S T) :
     Function.Injective (fun x : p.Matched => x.val.2) := by
   intro x y he
+  change x.val.2 = y.val.2 at he
   have hy : p.relates y.val.1 x.val.2 := by
     rw [he]
     exact y.property
