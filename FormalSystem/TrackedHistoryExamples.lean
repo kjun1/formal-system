@@ -182,9 +182,9 @@ theorem recorded_mixed :
   have second : RetainedStep mixedFamily (stateAt 1) (.inr ()) (stateAt 2) kept :=
     RetainedStep.reconfigure (F := mixedFamily) (g := false) (h := true) (r := ()) ⟨rfl,rfl⟩ rfl
   have agree1 : (RootedStructure.Retention.identity (topology false)).IdentityAgrees
-      (bindingAt 0) (bindingAt 1) :=
+      (bindingAt (0 : Nat)) (bindingAt (1 : Nat)) :=
     RootedStructure.Retention.identity_agrees _ (identityAt false)
-  have agree2 : kept.IdentityAgrees (bindingAt 1) (bindingAt 2) := cutover_identity_agreement
+  have agree2 : kept.IdentityAgrees (bindingAt (1 : Nat)) (bindingAt (2 : Nat)) := cutover_identity_agreement
   have tail := RecordedRetention.nil (m := core) (F := mixedFamily) (stateAt := stateAt)
     (binding := bindingAt) (2 : Nat) (identity_matches (stateAt 2).1 2)
   have h01 : core.le (0 : Nat) (1 : Nat) := by change (0 : Nat) ≤ 1; decide
