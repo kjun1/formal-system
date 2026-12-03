@@ -67,3 +67,5 @@ import FormalSystem.Transaction
 import FormalSystem.RecoveryExamples
 import FormalSystem.Liveness
 import FormalSystem.LivenessExamples
+import FormalSystem.Workflow
+import FormalSystem.WorkflowExamples
