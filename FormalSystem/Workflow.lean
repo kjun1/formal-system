@@ -129,6 +129,7 @@ theorem independent_orders (w : Workflow T) {s : Finset T} {a b : T}
 
 -- Well-founded prerequisites ensure some unfinished activity is ready.
 -- No scheduler or occurrence premise is inferred by this existence proof.
+omit [DecidableEq T] in
 theorem ready_of_unfinished (w : Workflow T) (wf : WellFounded w.precedes)
     (done : Finset T) {a : T} (missing : a ∉ done) :
     ∃ b, w.Ready done b := by
