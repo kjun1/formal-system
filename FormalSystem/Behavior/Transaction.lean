@@ -1,4 +1,4 @@
-import FormalSystem.Recovery
+import FormalSystem.Behavior.Recovery
 
 set_option warningAsError true
 

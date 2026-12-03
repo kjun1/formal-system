@@ -41,7 +41,7 @@ import FormalSystem.Examples.Core.Laws
 import FormalSystem.Examples.Integration.Storage
 import FormalSystem.Examples.Integration.StorageEvidence
 import FormalSystem.MathlibRelations
-import FormalSystem.CategoricalBridges
+import FormalSystem.Behavior.Trace
 import FormalSystem.ModelCategory
 import FormalSystem.Examples.Core.Category
 import FormalSystem.Semantics.Institution
@@ -49,7 +49,7 @@ import FormalSystem.Examples.Semantics.Institution
 import FormalSystem.StructuralPushout
 import FormalSystem.Examples.Structure.Pushout
 import FormalSystem.Semantics.Composition
-import FormalSystem.StateAbstraction
+import FormalSystem.Behavior.Abstraction
 import FormalSystem.Examples.Behavior.Abstraction
 import FormalSystem.RootedComposition
 import FormalSystem.System.Certified
@@ -62,10 +62,10 @@ import FormalSystem.System.Dynamic.Certified
 import FormalSystem.Examples.System.Dynamic.Certified
 import FormalSystem.System.Dynamic.Async
 import FormalSystem.Examples.System.Dynamic.Async
-import FormalSystem.Recovery
-import FormalSystem.Transaction
+import FormalSystem.Behavior.Recovery
+import FormalSystem.Behavior.Transaction
 import FormalSystem.Examples.Behavior.Recovery
-import FormalSystem.Liveness
+import FormalSystem.Behavior.Liveness
 import FormalSystem.Examples.Behavior.Liveness
 import FormalSystem.Profiles.Workflow
 import FormalSystem.Examples.Profiles.Workflow
@@ -77,9 +77,9 @@ import FormalSystem.Control.Hierarchy
 import FormalSystem.Examples.Control.Hierarchy
 import FormalSystem.History.Bound
 import FormalSystem.Examples.History.Bound
-import FormalSystem.BehaviorCategory
+import FormalSystem.Behavior.Category
 import FormalSystem.Examples.Behavior.Category
-import FormalSystem.BehaviorPushout
+import FormalSystem.Behavior.Pushout
 import FormalSystem.Examples.Behavior.Pushout
 import FormalSystem.System.Observed
 import FormalSystem.Examples.System.Observed

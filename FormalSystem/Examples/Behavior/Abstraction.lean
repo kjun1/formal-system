@@ -1,5 +1,5 @@
 import FormalSystem.Semantics.Composition
-import FormalSystem.StateAbstraction
+import FormalSystem.Behavior.Abstraction
 
 set_option warningAsError true
 

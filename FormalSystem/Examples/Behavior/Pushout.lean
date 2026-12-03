@@ -1,4 +1,4 @@
-import FormalSystem.BehaviorPushout
+import FormalSystem.Behavior.Pushout
 
 set_option warningAsError true
 

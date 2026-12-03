@@ -1,4 +1,4 @@
-import FormalSystem.Transaction
+import FormalSystem.Behavior.Transaction
 import FormalSystem.Examples.System.Dynamic.Certified
 
 set_option warningAsError true

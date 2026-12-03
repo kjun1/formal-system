@@ -1,4 +1,4 @@
-import FormalSystem.BehaviorCategory
+import FormalSystem.Behavior.Category
 import FormalSystem.StructuralPushout
 
 set_option warningAsError true

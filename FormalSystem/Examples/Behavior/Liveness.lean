@@ -1,4 +1,4 @@
-import FormalSystem.Liveness
+import FormalSystem.Behavior.Liveness
 
 set_option warningAsError true
 
