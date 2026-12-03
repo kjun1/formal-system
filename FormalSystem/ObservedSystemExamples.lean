@@ -20,12 +20,12 @@ def common : ObservedSystem Unit Bool where
 def leftSystem : ObservedSystem Unit Bool where
   graph := StructuralPushoutExamples.oneEdge false
   behavior := BehaviorCategoryExamples.leftModel
-  observe v s := if v then s.1 else decide (0 < s.2)
+  observe v s := Bool.rec (decide (0 < s.2)) s.1 v
 
 def rightSystem : ObservedSystem Unit Bool where
   graph := StructuralPushoutExamples.oneEdge false
   behavior := BehaviorCategoryExamples.rightModel
-  observe v s := if v then s.1 else s.2
+  observe v s := Bool.rec s.2 s.1 v
 
 def leftMap : common ⟶ leftSystem where
   structureMap :=
