@@ -162,18 +162,19 @@ inductive CutoverChain (F : CertifiedFamily G A R) (views : F.ViewFamily V) :
 namespace CutoverChain
 
 variable {F : CertifiedFamily G A R} {views : F.ViewFamily V}
-variable {x y : DynamicState G F.Inner}
+def labels : {x y : DynamicState G F.Inner} →
+    CutoverChain F views x y → List (Sum A R)
+  | _, _, .nil _ => []
+  | _, _, .cons r _ _ _ tail => .inr r :: labels tail
 
-def labels : CutoverChain F views x y → List (Sum A R)
-  | .nil _ => []
-  | .cons r _ _ _ tail => .inr r :: labels tail
-
-def combined (path : CutoverChain F views x y) :
-    RootedStructure.Retention (F.component x.1).topology (F.component y.1).topology :=
-  match path with
-  | .nil x => RootedStructure.Retention.identity (F.component x.1).topology
-  | .cons r allowed _ _ tail =>
+def combined : {x y : DynamicState G F.Inner} →
+    CutoverChain F views x y →
+      RootedStructure.Retention (F.component x.1).topology (F.component y.1).topology
+  | _, _, .nil x => RootedStructure.Retention.identity (F.component x.1).topology
+  | _, _, .cons r allowed _ _ tail =>
     (F.retention _ _ r allowed).compose (combined tail)
+
+variable {x y : DynamicState G F.Inner}
 
 theorem run (path : CutoverChain F views x y) :
     (F.restrictObserved views).concrete.toLTS.Runs x path.labels y := by
