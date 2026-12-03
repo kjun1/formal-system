@@ -175,7 +175,8 @@ theorem fair_eventually (e : Execution b) (actions : A → Prop) (goal : S → P
     (effect : ∀ s a t, actions a → b.step s a t → goal t) :
     e.Eventually goal := by
   classical
-  by_contra h
+  apply Classical.byContradiction
+  intro h
   have hn : ∀ n, ¬ goal (e.state n) := fun n hg => h ⟨n,hg⟩
   obtain ⟨m,_,a,ha,hclass⟩ := fair 0 (fun n _ => ready n (hn n))
   have hs := e.valid m
