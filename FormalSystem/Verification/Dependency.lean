@@ -1,4 +1,4 @@
-import FormalSystem.Assessment
+import FormalSystem.Verification.Assessment
 import FormalSystem.StructuralFacts
 
 set_option warningAsError true

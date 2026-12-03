@@ -1,6 +1,6 @@
 import FormalSystem.History.Event
-import FormalSystem.Control
-import FormalSystem.Assessment
+import FormalSystem.Control.Feedback
+import FormalSystem.Verification.Assessment
 import FormalSystem.History.Versioning
 
 set_option warningAsError true

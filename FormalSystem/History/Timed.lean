@@ -1,5 +1,5 @@
 import FormalSystem.StructuralFacts
-import FormalSystem.Dynamic
+import FormalSystem.System.Dynamic.Model
 import FormalSystem.Contract
 
 set_option warningAsError true

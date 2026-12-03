@@ -1,4 +1,4 @@
-import FormalSystem.RecursiveSystem
+import FormalSystem.System.Certified
 import FormalSystem.Examples.Semantics.Contracts
 import FormalSystem.Examples.Behavior.Abstraction
 

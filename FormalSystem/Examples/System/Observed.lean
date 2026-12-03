@@ -1,4 +1,4 @@
-import FormalSystem.ObservedSystem
+import FormalSystem.System.Observed
 import FormalSystem.Examples.Behavior.Category
 import FormalSystem.Examples.Structure.Pushout
 

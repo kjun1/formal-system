@@ -1,4 +1,4 @@
-import FormalSystem.Dynamic
+import FormalSystem.System.Dynamic.Model
 import FormalSystem.StructuralEdits
 
 set_option warningAsError true

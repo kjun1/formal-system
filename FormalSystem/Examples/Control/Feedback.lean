@@ -1,4 +1,4 @@
-import FormalSystem.Control
+import FormalSystem.Control.Feedback
 
 set_option warningAsError true
 

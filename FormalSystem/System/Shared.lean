@@ -1,4 +1,4 @@
-import FormalSystem.RecursiveSystem
+import FormalSystem.System.Certified
 import FormalSystem.SharedRootedComposition
 
 set_option warningAsError true
