@@ -133,9 +133,8 @@ theorem charged_run_lift (c : CostAccounting S A R) (b : LTS S A)
     let mid : R → Nat := fun r => before r + c.charge s a t r
     have hm : ∀ r, after r = mid r + cost r := by
       intro r
-      have hr := eq r
-      change after r = before r + c.charge s a t r + cost r
-      omega
+      change after r = (before r + c.charge s a t r) + cost r
+      exact (eq r).trans (Nat.add_assoc (before r) (c.charge s a t r) (cost r)).symm
     exact LTS.Runs.cons (t := (t,mid)) ⟨hs,fun _ => rfl⟩ (ih mid after hm)
 
 theorem run_accounted_iff (c : CostAccounting S A R) (b : LTS S A)
