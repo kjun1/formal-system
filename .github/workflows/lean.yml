@@ -17,12 +17,10 @@ jobs:
           persist-credentials: false
       - name: Check root import coverage
         run: python3 scripts/check_modules.py
+      - name: Test recursive proof source scanner
+        run: python3 -m unittest discover -s scripts -p 'test_check_proof_sources.py'
       - name: Reject proof placeholders and new axioms
-        run: |
-          if grep -En '\b(sorry|admit|sorryAx|axiom|native_decide)\b' FormalSystem.lean FormalSystem/*.lean; then
-            echo "Unapproved proof placeholder or axiom"
-            exit 1
-          fi
+        run: python3 scripts/check_proof_sources.py
       - uses: leanprover/lean-action@v1
         with:
           auto-config: false
