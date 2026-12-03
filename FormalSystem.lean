@@ -53,13 +53,13 @@ import FormalSystem.StateAbstraction
 import FormalSystem.Examples.Behavior.Abstraction
 import FormalSystem.RootedComposition
 import FormalSystem.RecursiveSystem
-import FormalSystem.RecursiveExamples
+import FormalSystem.Examples.System.Certified
 import FormalSystem.SharedRootedComposition
 import FormalSystem.SharedRecursiveSystem
-import FormalSystem.SharedRecursiveExamples
+import FormalSystem.Examples.System.Shared
 import FormalSystem.StructuralRetention
 import FormalSystem.DynamicCertifiedSystem
-import FormalSystem.DynamicCertifiedExamples
+import FormalSystem.Examples.System.Dynamic.Certified
 import FormalSystem.AsyncReconfiguration
 import FormalSystem.Examples.System.Dynamic.Async
 import FormalSystem.Recovery

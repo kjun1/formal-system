@@ -1,5 +1,5 @@
 import FormalSystem.AsyncReconfiguration
-import FormalSystem.DynamicCertifiedExamples
+import FormalSystem.Examples.System.Dynamic.Certified
 
 set_option warningAsError true
 
