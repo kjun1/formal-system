@@ -1,4 +1,4 @@
-import FormalSystem.EventBinding
+import FormalSystem.History.Event
 import FormalSystem.Liveness
 import Mathlib.Data.Fintype.Card
 

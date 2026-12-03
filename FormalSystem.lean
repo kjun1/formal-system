@@ -17,7 +17,7 @@ import FormalSystem.Examples.Semantics.Contracts
 import FormalSystem.Representation
 import FormalSystem.Replay
 import FormalSystem.Examples.Representation.Codec
-import FormalSystem.Versioning
+import FormalSystem.History.Versioning
 import FormalSystem.Management
 import FormalSystem.Examples.System.Management
 import FormalSystem.Intent
@@ -29,10 +29,10 @@ import FormalSystem.Examples.Control.Feedback
 import FormalSystem.Assessment
 import FormalSystem.VerificationDependency
 import FormalSystem.Examples.Verification.Assessment
-import FormalSystem.Integration
+import FormalSystem.History.Timed
 import FormalSystem.Examples.History.Timed
 import FormalSystem.CoreBinding
-import FormalSystem.EventBinding
+import FormalSystem.History.Event
 import FormalSystem.Examples.History.Binding
 import FormalSystem.SharedComposition
 import FormalSystem.Examples.Behavior.Shared

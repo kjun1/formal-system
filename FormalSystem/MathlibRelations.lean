@@ -1,4 +1,4 @@
-import FormalSystem.Integration
+import FormalSystem.History.Timed
 import FormalSystem.Management
 import Mathlib.Logic.Relation
 import Mathlib.Order.Defs.PartialOrder

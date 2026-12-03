@@ -1,4 +1,4 @@
-import FormalSystem.Integration
+import FormalSystem.History.Timed
 import FormalSystem.StructuralEdits
 import FormalSystem.Examples.Core.Basic
 
