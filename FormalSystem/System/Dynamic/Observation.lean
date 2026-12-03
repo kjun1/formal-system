@@ -1,5 +1,5 @@
-import FormalSystem.CertifiedAssemblyBridge
-import FormalSystem.DynamicCertifiedSystem
+import FormalSystem.System.SharedObservation
+import FormalSystem.System.Dynamic.Certified
 
 set_option warningAsError true
 

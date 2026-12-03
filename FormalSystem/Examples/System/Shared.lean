@@ -1,4 +1,4 @@
-import FormalSystem.SharedRecursiveSystem
+import FormalSystem.System.Shared
 import FormalSystem.Examples.System.Certified
 
 set_option warningAsError true

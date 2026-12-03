@@ -1,4 +1,4 @@
-import FormalSystem.DynamicObservationBridge
+import FormalSystem.System.Dynamic.Observation
 import FormalSystem.Examples.System.Dynamic.Certified
 
 set_option warningAsError true

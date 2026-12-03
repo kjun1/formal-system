@@ -1,4 +1,4 @@
-import FormalSystem.DynamicObservationBridge
+import FormalSystem.System.Dynamic.Observation
 import Mathlib.Logic.Relation
 
 set_option warningAsError true

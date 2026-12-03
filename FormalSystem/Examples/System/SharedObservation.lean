@@ -1,4 +1,4 @@
-import FormalSystem.CertifiedAssemblyBridge
+import FormalSystem.System.SharedObservation
 import FormalSystem.Examples.System.Shared
 
 set_option warningAsError true

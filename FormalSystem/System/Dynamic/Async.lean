@@ -1,4 +1,4 @@
-import FormalSystem.DynamicCertifiedSystem
+import FormalSystem.System.Dynamic.Certified
 
 set_option warningAsError true
 

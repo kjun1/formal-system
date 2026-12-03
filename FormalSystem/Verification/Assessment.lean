@@ -1,4 +1,4 @@
-import FormalSystem.Decision
+import FormalSystem.Control.Decision
 import FormalSystem.Intent
 
 set_option warningAsError true

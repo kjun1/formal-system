@@ -1,4 +1,4 @@
-import FormalSystem.AsyncReconfiguration
+import FormalSystem.System.Dynamic.Async
 import FormalSystem.Examples.System.Dynamic.Certified
 
 set_option warningAsError true

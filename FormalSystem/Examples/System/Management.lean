@@ -1,4 +1,4 @@
-import FormalSystem.Management
+import FormalSystem.System.Management
 import FormalSystem.Examples.Representation.Codec
 
 set_option warningAsError true

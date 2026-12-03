@@ -1,5 +1,5 @@
-import FormalSystem.ObservedSystem
-import FormalSystem.SharedRecursiveSystem
+import FormalSystem.System.Observed
+import FormalSystem.System.Shared
 
 set_option warningAsError true
 
