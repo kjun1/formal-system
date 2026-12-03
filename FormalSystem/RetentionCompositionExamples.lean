@@ -30,8 +30,9 @@ def high : DynamicState Bool roundTripFamily.Inner := ⟨true,(5,())⟩
 def low : DynamicState Bool roundTripFamily.Inner := ⟨false,(5 : Nat)⟩
 
 def expansion : CutoverChain roundTripFamily roundTripViews low high := by
-  refine CutoverChain.cons (g := false) (h := true)
-    (s := (5 : Nat)) (t := (5,())) () ?_ ?_ ?_ (CutoverChain.nil high)
+  refine CutoverChain.cons (F := roundTripFamily) (views := roundTripViews)
+    (g := false) (h := true) (s := low.2) (t := high.2) (finish := high)
+    () ?_ ?_ ?_ (CutoverChain.nil (F := roundTripFamily) (views := roundTripViews) high)
   · change false ≠ true
     decide
   · rfl
@@ -39,8 +40,9 @@ def expansion : CutoverChain roundTripFamily roundTripViews low high := by
     rfl
 
 def roundTrip : CutoverChain roundTripFamily roundTripViews high high := by
-  refine CutoverChain.cons (g := true) (h := false)
-    (s := (5,())) (t := (5 : Nat)) () ?_ ?_ ?_ expansion
+  refine CutoverChain.cons (F := roundTripFamily) (views := roundTripViews)
+    (g := true) (h := false) (s := high.2) (t := low.2) (finish := high)
+    () ?_ ?_ ?_ expansion
   · change true ≠ false
     decide
   · rfl
@@ -73,8 +75,10 @@ theorem child_removed_on_shrink :
 theorem no_retention_after_readdition :
     ¬ roundTrip.combined.vertex.relates child child := by
   intro h
-  obtain ⟨v,hv,_⟩ := h
-  exact child_removed_on_shrink ⟨v,hv⟩
+  have h' : ((retainRoot (topology true) (topology false)).vertex.compose
+      expansion.combined.vertex).relates child child := h
+  exact ((retainRoot (topology true) (topology false)).vertex.removed_comp
+    expansion.combined.vertex child_removed_on_shrink) ⟨child,h'⟩
 
 theorem concrete_root_observation :
     (roundTripViews true).inner (roundTripFamily.component true).topology.root high.2 = 5 :=
