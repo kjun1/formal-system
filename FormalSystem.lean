@@ -71,3 +71,5 @@ import FormalSystem.Workflow
 import FormalSystem.WorkflowExamples
 import FormalSystem.Operation
 import FormalSystem.OperationExamples
+import FormalSystem.ResourceCost
+import FormalSystem.ResourceCostExamples
