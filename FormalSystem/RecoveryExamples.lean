@@ -30,10 +30,10 @@ def dataSafe (x : Runtime) : Prop := value x.1 x.2 = 5
 def edit : Sum Bool Unit := .inr ()
 
 theorem forward_edit : reversibleFamily.concrete.toLTS.step oldState edit newState :=
-  ⟨by decide,rfl⟩
+  ⟨by change false ≠ true; decide,rfl⟩
 
 theorem inverse_edit : reversibleFamily.concrete.toLTS.step newState edit oldState :=
-  ⟨by decide,rfl⟩
+  ⟨by change true ≠ false; decide,rfl⟩
 
 theorem structural_rollback :
     RunsWithin reversibleFamily.concrete.toLTS dataSafe oldState [edit,edit] oldState :=
@@ -74,7 +74,7 @@ theorem failed_edit_recoverable :
   ⟨[edit],oldState,RunsWithin.cons rfl ⟨inverse_edit,rfl⟩ (RunsWithin.nil rfl),rfl⟩
 
 theorem exact_failure_recovery :
-    ∃ w t, RunsWithin exactTransaction.toLTS (fun x => dataSafe x.actual)
+    ∃ (w : List (Sum Bool Unit)) (t : Runtime), RunsWithin exactTransaction.toLTS (fun x => dataSafe x.actual)
       (.failed oldState newState) (w.map TxLabel.repair ++ [.abort]) (.idle t) ∧ t = oldState :=
   exactTransaction.recover_then_abort oldState newState dataSafe failed_edit_recoverable
 
@@ -142,7 +142,7 @@ def countdownPolicy : RecoveryPolicy countdown (fun _ => True) (fun s => s = 0) 
     | succ n => exact ⟨(),n,rfl⟩
   progresses := by
     intro s _ t _ _ h
-    exact ⟨trivial,by change s = t + 1 at h; omega⟩
+    exact ⟨trivial,by change s = t + 1 at h; change t < s; omega⟩
 
 theorem countdown_recovers (n : Nat) :
     ∃ w, RunsWithin countdown (fun _ => True) n w 0 ∧ w.length ≤ n := by
