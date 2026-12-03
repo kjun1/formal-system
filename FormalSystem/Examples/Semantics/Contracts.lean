@@ -1,5 +1,5 @@
 import FormalSystem.SyncContracts
-import FormalSystem.BehaviorExamples
+import FormalSystem.Examples.Behavior.LTS
 
 set_option warningAsError true
 

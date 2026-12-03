@@ -1,5 +1,5 @@
 import FormalSystem.EventBinding
-import FormalSystem.IntegrationExamples
+import FormalSystem.Examples.History.Timed
 
 set_option warningAsError true
 

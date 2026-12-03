@@ -1,4 +1,4 @@
-import FormalSystem.IntegratedStorage
+import FormalSystem.Examples.Integration.Storage
 import FormalSystem.Replay
 import FormalSystem.VerificationDependency
 
