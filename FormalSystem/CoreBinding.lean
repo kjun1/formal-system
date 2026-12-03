@@ -1,4 +1,4 @@
-import FormalSystem.Integration
+import FormalSystem.History.Timed
 
 set_option warningAsError true
 

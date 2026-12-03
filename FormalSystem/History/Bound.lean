@@ -1,4 +1,4 @@
-import FormalSystem.EventBinding
+import FormalSystem.History.Event
 import Mathlib.Data.List.Basic
 
 set_option warningAsError true

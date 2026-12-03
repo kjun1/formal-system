@@ -1,4 +1,4 @@
-import FormalSystem.Workflow
+import FormalSystem.Profiles.Workflow
 
 set_option warningAsError true
 

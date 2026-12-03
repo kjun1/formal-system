@@ -1,4 +1,4 @@
-import FormalSystem.ResourceCost
+import FormalSystem.Profiles.Resources
 
 set_option warningAsError true
 
