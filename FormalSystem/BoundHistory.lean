@@ -113,7 +113,7 @@ structure BoundHistory {m : Model} {G S E A : Type}
   eventWellFormed : events.WellFormed
   conforms : events.ConformingLog behavior stateAt start log finish
   initial : behavior.initial (stateAt start)
-  matches : ∀ v, v ∈ start :: (events.actionEntries log).map Prod.snd →
+  snapshotsMatch : ∀ v, v ∈ start :: (events.actionEntries log).map Prod.snd →
     binding.Matches (stateAt v) v
 
 namespace BoundHistory
@@ -125,11 +125,11 @@ variable {start finish : m.Time} {log : List (E × m.Time)}
 
 theorem start_matches (h : BoundHistory binding events behavior stateAt start log finish) :
     binding.Matches (stateAt start) start :=
-  h.matches start List.mem_cons_self
+  h.snapshotsMatch start List.mem_cons_self
 
 theorem finish_matches (h : BoundHistory binding events behavior stateAt start log finish) :
     binding.Matches (stateAt finish) finish :=
-  h.matches finish h.conforms.2.end_visited
+  h.snapshotsMatch finish h.conforms.2.end_visited
 
 theorem visited_reachable (h : BoundHistory binding events behavior stateAt start log finish)
     {v : m.Time} (hv : v ∈ start :: (events.actionEntries log).map Prod.snd) :
@@ -140,8 +140,8 @@ theorem visited_structure (h : BoundHistory binding events behavior stateAt star
     {v : m.Time} (hv : v ∈ start :: (events.actionEntries log).map Prod.snd) :
     binding.toStructureBinding.Matches (stateAt v) v ∧
       ∀ i, ¬ Path (binding.toStructureBinding.part (stateAt v)) i i :=
-  ⟨binding.projected_matches (h.matches v hv),
-    binding.projected_acyclic h.valid (h.matches v hv)⟩
+  ⟨binding.projected_matches (h.snapshotsMatch v hv),
+    binding.projected_acyclic h.valid (h.snapshotsMatch v hv)⟩
 
 theorem event_visited (events : EventBinding m E A) (start : m.Time)
     {log : List (E × m.Time)} {entry : E × m.Time} (he : entry ∈ log) :
@@ -162,7 +162,7 @@ theorem event_evidence (h : BoundHistory binding events behavior stateAt start l
         (.inl (events.individual entry.1)) events.eventClass ∧
       behavior.Reachable (stateAt entry.2) := by
   have hv := event_visited events start he
-  have hm := h.matches entry.2 hv
+  have hm := h.snapshotsMatch entry.2 hv
   obtain ⟨active,classified⟩ := events.log_member_exists h.eventWellFormed h.conforms he
   exact ⟨h.conforms.1 entry he,(hm.1.individuals _).mpr active,
     (hm.2.classifications _ _ active).mpr classified,h.visited_reachable hv⟩
