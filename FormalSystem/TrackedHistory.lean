@@ -250,6 +250,26 @@ theorem conforming_log (h : RecordedRetention m F stateAt binding t entries u p)
     events.ConformingLog F.concrete.toLTS stateAt t log u :=
   ⟨occurred,by rw [labels]; exact h.timed_run⟩
 
+-- A retained history and a full configuration/event history can be
+-- certified together on the very same trajectory and timed entries.
+-- The scope map alone supplies neither complete metadata nor occurrence.
+theorem bound_history (h : RecordedRetention m F stateAt binding t entries u p)
+    {K E : Type}
+    (config : ConfigurationBinding m K (DynamicState G F.Inner))
+    (events : EventBinding m E (Sum A R)) (log : List (E × m.Time))
+    (valid : m.HolarchyValid) (eventWF : events.WellFormed)
+    (initial : F.concrete.toLTS.initial (stateAt t))
+    (labels : events.actionEntries log = entries)
+    (occurred : ∀ e ∈ log, events.occursAt e.1 e.2)
+    (snapshots : ∀ v, v ∈ t :: entries.map Prod.snd →
+      config.Matches (stateAt v) v) :
+    BoundHistory config events F.concrete.toLTS stateAt t log u :=
+  ⟨valid,eventWF,h.conforming_log events log labels occurred,initial,
+    by
+      intro v hv
+      rw [labels] at hv
+      exact snapshots v hv⟩
+
 end RecordedRetention
 
 -- A version record describes one selected snapshot of the root. It
@@ -275,6 +295,30 @@ theorem recorded_versions_same_owner {m : Model} {F : CertifiedFamily G A R}
     (hw : F.VersionMatches catalog (stateAt u) u (binding u) w) :
     catalog.owner v = catalog.owner w :=
   hv.1.trans (h.root_identity.trans hw.1.symm)
+
+-- Version identity is independent of continuous owner identity. Under
+-- the explicit valid-time binding, nonempty strictly timed histories
+-- cannot use the very same version at both endpoints.
+theorem recorded_versions_distinct {m : Model} {F : CertifiedFamily G A R}
+    {stateAt : m.Time → DynamicState G F.Inner}
+    {binding : (t : m.Time) → PartIdentityMap m (F.component (stateAt t).1).topology.graph}
+    {t u : m.Time} {entries : List (Sum A R × m.Time)}
+    {p : RootedStructure.Retention (F.component (stateAt t).1).topology
+      (F.component (stateAt u).1).topology}
+    (h : RecordedRetention m F stateAt binding t entries u p)
+    (wf : m.WellFormed) (nonempty : entries ≠ [])
+    {V K : Type}
+    (catalog : VersionCatalog V m.Individual K (DynamicState G F.Inner) m.Time)
+    {v w : V} (hv : F.VersionMatches catalog (stateAt t) t (binding t) v)
+    (hw : F.VersionMatches catalog (stateAt u) u (binding u) w) :
+    v ≠ w := by
+  intro eq
+  have sameTime : t = u := hv.2.2.symm.trans
+    ((congrArg catalog.validTime eq).trans hw.2.2)
+  have strict := h.timed_run.strict_time wf nonempty
+  apply strict.2
+  rw [sameTime]
+  exact wf.timeRefl u
 
 end CertifiedFamily
 end Holarchy
