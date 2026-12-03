@@ -1,5 +1,5 @@
-import FormalSystem.Core
-import FormalSystem.Structure
+import FormalSystem.Core.Model
+import FormalSystem.Core.Structure
 import FormalSystem.Foundation.Relations
 import FormalSystem.Examples.Core.Basic
 import FormalSystem.Behavior.LTS

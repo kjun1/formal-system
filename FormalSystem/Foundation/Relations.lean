@@ -1,4 +1,4 @@
-import FormalSystem.Structure
+import FormalSystem.Core.Structure
 
 set_option warningAsError true
 
