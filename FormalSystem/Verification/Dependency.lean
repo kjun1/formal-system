@@ -1,5 +1,5 @@
 import FormalSystem.Verification.Assessment
-import FormalSystem.StructuralFacts
+import FormalSystem.Foundation.Relations
 
 set_option warningAsError true
 

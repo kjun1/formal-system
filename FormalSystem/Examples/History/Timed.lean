@@ -1,5 +1,5 @@
 import FormalSystem.History.Timed
-import FormalSystem.StructuralEdits
+import FormalSystem.Core.Edits
 import FormalSystem.Examples.Core.Basic
 
 set_option warningAsError true

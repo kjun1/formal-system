@@ -1,4 +1,4 @@
-import FormalSystem.CoreBinding
+import FormalSystem.Core.Binding
 
 set_option warningAsError true
 

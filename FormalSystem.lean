@@ -1,6 +1,6 @@
 import FormalSystem.Core
 import FormalSystem.Structure
-import FormalSystem.StructuralFacts
+import FormalSystem.Foundation.Relations
 import FormalSystem.Examples.Core.Basic
 import FormalSystem.Behavior.LTS
 import FormalSystem.Examples.Behavior.LTS
@@ -8,7 +8,7 @@ import FormalSystem.Behavior.Simulation
 import FormalSystem.Behavior.Composition
 import FormalSystem.Examples.Behavior.Composition
 import FormalSystem.System.Dynamic.Model
-import FormalSystem.StructuralEdits
+import FormalSystem.Core.Edits
 import FormalSystem.Examples.System.Dynamic.Model
 import FormalSystem.Semantics.Specification
 import FormalSystem.Semantics.Contract
@@ -31,12 +31,12 @@ import FormalSystem.Verification.Dependency
 import FormalSystem.Examples.Verification.Assessment
 import FormalSystem.History.Timed
 import FormalSystem.Examples.History.Timed
-import FormalSystem.CoreBinding
+import FormalSystem.Core.Binding
 import FormalSystem.History.Event
 import FormalSystem.Examples.History.Binding
 import FormalSystem.Behavior.Shared
 import FormalSystem.Examples.Behavior.Shared
-import FormalSystem.CoreLaws
+import FormalSystem.Core.Laws
 import FormalSystem.Examples.Core.Laws
 import FormalSystem.Examples.Integration.Storage
 import FormalSystem.Examples.Integration.StorageEvidence

@@ -1,5 +1,5 @@
 import FormalSystem.Design.Intent
-import FormalSystem.StructuralFacts
+import FormalSystem.Foundation.Relations
 
 set_option warningAsError true
 
