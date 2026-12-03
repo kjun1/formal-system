@@ -20,7 +20,7 @@ inductive RetainedStep (F : CertifiedFamily G A R) :
       (h : (F.component g).inner.step s a t) :
       RetainedStep F ⟨g,s⟩ (.inl a) ⟨g,t⟩
         (RootedStructure.Retention.identity (F.component g).topology)
-  | change {g h : G} {s : F.Inner g} {t : F.Inner h} {r : R}
+  | reconfigure {g h : G} {s : F.Inner g} {t : F.Inner h} {r : R}
       (allowed : F.allowed g r h) (moved : F.transfer g h r s t) :
       RetainedStep F ⟨g,s⟩ (.inr r) ⟨h,t⟩ (F.retention g h r allowed)
 
@@ -33,7 +33,7 @@ variable {p : RootedStructure.Retention (F.component x.1).topology (F.component 
 theorem step (h : RetainedStep F x a y p) : F.concrete.toLTS.step x a y := by
   cases h with
   | normal h => exact ⟨_,_,_,rfl,rfl,h⟩
-  | change allowed moved => exact ⟨allowed,moved⟩
+  | reconfigure allowed moved => exact ⟨allowed,moved⟩
 
 theorem of_step (h : F.concrete.toLTS.step x a y) :
     ∃ p, RetainedStep F x a y p := by
@@ -42,13 +42,13 @@ theorem of_step (h : F.concrete.toLTS.step x a y) :
     obtain ⟨g,s,t,hx,hy,hs⟩ := h
     subst x
     subst y
-    exact ⟨_,RetainedStep.normal hs⟩
+    exact ⟨_,RetainedStep.normal (F := F) hs⟩
   | inr r =>
     obtain ⟨g,s⟩ := x
     obtain ⟨k,t⟩ := y
     have allowed : F.allowed g r k := h.1
     have moved : F.transfer g k r s t := h.2
-    exact ⟨_,RetainedStep.change allowed moved⟩
+    exact ⟨_,RetainedStep.reconfigure (F := F) allowed moved⟩
 
 end RetainedStep
 
@@ -82,7 +82,7 @@ theorem of_run (h : F.concrete.toLTS.Runs x w y) :
   induction h with
   | nil x => exact ⟨_,RetainedRun.nil x⟩
   | cons hs _ ih =>
-    obtain ⟨p,hp⟩ := RetainedStep.of_step hs
+    obtain ⟨p,hp⟩ := RetainedStep.of_step (F := F) hs
     obtain ⟨q,hq⟩ := ih
     exact ⟨p.compose q,RetainedRun.cons hp hq⟩
 
@@ -92,7 +92,7 @@ theorem exists_iff : (∃ p, RetainedRun F x w y p) ↔ F.concrete.toLTS.Runs x 
 theorem public_run (h : RetainedRun F x w y p) :
     F.public.toLTS.Runs (F.project x) w (F.project y) := by
   obtain ⟨z,hz,he⟩ := F.sound.match_run h.run (F.project x) rfl
-  rw [he] at hz
+  rw [← he] at hz
   exact hz
 
 end RetainedRun

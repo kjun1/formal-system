@@ -31,9 +31,9 @@ theorem mixed_run : RetainedRun mixedFamily start [.inl true,.inr ()] expanded
       (kept.compose (RootedStructure.Retention.identity (topology true)))) := by
   have first : RetainedStep mixedFamily start (.inl true) changed
       (RootedStructure.Retention.identity (topology false)) :=
-    RetainedStep.normal ⟨rfl,rfl⟩
+    RetainedStep.normal (F := mixedFamily) (g := false) (s := false) (t := true) ⟨rfl,rfl⟩
   have second : RetainedStep mixedFamily changed (.inr ()) expanded kept :=
-    RetainedStep.change (g := false) (h := true) (r := ()) ⟨rfl,rfl⟩ rfl
+    RetainedStep.reconfigure (F := mixedFamily) (g := false) (h := true) (r := ()) ⟨rfl,rfl⟩ rfl
   exact RetainedRun.cons first (RetainedRun.cons second (RetainedRun.nil expanded))
 
 theorem mixed_trace :
@@ -178,9 +178,9 @@ theorem recorded_mixed :
       [(.inl true,(1 : Nat)),(.inr (),(2 : Nat))] (2 : Nat) p := by
   have first : RetainedStep mixedFamily (stateAt 0) (.inl true) (stateAt 1)
       (RootedStructure.Retention.identity (topology false)) :=
-    RetainedStep.normal ⟨rfl,rfl⟩
+    RetainedStep.normal (F := mixedFamily) (g := false) (s := false) (t := true) ⟨rfl,rfl⟩
   have second : RetainedStep mixedFamily (stateAt 1) (.inr ()) (stateAt 2) kept :=
-    RetainedStep.change (g := false) (h := true) (r := ()) ⟨rfl,rfl⟩ rfl
+    RetainedStep.reconfigure (F := mixedFamily) (g := false) (h := true) (r := ()) ⟨rfl,rfl⟩ rfl
   have agree1 : (RootedStructure.Retention.identity (topology false)).IdentityAgrees
       (bindingAt 0) (bindingAt 1) :=
     RootedStructure.Retention.identity_agrees _ (identityAt false)
@@ -191,8 +191,8 @@ theorem recorded_mixed :
   have h10 : ¬ core.le (1 : Nat) (0 : Nat) := by change ¬ (1 : Nat) ≤ 0; decide
   have h12 : core.le (1 : Nat) (2 : Nat) := by change (1 : Nat) ≤ 2; decide
   have h21 : ¬ core.le (2 : Nat) (1 : Nat) := by change ¬ (2 : Nat) ≤ 1; decide
-  exact ⟨_,RecordedRetention.cons h01 h10 first agree1 (identity_matches (stateAt 0).1 0)
-    (RecordedRetention.cons h12 h21 second agree2 (identity_matches (stateAt 1).1 1) tail)⟩
+  exact ⟨_,RecordedRetention.cons (m := core) (F := mixedFamily) (stateAt := stateAt) (binding := bindingAt) h01 h10 first agree1 (identity_matches (stateAt 0).1 0)
+    (RecordedRetention.cons (m := core) (F := mixedFamily) (stateAt := stateAt) (binding := bindingAt) h12 h21 second agree2 (identity_matches (stateAt 1).1 1) tail)⟩
 
 end TrackedHistoryExamples
 end Holarchy
