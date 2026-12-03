@@ -1,6 +1,6 @@
 import FormalSystem.RecursiveSystem
-import FormalSystem.SemanticExamples
-import FormalSystem.AbstractionExamples
+import FormalSystem.Examples.Semantics.Contracts
+import FormalSystem.Examples.Behavior.Abstraction
 
 set_option warningAsError true
 

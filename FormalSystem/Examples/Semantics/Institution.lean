@@ -1,5 +1,5 @@
 import FormalSystem.SemanticCategory
-import FormalSystem.SemanticExamples
+import FormalSystem.Examples.Semantics.Contracts
 
 set_option warningAsError true
 

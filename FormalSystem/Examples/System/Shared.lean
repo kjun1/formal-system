@@ -1,5 +1,5 @@
 import FormalSystem.SharedRecursiveSystem
-import FormalSystem.RecursiveExamples
+import FormalSystem.Examples.System.Certified
 
 set_option warningAsError true
 

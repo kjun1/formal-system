@@ -1,5 +1,5 @@
 import FormalSystem.CertifiedAssemblyBridge
-import FormalSystem.SharedRecursiveExamples
+import FormalSystem.Examples.System.Shared
 
 set_option warningAsError true
 

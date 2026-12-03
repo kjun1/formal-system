@@ -1,6 +1,6 @@
 import FormalSystem.TrackedHistory
-import FormalSystem.DynamicCertifiedExamples
-import FormalSystem.IntegratedStorage
+import FormalSystem.Examples.System.Dynamic.Certified
+import FormalSystem.Examples.Integration.Storage
 
 set_option warningAsError true
 

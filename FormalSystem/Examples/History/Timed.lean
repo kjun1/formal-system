@@ -1,6 +1,6 @@
 import FormalSystem.Integration
 import FormalSystem.StructuralEdits
-import FormalSystem.Examples
+import FormalSystem.Examples.Core.Basic
 
 set_option warningAsError true
 

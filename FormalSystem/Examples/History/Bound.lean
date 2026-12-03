@@ -1,6 +1,6 @@
 import FormalSystem.BoundHistory
-import FormalSystem.IntegratedStorageEvidence
-import FormalSystem.BindingExamples
+import FormalSystem.Examples.Integration.StorageEvidence
+import FormalSystem.Examples.History.Binding
 
 set_option warningAsError true
 
