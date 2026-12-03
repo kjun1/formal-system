@@ -14,8 +14,11 @@ def fullBinding : ConfigurationBinding core Unit ControlState where
     { classified := fun z x k => metadata.classified z.actual x k
       attrValue := fun a z x => metadata.attrValue a z.actual x }
 
-theorem full_matches (t : Nat) : fullBinding.Matches (stateAt t) t :=
-  ⟨graph_matches t,metadata_matches t⟩
+theorem full_matches (t : Nat) : fullBinding.Matches (stateAt t) t := by
+  refine ⟨graph_matches t,?_⟩
+  constructor
+  · exact (metadata_matches t).classifications
+  · exact (metadata_matches t).attributes
 
 theorem full_history :
     BoundHistory fullBinding writeEvent closedLoop stateAt
@@ -40,7 +43,7 @@ theorem fixed_graph_changed_attribute :
   exact ⟨rfl,rfl,rfl⟩
 
 theorem full_history_guarantee : traceGuarantee [writeLabel] :=
-  recorded_guarantee
+  full_history.guarantee contract trace_conforms trivial
 
 end IntegratedStorage
 
