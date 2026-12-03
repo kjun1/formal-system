@@ -1,4 +1,4 @@
-import FormalSystem.Design
+import FormalSystem.Design.Allocation
 import FormalSystem.Composition
 
 set_option warningAsError true

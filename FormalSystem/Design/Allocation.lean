@@ -1,4 +1,4 @@
-import FormalSystem.Intent
+import FormalSystem.Design.Intent
 import FormalSystem.StructuralFacts
 
 set_option warningAsError true

@@ -1,4 +1,4 @@
-import FormalSystem.SyncContracts
+import FormalSystem.Semantics.Behavior
 
 set_option warningAsError true
 

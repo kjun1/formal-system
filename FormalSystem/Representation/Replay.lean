@@ -1,4 +1,4 @@
-import FormalSystem.Representation
+import FormalSystem.Representation.Codec
 
 set_option warningAsError true
 

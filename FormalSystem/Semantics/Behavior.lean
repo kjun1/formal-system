@@ -1,4 +1,4 @@
-import FormalSystem.Contract
+import FormalSystem.Semantics.Contract
 import FormalSystem.Composition
 
 set_option warningAsError true
