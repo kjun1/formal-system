@@ -1,5 +1,5 @@
 import FormalSystem.Behavior.Category
-import FormalSystem.StructuralPushout
+import FormalSystem.Structure.Pushout
 import Mathlib.CategoryTheory.Opposites
 
 set_option warningAsError true

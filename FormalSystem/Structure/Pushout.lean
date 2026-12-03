@@ -1,4 +1,4 @@
-import FormalSystem.ModelCategory
+import FormalSystem.Core.Category
 import FormalSystem.History.Versioning
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
 

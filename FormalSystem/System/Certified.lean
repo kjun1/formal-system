@@ -1,4 +1,4 @@
-import FormalSystem.RootedComposition
+import FormalSystem.Structure.Rooted
 import FormalSystem.Behavior.Abstraction
 
 set_option warningAsError true

@@ -1,4 +1,4 @@
-import FormalSystem.RootedComposition
+import FormalSystem.Structure.Rooted
 
 set_option warningAsError true
 
