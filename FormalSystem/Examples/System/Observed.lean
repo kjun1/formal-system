@@ -1,6 +1,6 @@
 import FormalSystem.ObservedSystem
-import FormalSystem.BehaviorCategoryExamples
-import FormalSystem.StructuralPushoutExamples
+import FormalSystem.Examples.Behavior.Category
+import FormalSystem.Examples.Structure.Pushout
 
 set_option warningAsError true
 

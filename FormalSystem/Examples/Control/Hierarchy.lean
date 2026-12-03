@@ -1,5 +1,5 @@
 import FormalSystem.HierarchicalControl
-import FormalSystem.ControlExamples
+import FormalSystem.Examples.Control.Feedback
 
 set_option warningAsError true
 

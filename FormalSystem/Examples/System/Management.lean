@@ -1,5 +1,5 @@
 import FormalSystem.Management
-import FormalSystem.RepresentationExamples
+import FormalSystem.Examples.Representation.Codec
 
 set_option warningAsError true
 
