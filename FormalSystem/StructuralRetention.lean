@@ -1,4 +1,5 @@
 import FormalSystem.RootedComposition
+import Mathlib.Logic.Relation
 
 set_option warningAsError true
 
@@ -74,6 +75,26 @@ def option (p : PartialMatch S T) : PartialMatch (Option S) (Option T) where
       cases k with
       | some k => exact congrArg some (p.backward h k)
 
+-- Reuse the standard relational composition. Both uniqueness
+-- properties survive composition, even when either domain is partial.
+def compose (p : PartialMatch S T) (q : PartialMatch T U) :
+    PartialMatch S U where
+  relates := Relation.Comp p.relates q.relates
+  forward := by
+    intro s u v hu hv
+    obtain ⟨t,ht,htu⟩ := hu
+    obtain ⟨w,hw,hwv⟩ := hv
+    have he := p.forward ht hw
+    subst w
+    exact q.forward htu hwv
+  backward := by
+    intro s t u hs ht
+    obtain ⟨v,hsv,hvu⟩ := hs
+    obtain ⟨w,htw,hwu⟩ := ht
+    have he := q.backward hvu hwu
+    subst w
+    exact p.backward hsv htw
+
 end PartialMatch
 
 namespace RootedStructure
@@ -99,6 +120,19 @@ def identity (s : RootedStructure) : Retention s s where
   root := rfl
   source := fun _ _ h => congrArg s.graph.source h
   target := fun _ _ h => congrArg s.graph.target h
+
+def compose (p : Retention X Y) (q : Retention Y Z) : Retention X Z where
+  vertex := p.vertex.compose q.vertex
+  edge := p.edge.compose q.edge
+  root := ⟨Y.root,p.root,q.root⟩
+  source := by
+    intro e f h
+    obtain ⟨m,hm,hn⟩ := h
+    exact ⟨Y.graph.source m,p.source _ _ hm,q.source _ _ hn⟩
+  target := by
+    intro e f h
+    obtain ⟨m,hm,hn⟩ := h
+    exact ⟨Y.graph.target m,p.target _ _ hm,q.target _ _ hn⟩
 
 -- Child identities and parent attachment edges are kept separate.
 -- The two child retention maps determine the combined map.
