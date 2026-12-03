@@ -69,3 +69,5 @@ import FormalSystem.Liveness
 import FormalSystem.LivenessExamples
 import FormalSystem.Workflow
 import FormalSystem.WorkflowExamples
+import FormalSystem.Operation
+import FormalSystem.OperationExamples
