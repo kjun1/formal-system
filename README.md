@@ -26,4 +26,6 @@ Raw models, well-formedness, valid holarchies, and behavioral conformance are di
 
 ## Contributing
 
+Prefer established mathematical libraries and existing proof assets to reimplementing them. Adding dependencies is permitted when useful; pin compatible revisions, record them in Lake's dependency configuration, and verify their integration under the existing build and foundational-dependency audit. Minimizing dependency count is not a goal in itself.
+
 Keep specifications, assumptions, and semantic constraints in code and relevant source comments. Add checked examples and regression proofs for relevant changes. Do not retain completed work records, roadmaps, audit reports, or CI output in the source tree. Track outstanding work in [Issues](https://github.com/kjun1/formal-system/issues) and use pull requests and CI for review.
