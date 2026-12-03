@@ -22,7 +22,7 @@ theorem progress_enabled (s : Bool) :
   ⟨true,true,rfl,rfl⟩
 
 theorem delayable_nonblocking : delayable.DeadlockFree :=
-  fun s _ => ⟨true,true,rfl⟩
+  fun _ _ => ⟨true,true,rfl⟩
 
 theorem delayable_reachable : delayable.CanReachGoal goalBit := by
   have hi : delayable.initial false := rfl
@@ -100,7 +100,7 @@ theorem countdown_bound (e : Execution countdown) (hi : e.Initialized) :
     (fun _ => trivial) (fun s _ h => countdown_enabled s h)
     (fun s a t _ _ h => countdown_decreases s a t h) 3 0 (by
       change e.state 0 ≤ 3
-      rw [initialRank])
+      rw [initialRank] <;> exact Nat.le_refl _)
   exact ⟨n,by omega,hg⟩
 
 theorem countdown_live : countdown.Live zeroGoal :=
