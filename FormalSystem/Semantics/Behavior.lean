@@ -1,5 +1,5 @@
 import FormalSystem.Semantics.Contract
-import FormalSystem.Composition
+import FormalSystem.Behavior.Composition
 
 set_option warningAsError true
 

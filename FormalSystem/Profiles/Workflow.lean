@@ -1,5 +1,5 @@
 import FormalSystem.History.Event
-import FormalSystem.Liveness
+import FormalSystem.Behavior.Liveness
 import Mathlib.Data.Fintype.Card
 
 set_option warningAsError true

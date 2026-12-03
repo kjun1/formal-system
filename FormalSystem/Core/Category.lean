@@ -1,4 +1,4 @@
-import FormalSystem.MathlibRelations
+import FormalSystem.Core.Order
 import Mathlib.CategoryTheory.Types
 
 set_option warningAsError true

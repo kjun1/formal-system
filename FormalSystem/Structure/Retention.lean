@@ -1,4 +1,4 @@
-import FormalSystem.RootedComposition
+import FormalSystem.Structure.Rooted
 import Mathlib.Logic.Relation
 
 set_option warningAsError true

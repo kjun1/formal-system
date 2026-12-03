@@ -1,4 +1,4 @@
-import FormalSystem.StructuralRetention
+import FormalSystem.Structure.Retention
 import FormalSystem.System.Certified
 import FormalSystem.System.Dynamic.Model
 

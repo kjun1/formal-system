@@ -1,4 +1,4 @@
-import FormalSystem.StructuralPushout
+import FormalSystem.Structure.Pushout
 
 set_option warningAsError true
 

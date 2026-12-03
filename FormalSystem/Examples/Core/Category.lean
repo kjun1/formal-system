@@ -1,4 +1,4 @@
-import FormalSystem.ModelCategory
+import FormalSystem.Core.Category
 
 set_option warningAsError true
 

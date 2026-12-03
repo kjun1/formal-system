@@ -1,5 +1,5 @@
 import FormalSystem.System.Certified
-import FormalSystem.SharedRootedComposition
+import FormalSystem.Structure.Overlap
 
 set_option warningAsError true
 

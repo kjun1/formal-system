@@ -1,5 +1,5 @@
 import FormalSystem.System.Dynamic.Model
-import FormalSystem.StructuralEdits
+import FormalSystem.Core.Edits
 
 set_option warningAsError true
 

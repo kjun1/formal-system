@@ -1,4 +1,4 @@
-import FormalSystem.StructuralFacts
+import FormalSystem.Foundation.Relations
 import FormalSystem.Representation.Replay
 
 set_option warningAsError true

@@ -1,4 +1,4 @@
-import FormalSystem.StructuralFacts
+import FormalSystem.Foundation.Relations
 import FormalSystem.System.Dynamic.Model
 import FormalSystem.Semantics.Contract
 

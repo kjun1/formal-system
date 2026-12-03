@@ -1,4 +1,4 @@
-import FormalSystem.Core
+import FormalSystem.Core.Model
 
 set_option warningAsError true
 

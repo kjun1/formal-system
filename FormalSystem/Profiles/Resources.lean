@@ -1,4 +1,4 @@
-import FormalSystem.SharedComposition
+import FormalSystem.Behavior.Shared
 
 set_option warningAsError true
 

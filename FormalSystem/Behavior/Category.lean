@@ -1,4 +1,4 @@
-import FormalSystem.CategoricalBridges
+import FormalSystem.Behavior.Trace
 
 set_option warningAsError true
 

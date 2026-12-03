@@ -1,4 +1,4 @@
-import FormalSystem.CoreLaws
+import FormalSystem.Core.Laws
 
 set_option warningAsError true
 

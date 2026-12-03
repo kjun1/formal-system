@@ -1,5 +1,5 @@
-import FormalSystem.RootedComposition
-import FormalSystem.StateAbstraction
+import FormalSystem.Structure.Rooted
+import FormalSystem.Behavior.Abstraction
 
 set_option warningAsError true
 
