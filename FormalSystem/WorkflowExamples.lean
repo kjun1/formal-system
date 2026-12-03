@@ -118,7 +118,9 @@ def chainBinding : ActivityBinding chainCore Bool where
   dependencyKind := true
 
 theorem chain_binding_matches : chainBinding.Matches chain () := by
-  refine ⟨fun _ _ h => h,by decide,?_ ,?_⟩
+  refine ⟨fun _ _ h => h,?_,?_,?_⟩
+  · change true ≠ false
+    decide
   · intro _
     exact ⟨trivial,trivial⟩
   · intro a b
