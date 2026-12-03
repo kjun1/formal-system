@@ -81,3 +81,5 @@ import FormalSystem.BehaviorCategory
 import FormalSystem.BehaviorCategoryExamples
 import FormalSystem.BehaviorPushout
 import FormalSystem.BehaviorPushoutExamples
+import FormalSystem.ObservedSystem
+import FormalSystem.ObservedSystemExamples
