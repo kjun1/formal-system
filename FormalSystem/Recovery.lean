@@ -128,8 +128,8 @@ theorem rollback_roundtrip {b : LTS S A} {safe : S → Prop} {undo : A → A}
 
 -- Recovery requires an actual path in the allowed behavior.
 -- It may terminate at a different state satisfying a declared goal.
-def Recoverable (b : LTS S A) (safe : S → Prop) (from : S) (goal : S → Prop) : Prop :=
-  ∃ w t, RunsWithin b safe from w t ∧ goal t
+def Recoverable (b : LTS S A) (safe : S → Prop) (start : S) (goal : S → Prop) : Prop :=
+  ∃ w t, RunsWithin b safe start w t ∧ goal t
 
 theorem recoverable_mono {b : LTS S A} {safe : S → Prop} {s : S}
     {goal next : S → Prop} (h : b.Recoverable safe s goal)
