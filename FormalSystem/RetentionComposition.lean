@@ -180,9 +180,10 @@ theorem run (path : CutoverChain F views x y) :
     (F.restrictObserved views).concrete.toLTS.Runs x path.labels y := by
   induction path with
   | nil x => exact LTS.Runs.nil x
-  | cons r allowed moved agrees _ ih =>
-    exact LTS.Runs.cons (b := (F.restrictObserved views).concrete.toLTS)
-      (a := .inr r) ⟨allowed,moved,agrees⟩ ih
+  | @cons g h s t _ r allowed moved agrees _ ih =>
+    have step := (F.restricted_change_iff views g h r s t).mpr
+      ⟨allowed,moved,agrees⟩
+    exact LTS.Runs.cons step ih
 
 theorem agreement (path : CutoverChain F views x y) :
     path.combined.ObservationsAgree
