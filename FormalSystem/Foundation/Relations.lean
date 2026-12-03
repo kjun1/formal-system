@@ -1,8 +1,93 @@
-import FormalSystem.Core.Structure
+import Lean
+import Mathlib.Logic.Relation
 
 set_option warningAsError true
 
 namespace Holarchy
+
+/- Nonempty finite paths (positive transitive closure). -/
+inductive Path {α : Type} (r : α → α → Prop) : α → α → Prop where
+  | edge {a b} : r a b → Path r a b
+  | join {a b c} : Path r a b → Path r b c → Path r a c
+
+def InScope {α : Type} (r : α → α → Prop) (root x : α) : Prop :=
+  x = root ∨ Path r x root
+
+def Restrict {α : Type} (r : α → α → Prop) (u : α → Prop) (x y : α) : Prop :=
+  u x ∧ u y ∧ r x y
+
+theorem scope_downward {α : Type} {r : α → α → Prop} {root a b : α}
+    (hb : InScope r root b) (hab : r a b) : InScope r root a := by
+  cases hb with
+  | inl h =>
+    subst b
+    exact Or.inr (Path.edge hab)
+  | inr h => exact Or.inr (Path.join (Path.edge hab) h)
+
+theorem scope_trans {α : Type} {r : α → α → Prop} {a b c : α}
+    (hab : InScope r b a) (hbc : InScope r c b) : InScope r c a := by
+  cases hab with
+  | inl h =>
+    subst a
+    exact hbc
+  | inr p =>
+    cases hbc with
+    | inl h =>
+      subst b
+      exact Or.inr p
+    | inr q => exact Or.inr (Path.join p q)
+
+theorem proper_scope {α : Type} {r : α → α → Prop}
+    (acyclic : ∀ x, ¬ Path r x x) {a b : α} (hab : Path r a b) :
+    (∀ x, InScope r a x → InScope r b x) ∧
+    InScope r b b ∧ ¬ InScope r a b := by
+  constructor
+  · intro x hx
+    exact scope_trans hx (Or.inr hab)
+  · constructor
+    · exact Or.inl rfl
+    · intro h
+      cases h with
+      | inl eq =>
+        subst b
+        exact acyclic a hab
+      | inr p => exact acyclic a (Path.join hab p)
+
+theorem restricted_path_forget {α : Type} {r : α → α → Prop}
+    {u : α → Prop} {a b : α} (h : Path (Restrict r u) a b) : Path r a b := by
+  induction h with
+  | edge e => exact Path.edge e.2.2
+  | join _ _ ih1 ih2 => exact Path.join ih1 ih2
+
+theorem restricted_path_keep {α : Type} {r : α → α → Prop}
+    {u : α → Prop} (down : ∀ a b, u b → r a b → u a)
+    {a b : α} (h : Path r a b) : u b → u a ∧ Path (Restrict r u) a b := by
+  induction h with
+  | edge e =>
+    intro hb
+    have ha := down _ _ hb e
+    exact ⟨ha, Path.edge ⟨ha,hb,e⟩⟩
+  | join _ _ ih1 ih2 =>
+    intro hc
+    obtain ⟨hb, p2⟩ := ih2 hc
+    obtain ⟨ha, p1⟩ := ih1 hb
+    exact ⟨ha, Path.join p1 p2⟩
+
+theorem nested_scope {α : Type} {r : α → α → Prop} {a b x : α}
+    (hab : InScope r b a) :
+    InScope (Restrict r (InScope r b)) a x ↔ InScope r a x := by
+  constructor
+  · intro h
+    cases h with
+    | inl eq => exact Or.inl eq
+    | inr p => exact Or.inr (restricted_path_forget p)
+  · intro h
+    cases h with
+    | inl eq => exact Or.inl eq
+    | inr p =>
+      have hp := restricted_path_keep (r := r) (u := InScope r b)
+        (fun v w hw e => scope_downward hw e) p hab
+      exact Or.inr hp.2
 
 theorem path_mono {α : Type} {r s : α → α → Prop}
     (incl : ∀ a b, r a b → s a b) {a b : α}
@@ -15,24 +100,6 @@ theorem path_asymmetric {α : Type} {r : α → α → Prop}
     (acyclic : ∀ a, ¬ Path r a a) {a b : α}
     (p : Path r a b) : ¬ Path r b a :=
   fun q => acyclic a (Path.join p q)
-
-theorem path_endpoints (m : Model) (wf : m.WellFormed) (t : m.Time)
-    {a b : m.Individual} (p : Path (m.part t) a b) :
-    m.individualExists a t ∧ m.individualExists b t := by
-  induction p with
-  | edge h => exact m.part_exists wf t h
-  | join _ _ ih1 ih2 => exact ⟨ih1.1, ih2.2⟩
-
--- T1: positive transitive closure is irreflexive and transitive.
-theorem holarchy_strict_order (m : Model) (hv : m.HolarchyValid) (t : m.Time) :
-    (∀ a : m.Individual, ¬ Path (m.part t) a a) ∧
-    (∀ a b c : m.Individual, Path (m.part t) a b →
-      Path (m.part t) b c → Path (m.part t) a c) := by
-  constructor
-  · intro a h
-    exact hv.2 t a (path_endpoints m hv.1 t h).1 h
-  · intro a b c h k
-    exact Path.join h k
 
 def AddEdge {α : Type} (r : α → α → Prop) (a b : α) (x y : α) : Prop :=
   r x y ∨ (x = a ∧ y = b)
@@ -88,86 +155,49 @@ theorem edge_restriction_acyclic {α : Type} {r s : α → α → Prop}
     ∀ x, ¬ Path s x x :=
   fun x h => acyclic x (path_mono incl h)
 
-namespace Model
+-- A rank is an optional sufficient certificate of acyclicity, not calendar time.
+theorem path_rank_increases {X : Type} {r : X → X → Prop}
+    (rank : X → Nat) (strict : ∀ x y, r x y → rank x < rank y)
+    {x y : X} (h : Path r x y) : rank x < rank y := by
+  induction h with
+  | edge h => exact strict _ _ h
+  | join _ _ ih1 ih2 => exact Nat.lt_trans ih1 ih2
 
-def contemporaneous (m : Model) (t : m.Time) (q : m.Relationship) : Prop :=
-  m.relationshipExists q t ∧ ∃ es, m.endpoints q t = some es ∧
-    ∀ e ∈ es, e.2 = t
+theorem ranked_acyclic {X : Type} {r : X → X → Prop}
+    (rank : X → Nat) (strict : ∀ x y, r x y → rank x < rank y) :
+    ∀ x, ¬ Path r x x := by
+  intro x h
+  exact (Nat.lt_irrefl (rank x)) (path_rank_increases rank strict h)
 
--- Active contemporaneous relations have exactly one boundary class.
-theorem boundary_partition (m : Model) (wf : m.WellFormed) (t : m.Time)
-    (root : m.Individual) (q : m.Relationship)
-    (hc : m.contemporaneous t q) :
-    (m.internal t root q ∨ m.crossing t root q ∨ m.external t root q) ∧
-    ¬ (m.internal t root q ∧ m.external t root q) ∧
-    ¬ (m.internal t root q ∧ m.crossing t root q) ∧
-    ¬ (m.external t root q ∧ m.crossing t root q) := by
-  classical
-  obtain ⟨active, es, ends, sameTime⟩ := hc
-  have nonempty : es ≠ [] := by
-    intro h
-    have len := wf.endpointArity q t es active ends
-    have pos := wf.positiveArity (m.kind q)
-    rw [h] at len
-    simp at len
-    omega
-  have witness : ∃ e, e ∈ es := by
-    cases es with
-    | nil => exact False.elim (nonempty rfl)
-    | cons e tail => exact ⟨e, by simp⟩
-  have insideOf : m.internal t root q →
-      ∀ e ∈ es, InScope (m.part t) root e.1 := by
-    intro hi
-    obtain ⟨_, xs, eq, hs⟩ := hi
-    have eq' : xs = es := Option.some.inj (eq.symm.trans ends)
-    subst xs
-    exact fun e he => (hs e he).2
-  have outsideOf : m.external t root q →
-      ∀ e ∈ es, ¬ InScope (m.part t) root e.1 := by
-    intro ho
-    obtain ⟨_, xs, eq, hs⟩ := ho
-    have eq' : xs = es := Option.some.inj (eq.symm.trans ends)
-    subst xs
-    exact fun e he => (hs e he).2
-  have crossOf : m.crossing t root q →
-      (∃ e ∈ es, InScope (m.part t) root e.1) ∧
-      (∃ e ∈ es, ¬ InScope (m.part t) root e.1) := by
-    intro hx
-    obtain ⟨_, xs, eq, _, hi, ho⟩ := hx
-    have eq' : xs = es := Option.some.inj (eq.symm.trans ends)
-    subst xs
-    exact ⟨hi, ho⟩
-  have cover : m.internal t root q ∨ m.crossing t root q ∨
-      m.external t root q := by
-    by_cases hi : ∀ e ∈ es, InScope (m.part t) root e.1
-    · exact Or.inl ⟨active, es, ends, fun e he => ⟨sameTime e he, hi e he⟩⟩
-    · by_cases ho : ∀ e ∈ es, ¬ InScope (m.part t) root e.1
-      · exact Or.inr (Or.inr ⟨active, es, ends, fun e he => ⟨sameTime e he, ho e he⟩⟩)
-      · have ei : ∃ e ∈ es, InScope (m.part t) root e.1 := by
-          apply Classical.byContradiction
-          intro hn
-          apply ho
-          intro e he hp
-          exact hn ⟨e, he, hp⟩
-        have eo : ∃ e ∈ es, ¬ InScope (m.part t) root e.1 := by
-          apply Classical.byContradiction
-          intro hn
-          apply hi
-          intro e he
-          apply Classical.byContradiction
-          intro hp
-          exact hn ⟨e, he, hp⟩
-        exact Or.inr (Or.inl ⟨active, es, ends, sameTime, ei, eo⟩)
-  refine ⟨cover, ?_, ?_, ?_⟩
+-- The existing positive closure and mathlib's standard closure describe
+-- the same relation. Keep the domain-facing API while reusing library laws.
+theorem path_iff_transGen {X : Type} {r : X → X → Prop} {a b : X} :
+    Path r a b ↔ Relation.TransGen r a b := by
+  constructor
   · intro h
-    obtain ⟨e, he⟩ := witness
-    exact outsideOf h.2 e he (insideOf h.1 e he)
+    induction h with
+    | edge h => exact Relation.TransGen.single h
+    | join _ _ ih1 ih2 => exact ih1.trans ih2
   · intro h
-    obtain ⟨e, he, hn⟩ := (crossOf h.2).2
-    exact hn (insideOf h.1 e he)
-  · intro h
-    obtain ⟨e, he, hp⟩ := (crossOf h.2).1
-    exact outsideOf h.1 e he hp
+    induction h with
+    | single h => exact Path.edge h
+    | tail _ hstep ih => exact Path.join ih (Path.edge hstep)
 
-end Model
+theorem path_eq_transGen {X : Type} (r : X → X → Prop) :
+    Path r = Relation.TransGen r :=
+  funext fun _ => funext fun _ => propext path_iff_transGen
+
+theorem scope_iff_reflTransGen {X : Type} {r : X → X → Prop} {a b : X} :
+    InScope r b a ↔ Relation.ReflTransGen r a b := by
+  rw [Relation.reflTransGen_iff_eq_or_transGen]
+  constructor
+  · intro h
+    rcases h with h | h
+    · exact Or.inl h.symm
+    · exact Or.inr (path_iff_transGen.mp h)
+  · intro h
+    rcases h with h | h
+    · exact Or.inl h.symm
+    · exact Or.inr (path_iff_transGen.mpr h)
+
 end Holarchy
