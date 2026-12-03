@@ -89,3 +89,5 @@ import FormalSystem.DynamicObservationBridge
 import FormalSystem.DynamicObservationBridgeExamples
 import FormalSystem.RetentionComposition
 import FormalSystem.RetentionCompositionExamples
+import FormalSystem.TrackedHistory
+import FormalSystem.TrackedHistoryExamples
