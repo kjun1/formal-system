@@ -87,3 +87,5 @@ import FormalSystem.CertifiedAssemblyBridge
 import FormalSystem.CertifiedAssemblyBridgeExamples
 import FormalSystem.DynamicObservationBridge
 import FormalSystem.DynamicObservationBridgeExamples
+import FormalSystem.RetentionComposition
+import FormalSystem.RetentionCompositionExamples
