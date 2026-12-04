@@ -1,5 +1,6 @@
 import FormalSystem.Core.Structure
 import Mathlib.Data.List.Basic
+import Mathlib.Logic.Function.Defs
 
 set_option warningAsError true
 
@@ -76,10 +77,10 @@ noncomputable def encode (t : m.Time)
 
 theorem decode_list (t : m.Time) (es : List (m.Individual × m.Time)) :
     (es.map (normalize (m := m) t)).map (resolve (m := m) t) = es := by
-  induction es with
-  | nil => rfl
-  | cons e es ih =>
-    simp only [List.map_cons, resolve_normalize, ih]
+  rw [List.map_map]
+  have roundtrip : resolve (m := m) t ∘ normalize (m := m) t = id :=
+    funext (resolve_normalize (m := m) t)
+  rw [roundtrip, List.map_id]
 
 theorem decode_encode (t : m.Time)
     (es : Option (List (m.Individual × m.Time))) :
@@ -92,11 +93,9 @@ theorem decode_encode (t : m.Time)
 
 theorem encode_injective (t : m.Time)
     {x y : Option (List (m.Individual × m.Time))}
-    (h : encode (m := m) t x = encode (m := m) t y) : x = y := by
-  calc
-    x = decode (m := m) t (encode (m := m) t x) := (decode_encode (m := m) t x).symm
-    _ = decode (m := m) t (encode (m := m) t y) := congrArg (decode (m := m) t) h
-    _ = y := decode_encode (m := m) t y
+    (h : encode (m := m) t x = encode (m := m) t y) : x = y :=
+  Function.LeftInverse.injective (f := encode (m := m) t)
+    (g := decode (m := m) t) (decode_encode (m := m) t) h
 
 end RelativeEndpoint
 

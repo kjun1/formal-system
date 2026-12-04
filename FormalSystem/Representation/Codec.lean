@@ -1,4 +1,6 @@
 import Lean
+import Mathlib.Logic.Function.Basic
+import Mathlib.Data.Option.Basic
 
 set_option warningAsError true
 
@@ -26,9 +28,10 @@ def Preserves (c : Codec M D) (observe : M → V) : Prop :=
 -- T5: exact reconstruction implies injectivity of the encoding.
 theorem lossless_injective (c : Codec M D) (h : c.Lossless)
     {x y : M} (eq : c.encode x = c.encode y) : x = y := by
-  have hd := congrArg c.decode eq
-  rw [h x, h y] at hd
-  exact Option.some.inj hd
+  have roundtrip : c.decode ∘ c.encode = some := funext h
+  have inj : Function.Injective (c.decode ∘ c.encode) :=
+    roundtrip.symm ▸ Option.some_injective M
+  exact inj.of_comp eq
 
 theorem lossless_preserves (c : Codec M D) (h : c.Lossless)
     (observe : M → V) : c.Preserves observe :=

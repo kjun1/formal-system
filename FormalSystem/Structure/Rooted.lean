@@ -1,4 +1,6 @@
 import FormalSystem.Structure.Graph
+import Mathlib.Data.Option.Basic
+import Mathlib.Data.Sum.Basic
 
 set_option warningAsError true
 
@@ -190,14 +192,12 @@ theorem children_distinct (L R : RootedStructure) (a : L.graph.Vertex) (b : R.gr
   cases bad
 
 theorem left_child_injective (L R : RootedStructure) :
-    Function.Injective (leftChild L R).vertex := by
-  intro a b h
-  exact Sum.inl.inj (Option.some.inj h)
+    Function.Injective (leftChild L R).vertex :=
+  (Option.some_injective _).comp Sum.inl_injective
 
 theorem right_child_injective (L R : RootedStructure) :
-    Function.Injective (rightChild L R).vertex := by
-  intro a b h
-  exact Sum.inr.inj (Option.some.inj h)
+    Function.Injective (rightChild L R).vertex :=
+  (Option.some_injective _).comp Sum.inr_injective
 
 theorem left_child_not_parent (L R : RootedStructure) (a : L.graph.Vertex) :
     (leftChild L R).vertex a ≠ (combine L R).root := by

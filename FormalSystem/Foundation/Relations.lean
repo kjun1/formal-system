@@ -122,10 +122,9 @@ theorem edge_restriction_acyclic {α : Type} {r s : α → α → Prop}
 -- A rank is an optional sufficient certificate of acyclicity, not calendar time.
 theorem path_rank_increases {X : Type} {r : X → X → Prop}
     (rank : X → Nat) (strict : ∀ x y, r x y → rank x < rank y)
-    {x y : X} (h : Relation.TransGen r x y) : rank x < rank y := by
-  induction h using Relation.TransGen.trans_induction_on with
-  | base h => exact strict _ _ h
-  | ih _ _ ih1 ih2 => exact Nat.lt_trans ih1 ih2
+    {x y : X} (h : Relation.TransGen r x y) : rank x < rank y :=
+  Relation.transGen_minimal (r' := fun a b => rank a < rank b)
+    (fun _ _ _ ha hb => Nat.lt_trans ha hb) strict h
 
 theorem ranked_acyclic {X : Type} {r : X → X → Prop}
     (rank : X → Nat) (strict : ∀ x y, r x y → rank x < rank y) :
