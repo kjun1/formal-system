@@ -1,6 +1,8 @@
 import FormalSystem.Verification.Assessment
 import FormalSystem.Verification.Dependency
 import FormalSystem.Examples.Design.Allocation
+import FormalSystem.Verification.Evidence
+import FormalSystem.Verification.Validation
 
 set_option warningAsError true
 
