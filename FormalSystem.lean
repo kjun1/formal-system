@@ -65,6 +65,7 @@ import FormalSystem.System.Dynamic.Binding
 import FormalSystem.System.Dynamic.Certified
 import FormalSystem.System.Dynamic.Model
 import FormalSystem.System.Dynamic.Observation
+import FormalSystem.System.Dynamic.Restriction
 import FormalSystem.System.Management
 import FormalSystem.System.Observed
 import FormalSystem.System.ObservedBinding
