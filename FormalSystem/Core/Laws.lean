@@ -95,7 +95,7 @@ theorem acyclic_iff_global (m : Model) (wf : m.WellFormed) :
     CoreLaw.acyclic.Holds m ↔ ∀ t i, ¬ Relation.TransGen (m.part t) i i := by
   constructor
   · intro h t i hp
-    exact h t i (path_endpoints m wf t hp).1 hp
+    exact h t i (m.path_endpoints wf t hp).1 hp
   · intro h t i _
     exact h t i
 
