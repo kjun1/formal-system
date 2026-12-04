@@ -22,12 +22,12 @@ def applyTo (edit : PartEdit I) (p : I → I → Prop) : I → I → Prop :=
 
 def Safe (edit : PartEdit I) (p : I → I → Prop) : Prop :=
   match edit with
-  | .attach a b => a ≠ b ∧ ¬ Path p b a
+  | .attach a b => a ≠ b ∧ ¬ Relation.TransGen p b a
   | .detach _ _ => True
 
 theorem preserves_acyclic (edit : PartEdit I) (p : I → I → Prop)
-    (acyclic : ∀ x, ¬ Path p x x) (safe : edit.Safe p) :
-    ∀ x, ¬ Path (edit.applyTo p) x x := by
+    (acyclic : ∀ x, ¬ Relation.TransGen p x x) (safe : edit.Safe p) :
+    ∀ x, ¬ Relation.TransGen (edit.applyTo p) x x := by
   cases edit with
   | attach a b => exact (add_edge_acyclic_iff acyclic a b).mpr safe
   | detach a b =>
@@ -38,7 +38,7 @@ end PartEdit
 namespace Model
 
 def PartAcyclicAt (m : Model) (t : m.Time) : Prop :=
-  ∀ i : m.Individual, ¬ Path (m.part t) i i
+  ∀ i : m.Individual, ¬ Relation.TransGen (m.part t) i i
 
 /-- A projected edit between strictly ordered slices of the same core model.
     This does not create/delete IDs or certify all endpoint/type constraints. -/
@@ -56,7 +56,7 @@ theorem part_edit_at_preserves (m : Model) {t u : m.Time}
     (step : m.PartEditAt t u edit) : m.PartAcyclicAt u := by
   intro i hp
   have h := edit.preserves_acyclic (m.part t) before safe
-  exact h i (path_mono (fun a b hab => (step.2.2 a b).mp hab) hp)
+  exact h i (Relation.TransGen.mono (fun a b hab => (step.2.2 a b).mp hab) hp)
 
 end Model
 end Holarchy

@@ -56,7 +56,7 @@ theorem backward_edge : oppositeGlue.adj (vertexLeft true) (vertexLeft false) :=
 theorem opposite_gluing_cycle :
     (oneEdge false).Acyclic ∧ (oneEdge true).Acyclic ∧ ¬ oppositeGlue.Acyclic :=
   ⟨local_acyclic false,local_acyclic true,
-    fun h => h (vertexLeft false) (Path.join (Path.edge forward_edge) (Path.edge backward_edge))⟩
+    fun h => h (vertexLeft false) (Relation.TransGen.trans (Relation.TransGen.single forward_edge) (Relation.TransGen.single backward_edge))⟩
 
 -- With compatible orientations the common ranking certifies validity.
 theorem parallel_gluing_acyclic :

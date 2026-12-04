@@ -92,10 +92,10 @@ theorem core_valid : core.HolarchyValid :=
   ⟨core_wellFormed,fun t i _ => ranked_acyclic rank (edge_rank t) i⟩
 
 theorem storage_in_system (t : Nat) : core.activeScope t Node.system Node.storage :=
-  ⟨trivial,Or.inr (Path.edge ⟨true,trivial,rfl,rfl⟩)⟩
+  ⟨trivial,Or.inr (Relation.TransGen.single ⟨true,trivial,rfl,rfl⟩)⟩
 
 theorem controller_in_system (t : Nat) : core.activeScope t Node.system Node.controller :=
-  ⟨trivial,Or.inr (Path.edge ⟨false,trivial,rfl,rfl⟩)⟩
+  ⟨trivial,Or.inr (Relation.TransGen.single ⟨false,trivial,rfl,rfl⟩)⟩
 
 -- The fixed structural configuration retains identified relationships.
 def graph : GraphBinding core Unit where

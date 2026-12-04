@@ -148,7 +148,7 @@ theorem revision_compatible : revision.Compatible catalog := by
 theorem revision_recorded : revision.RecordedLineage catalog :=
   fun _ _ _ hi ho => ⟨hi,ho⟩
 
-theorem revision_lineage : Path catalog.parent false true ∧ false ≠ true :=
+theorem revision_lineage : Relation.TransGen catalog.parent false true ∧ false ≠ true :=
   revision.recorded_revision_has_lineage catalog revision_recorded catalog_lineage
     (e := ()) (v := false) (w := true) rfl rfl
 

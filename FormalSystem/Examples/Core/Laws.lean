@@ -75,10 +75,10 @@ theorem no_part_except_cycle (omitted : CoreLaw) (hn : omitted ≠ .acyclic)
   omega
 
 theorem no_cycle_except_cycle (omitted : CoreLaw) (hn : omitted ≠ .acyclic)
-    (t : Nat) {a b : Bool} (p : Path ((witnessModel omitted).part t) a b) : False := by
-  induction p with
-  | edge h => exact no_part_except_cycle omitted hn t _ _ h
-  | join _ _ ih _ => exact ih
+    (t : Nat) {a b : Bool} (p : Relation.TransGen ((witnessModel omitted).part t) a b) : False := by
+  induction p using Relation.TransGen.trans_induction_on with
+  | base h => exact no_part_except_cycle omitted hn t _ _ h
+  | ih _ _ ih _ => exact ih
 
 private theorem order_antisymm (omitted : CoreLaw)
     (different : omitted ≠ .timeAntisymmetric) (t u : Nat)
@@ -202,7 +202,7 @@ theorem violates_selected_law (omitted : CoreLaw) :
       decide
     have edge : (witnessModel .acyclic).part (0 : Nat) true true :=
       ⟨false,Or.inr (Or.inr rfl),rfl,rfl⟩
-    exact h (0 : Nat) true hex (Path.edge edge)
+    exact h (0 : Nat) true hex (Relation.TransGen.single edge)
 
 /-- For every law there is a raw model satisfying all the other laws and
     failing exactly the selected law. -/

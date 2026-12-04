@@ -217,18 +217,18 @@ theorem endpoint_versions_match :
 theorem endpoint_catalog_well_formed : endpointCatalog.WellFormed :=
   ⟨fun _ _ h => h,fun _ _ h => False.elim h⟩
 
-theorem no_endpoint_lineage {v w : Bool} (h : Path endpointCatalog.parent v w) :
+theorem no_endpoint_lineage {v w : Bool} (h : Relation.TransGen endpointCatalog.parent v w) :
     False := by
-  induction h with
-  | edge h => exact h
-  | join _ _ ih _ => exact ih
+  induction h using Relation.TransGen.trans_induction_on with
+  | base h => exact h
+  | ih _ _ ih _ => exact ih
 
 theorem endpoint_catalog_acyclic : endpointCatalog.LineageValid :=
   fun _ h => no_endpoint_lineage h
 
 theorem retained_owner_distinct_versions_no_lineage :
     endpointCatalog.owner false = endpointCatalog.owner true ∧
-    false ≠ true ∧ ¬ Path endpointCatalog.parent false true := by
+    false ≠ true ∧ ¬ Relation.TransGen endpointCatalog.parent false true := by
   obtain ⟨p,h⟩ := recorded_mixed
   have nonempty : ([((.inl true : Sum Bool Unit),(1 : Nat)),
       (.inr (),(2 : Nat))] : List (Sum Bool Unit × core.Time)) ≠ [] := by

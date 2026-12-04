@@ -23,7 +23,7 @@ def WellFormed (cat : VersionCatalog V I K C T) : Prop :=
   (∀ v w, cat.parent v w → cat.owner v = cat.owner w)
 
 def LineageValid (cat : VersionCatalog V I K C T) : Prop :=
-  ∀ v, ¬ Path cat.parent v v
+  ∀ v, ¬ Relation.TransGen cat.parent v v
 
 def SameContent (cat : VersionCatalog V I K C T) (v w : V) : Prop :=
   cat.content v = cat.content w
@@ -44,15 +44,15 @@ theorem identifier_content (cat : VersionCatalog V I K C T)
   congrArg cat.content (wf.1 v w h)
 
 theorem lineage_preserves_owner (cat : VersionCatalog V I K C T)
-    (wf : cat.WellFormed) {v w : V} (h : Path cat.parent v w) :
+    (wf : cat.WellFormed) {v w : V} (h : Relation.TransGen cat.parent v w) :
     cat.owner v = cat.owner w := by
-  induction h with
-  | edge h => exact wf.2 _ _ h
-  | join _ _ ih1 ih2 => exact ih1.trans ih2
+  induction h using Relation.TransGen.trans_induction_on with
+  | base h => exact wf.2 _ _ h
+  | ih _ _ ih1 ih2 => exact ih1.trans ih2
 
 theorem ancestor_asymmetric (cat : VersionCatalog V I K C T)
-    (valid : cat.LineageValid) {v w : V} (h : Path cat.parent v w) :
-    ¬ Path cat.parent w v :=
+    (valid : cat.LineageValid) {v w : V} (h : Relation.TransGen cat.parent v w) :
+    ¬ Relation.TransGen cat.parent w v :=
   path_asymmetric valid h
 
 -- The selection of version contents is distinct from version lineage.
@@ -110,8 +110,8 @@ theorem recorded_revision_has_lineage (log : RevisionLog E V I C)
     (cat : VersionCatalog V I K C T) (recorded : log.RecordedLineage cat)
     (valid : cat.LineageValid) {e : E} {v w : V}
     (hi : log.input e v) (ho : log.produced e w) :
-    Path cat.parent v w ∧ v ≠ w := by
-  have p := Path.edge (recorded e v w hi ho)
+    Relation.TransGen cat.parent v w ∧ v ≠ w := by
+  have p := Relation.TransGen.single (recorded e v w hi ho)
   refine ⟨p,?_⟩
   intro eq
   subst w
@@ -134,11 +134,11 @@ def direct (p : Provenance E V) (source result : V) : Prop :=
   ∃ e, p.used e source ∧ p.generated e result ∧ p.contributes e source result
 
 def ancestor (p : Provenance E V) (source result : V) : Prop :=
-  Path p.direct source result
+  Relation.TransGen p.direct source result
 
 theorem ancestor_trans (p : Provenance E V) {a b c : V}
     (h : p.ancestor a b) (k : p.ancestor b c) : p.ancestor a c :=
-  Path.join h k
+  Relation.TransGen.trans h k
 
 theorem ranked_derivation (p : Provenance E V) (rank : V → Nat)
     (strict : ∀ e a b, p.used e a → p.generated e b →

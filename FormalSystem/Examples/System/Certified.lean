@@ -15,12 +15,12 @@ def singletonGraph : IdentifiedGraph where
   source := Empty.elim
   target := Empty.elim
 
-theorem no_singleton_path {a b : Unit} (p : Path singletonGraph.adj a b) : False := by
-  induction p with
-  | edge h =>
+theorem no_singleton_path {a b : Unit} (p : Relation.TransGen singletonGraph.adj a b) : False := by
+  induction p using Relation.TransGen.trans_induction_on with
+  | base h =>
     obtain ⟨e,_,_⟩ := h
     exact Empty.elim e
-  | join _ _ ih _ => exact ih
+  | ih _ _ ih _ => exact ih
 
 def singletonTopology : RootedStructure where
   graph := singletonGraph
@@ -150,10 +150,10 @@ def grandchild : whole.topology.graph.Vertex :=
     ((leftChild leaf.topology leaf.topology).vertex leaf.topology.root)
 
 theorem grandchild_in_whole :
-    Path whole.topology.graph.adj grandchild whole.topology.root :=
-  Path.join ((leftChild pair.topology leaf.topology).map_path
-    (Path.edge (left_child_edge leaf.topology leaf.topology)))
-    (Path.edge (left_child_edge pair.topology leaf.topology))
+    Relation.TransGen whole.topology.graph.adj grandchild whole.topology.root :=
+  Relation.TransGen.trans ((leftChild pair.topology leaf.topology).map_path
+    (Relation.TransGen.single (left_child_edge leaf.topology leaf.topology)))
+    (Relation.TransGen.single (left_child_edge pair.topology leaf.topology))
 
 theorem whole_nonvacuous : whole.contract.Nonvacuous whole.inner.FiniteTrace :=
   whole.concrete_nonvacuous ⟨[true],whole_trace,trivial⟩

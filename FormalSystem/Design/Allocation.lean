@@ -117,17 +117,17 @@ def Covered (d : DesignTrace R F I V) (selected : R → Prop) : Prop :=
 
 theorem implementation_trace (d : DesignTrace R F I V)
     {r : R} {i : I} (h : d.ImplementationPath r i) :
-    Path d.edge (.requirement r) (.individual i) := by
+    Relation.TransGen d.edge (.requirement r) (.individual i) := by
   obtain ⟨f,hr,ha⟩ := h
-  exact Path.join (Path.edge (show d.edge (.requirement r) (.functionality f) from hr))
-    (Path.edge (show d.edge (.functionality f) (.individual i) from ha))
+  exact Relation.TransGen.trans (Relation.TransGen.single (show d.edge (.requirement r) (.functionality f) from hr))
+    (Relation.TransGen.single (show d.edge (.functionality f) (.individual i) from ha))
 
 theorem covered_paths (d : DesignTrace R F I V)
     {selected : R → Prop} (h : d.Covered selected) {r : R} (hr : selected r) :
-    (∃ i, Path d.edge (.requirement r) (.individual i)) ∧
-      ∃ v, Path d.edge (.requirement r) (.verification v) := by
+    (∃ i, Relation.TransGen d.edge (.requirement r) (.individual i)) ∧
+      ∃ v, Relation.TransGen d.edge (.requirement r) (.verification v) := by
   obtain ⟨⟨i,hi⟩,v,hv⟩ := h r hr
-  exact ⟨⟨i,d.implementation_trace hi⟩,v,Path.edge hv⟩
+  exact ⟨⟨i,d.implementation_trace hi⟩,v,Relation.TransGen.single hv⟩
 
 -- Design traces alone do not prove the effect. This sufficient rule
 -- requires semantic evidence for every linked function used in a refinement,

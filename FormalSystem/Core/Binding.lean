@@ -22,10 +22,10 @@ def Matches (binding : StructureBinding m G) (g : G) (t : m.Time) : Prop :=
 theorem matches_acyclic (binding : StructureBinding m G)
     (valid : m.HolarchyValid) {g : G} {t : m.Time}
     (hmatch : binding.Matches g t) :
-    ∀ i, ¬ Path (binding.part g) i i := by
+    ∀ i, ¬ Relation.TransGen (binding.part g) i i := by
   intro i hp
-  have hc : Path (m.part t) i i :=
-    path_mono (fun a b h => (hmatch.2 a b).mp h) hp
+  have hc : Relation.TransGen (m.part t) i i :=
+    Relation.TransGen.mono (fun a b h => (hmatch.2 a b).mp h) hp
   exact (holarchy_strict_order m valid t).1 i hc
 
 end StructureBinding
@@ -151,7 +151,7 @@ theorem projected_matches (b : GraphBinding m G) {g : G} {t : m.Time}
 
 theorem projected_acyclic (b : GraphBinding m G) (valid : m.HolarchyValid)
     {g : G} {t : m.Time} (hm : b.Matches g t) :
-    ∀ i, ¬ Path (b.part g) i i :=
+    ∀ i, ¬ Relation.TransGen (b.part g) i i :=
   b.toStructureBinding.matches_acyclic valid (b.projected_matches hm)
 
 -- A matching graph exposes resolved endpoint data exactly, including
@@ -214,7 +214,7 @@ theorem projected_matches (b : ConfigurationBinding m G S)
 
 theorem projected_acyclic (b : ConfigurationBinding m G S)
     (valid : m.HolarchyValid) {s : S} {t : m.Time} (h : b.Matches s t) :
-    ∀ i, ¬ Path (b.toStructureBinding.part s) i i :=
+    ∀ i, ¬ Relation.TransGen (b.toStructureBinding.part s) i i :=
   b.toStructureBinding.matches_acyclic valid (b.projected_matches h)
 
 -- Endpoint existence uses the endpoint's own time, not the time anchor

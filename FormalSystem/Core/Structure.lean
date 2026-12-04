@@ -8,7 +8,7 @@ namespace Holarchy
 namespace Model
 
 def HolarchyValid (m : Model) : Prop :=
-  m.WellFormed ∧ ∀ t i, m.individualExists i t → ¬ Path (m.part t) i i
+  m.WellFormed ∧ ∀ t i, m.individualExists i t → ¬ Relation.TransGen (m.part t) i i
 
 def internal (m : Model) (t : m.Time) (root : m.Individual)
     (q : m.Relationship) : Prop :=
@@ -39,22 +39,22 @@ theorem internal_monotone (m : Model) (t : m.Time)
   exact ⟨h.1, scope_trans h.2 hab⟩
 
 theorem path_endpoints (m : Model) (wf : m.WellFormed) (t : m.Time)
-    {a b : m.Individual} (p : Path (m.part t) a b) :
+    {a b : m.Individual} (p : Relation.TransGen (m.part t) a b) :
     m.individualExists a t ∧ m.individualExists b t := by
-  induction p with
-  | edge h => exact m.part_exists wf t h
-  | join _ _ ih1 ih2 => exact ⟨ih1.1, ih2.2⟩
+  induction p using Relation.TransGen.trans_induction_on with
+  | base h => exact m.part_exists wf t h
+  | ih _ _ ih1 ih2 => exact ⟨ih1.1, ih2.2⟩
 
 -- T1: positive transitive closure is irreflexive and transitive.
 theorem holarchy_strict_order (m : Model) (hv : m.HolarchyValid) (t : m.Time) :
-    (∀ a : m.Individual, ¬ Path (m.part t) a a) ∧
-    (∀ a b c : m.Individual, Path (m.part t) a b →
-      Path (m.part t) b c → Path (m.part t) a c) := by
+    (∀ a : m.Individual, ¬ Relation.TransGen (m.part t) a a) ∧
+    (∀ a b c : m.Individual, Relation.TransGen (m.part t) a b →
+      Relation.TransGen (m.part t) b c → Relation.TransGen (m.part t) a c) := by
   constructor
   · intro a h
     exact hv.2 t a (path_endpoints m hv.1 t h).1 h
   · intro a b c h k
-    exact Path.join h k
+    exact Relation.TransGen.trans h k
 
 namespace Model
 

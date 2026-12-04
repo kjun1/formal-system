@@ -25,7 +25,7 @@ def topology : RootedStructure where
   covers := by
     intro v
     cases v
-    · exact Or.inr (Path.edge ⟨(),rfl,rfl⟩)
+    · exact Or.inr (Relation.TransGen.single ⟨(),rfl,rfl⟩)
     · exact Or.inl rfl
 
 def common : IdentifiedGraph := RecursiveExamples.singletonGraph
