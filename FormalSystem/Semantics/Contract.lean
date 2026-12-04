@@ -1,4 +1,5 @@
 import Lean
+import Mathlib.Data.Set.Defs
 
 set_option warningAsError true
 
@@ -73,7 +74,7 @@ def pullback {K : Type} (c : Contract H) (f : K → H) : Contract K where
 theorem conforms_pullback_iff {K : Type} (c : Contract H) (f : K → H)
     (language : K → Prop) :
     (c.pullback f).Conforms language ↔
-      c.Conforms (fun h => ∃ k, language k ∧ f k = h) := by
+      c.Conforms (Set.image f language) := by
   constructor
   · intro hc h hh
     obtain ⟨k, hk, eq⟩ := hh

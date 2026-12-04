@@ -26,7 +26,7 @@ theorem correlation_commutes : correlation.Commuting := by
   rfl
 
 theorem coupling_exact (y : Bool) :
-    correlation.abstractCoupling y ↔ image correlation.abstract correlation.coupling y := by
+    correlation.abstractCoupling y ↔ y ∈ Set.image correlation.abstract correlation.coupling := by
   constructor
   · intro _
     exact ⟨(y,y),rfl,rfl⟩
@@ -36,14 +36,14 @@ theorem coupling_exact (y : Bool) :
 theorem abstract_all (y : Bool) : correlation.composedAbstract allowed y :=
   ⟨trivial,fun _ => ⟨true,Or.inr rfl,rfl⟩⟩
 
-theorem concrete_true : image correlation.abstract (correlation.concrete allowed) true := by
+theorem concrete_true : true ∈ Set.image correlation.abstract (correlation.concrete allowed) := by
   refine ⟨(true,true),⟨rfl,?_⟩,rfl⟩
   intro i
   cases i
   · exact Or.inr rfl
   · exact Or.inl rfl
 
-theorem concrete_not_false : ¬ image correlation.abstract (correlation.concrete allowed) false := by
+theorem concrete_not_false : false ∉ Set.image correlation.abstract (correlation.concrete allowed) := by
   intro h
   obtain ⟨x,hx,he⟩ := h
   have eq : x.1 = x.2 := hx.1
@@ -59,12 +59,20 @@ theorem not_joint_lift : ¬ correlation.JointLift allowed := by
 -- Even exact abstraction of the coupling does not recover shared
 -- witnesses lost in the local abstractions.
 theorem strict_overapproximation :
-    image correlation.abstract (correlation.concrete allowed) true ∧
+    true ∈ Set.image correlation.abstract (correlation.concrete allowed) ∧
       correlation.composedAbstract allowed false ∧
-      ¬ image correlation.abstract (correlation.concrete allowed) false :=
+      false ∉ Set.image correlation.abstract (correlation.concrete allowed) :=
   ⟨concrete_true,abstract_all false,concrete_not_false⟩
 
 open LTS
+
+-- State images retain the original initial and step witnesses.
+example {S A U : Type} (b : LTS S A) (f : S → U)
+    (u v : U) (a : A) :
+    ((stateImage b f).initial u ↔ ∃ s, b.initial s ∧ f s = u) ∧
+      ((stateImage b f).step u a v ↔
+        ∃ s t, b.step s a t ∧ f s = u ∧ f t = v) :=
+  ⟨Iff.rfl, Iff.rfl⟩
 
 -- Two concrete states share one abstract state; the transition is
 -- available only at the noninitial representative.

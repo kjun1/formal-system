@@ -70,12 +70,8 @@ instance : Preorder (TraceBehavior A) where
   le_trans := fun _ _ _ h k => LTS.trace_refines_trans h k
 
 theorem le_iff_language_inclusion (b c : TraceBehavior A) :
-    b ≤ c ↔ b.language ⊆ c.language := by
-  constructor
-  · intro h w hw
-    exact h w hw
-  · intro h w hw
-    exact h hw
+    b ≤ c ↔ b.language ⊆ c.language :=
+  Iff.rfl
 
 theorem language_monotone : Monotone (language (A := A)) :=
   fun b c h => (le_iff_language_inclusion b c).mp h

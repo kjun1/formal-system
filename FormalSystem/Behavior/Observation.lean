@@ -1,10 +1,12 @@
 import FormalSystem.Behavior.LTS
+import Mathlib.Data.Rel
+import Mathlib.Data.Set.Basic
 
 set_option warningAsError true
 
 namespace Holarchy
 
-abbrev Belief (S : Type) := S → Prop
+abbrev Belief (S : Type) := Set S
 
 /-- Observations constrain the set of candidate states. This relation
     may be nondeterministic or non-injective. -/
@@ -18,13 +20,13 @@ variable {S A O : Type}
 def Sound (k : Belief S) (actual : S) : Prop := k actual
 
 def Includes (small large : Belief S) : Prop :=
-  ∀ s, small s → large s
+  small ⊆ large
 
 def predict (b : LTS S A) (k : Belief S) (a : A) : Belief S :=
-  fun t => ∃ s, k s ∧ b.step s a t
+  Rel.image (fun s t => b.step s a t) k
 
 def condition (m : ObservationModel S O) (k : Belief S) (o : O) : Belief S :=
-  fun s => k s ∧ m.compatible s o
+  k ∩ {s | m.compatible s o}
 
 def update (b : LTS S A) (m : ObservationModel S O)
     (k : Belief S) (a : A) (o : O) : Belief S :=
@@ -50,18 +52,18 @@ theorem update_sound (b : LTS S A) (m : ObservationModel S O)
 theorem predict_mono (b : LTS S A) {small large : Belief S}
     (incl : Includes small large) (a : A) :
     Includes (predict b small a) (predict b large a) := by
-  intro t ht
-  obtain ⟨s,hk,hs⟩ := ht
-  exact ⟨s,incl s hk,hs⟩
+  change Rel.image (fun s t => b.step s a t) small ⊆
+    Rel.image (fun s t => b.step s a t) large
+  exact Rel.image_mono (fun s t => b.step s a t) incl
 
 theorem condition_narrows (m : ObservationModel S O) (k : Belief S) (o : O) :
     Includes (condition m k o) k :=
-  fun _ h => h.1
+  Set.inter_subset_left
 
 theorem update_mono (b : LTS S A) (m : ObservationModel S O)
     {small large : Belief S} (incl : Includes small large) (a : A) (o : O) :
     Includes (update b m small a o) (update b m large a o) :=
-  fun s h => ⟨predict_mono b incl a s h.1,h.2⟩
+  Set.inter_subset_inter_left {s | m.compatible s o} (predict_mono b incl a)
 
 -- Existence and safety must be checked separately for every candidate.
 def EnabledForAll (b : LTS S A) (k : Belief S) (a : A) : Prop :=
@@ -88,9 +90,9 @@ theorem robust_action_narrows (b : LTS S A)
     (incl : Includes small large) (nonempty : ∃ s, small s)
     (h : RobustAction b large a permitted safe) :
     RobustAction b small a permitted safe :=
-  ⟨nonempty,fun s hs => h.2.1 s (incl s hs),
-   fun s hs => h.2.2.1 s (incl s hs),
-   fun s t hs ht => h.2.2.2 s t (incl s hs) ht⟩
+  ⟨nonempty,fun s hs => h.2.1 s (incl hs),
+   fun s hs => h.2.2.1 s (incl hs),
+   fun s t hs ht => h.2.2.2 s t (incl hs) ht⟩
 
 end Belief
 

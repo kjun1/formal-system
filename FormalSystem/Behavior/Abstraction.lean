@@ -1,5 +1,7 @@
 import FormalSystem.Behavior.Shared
 import Mathlib.Logic.Function.Basic
+import Mathlib.Data.Set.Defs
+import Mathlib.Logic.Relation
 
 set_option warningAsError true
 
@@ -11,8 +13,8 @@ variable {S T U V A K : Type}
 -- Existential image of a state transition relation. The abstraction can
 -- forget information and introduce runs that do not lift as a whole.
 def stateImage (b : LTS S A) (f : S → U) : LTS U A where
-  initial := fun u => ∃ s, b.initial s ∧ f s = u
-  step := fun u a v => ∃ s t, b.step s a t ∧ f s = u ∧ f t = v
+  initial := Set.image f b.initial
+  step := fun u a v => Relation.Map (fun s t => b.step s a t) f f u v
 
 theorem stateImage_simulation (b : LTS S A) (f : S → U) :
     Simulation b (stateImage b f) (fun s u => f s = u) := by
