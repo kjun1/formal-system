@@ -49,7 +49,7 @@ theorem release_step : (accounting.metered allocation).step
     allocatedLedger false releasedLedger := by
   exact ⟨rfl,fun _ => rfl⟩
 
-theorem empty_ok : Admissible cap one emptyLedger := by
+theorem empty_ok : LedgerState.Admissible cap one emptyLedger := by
   constructor
   · intro _
     change 0 ≤ 1
@@ -58,7 +58,7 @@ theorem empty_ok : Admissible cap one emptyLedger := by
     change 0 ≤ 1
     decide
 
-theorem allocated_ok : Admissible cap one allocatedLedger := by
+theorem allocated_ok : LedgerState.Admissible cap one allocatedLedger := by
   constructor
   · intro _
     change 1 ≤ 1
@@ -67,7 +67,7 @@ theorem allocated_ok : Admissible cap one allocatedLedger := by
     change 1 ≤ 1
     decide
 
-theorem released_ok : Admissible cap one releasedLedger := by
+theorem released_ok : LedgerState.Admissible cap one releasedLedger := by
   constructor
   · intro _
     change 0 ≤ 1
@@ -76,7 +76,7 @@ theorem released_ok : Admissible cap one releasedLedger := by
     change 1 ≤ 1
     decide
 
-def released : Subtype (Admissible cap one) := ⟨releasedLedger,released_ok⟩
+def released : Subtype (LedgerState.Admissible cap one) := ⟨releasedLedger,released_ok⟩
 
 theorem allocation_release_trace :
     (accounting.constrained allocation cap one).FiniteTrace [true,false] := by
