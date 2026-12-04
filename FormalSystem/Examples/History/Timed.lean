@@ -74,10 +74,10 @@ theorem temporal_part_iff (t : Nat) (a b : Bool) :
 theorem temporal_valid : temporalModel.HolarchyValid := by
   refine ⟨temporal_well_formed,?_⟩
   intro t i _ hp
-  have h : Relation.TransGen (exampleModel.part ()) i i :=
-    Relation.TransGen.mono (fun a b e => (example_part () a b).mpr
+  have h : Relation.TransGen (CoreBasicExamples.exampleModel.part ()) i i :=
+    Relation.TransGen.mono (fun a b e => (CoreBasicExamples.example_part () a b).mpr
       ((temporal_part_iff t a b).mp e).2) hp
-  exact (exampleModel.holarchy_strict_order example_valid ()).1 i h
+  exact (CoreBasicExamples.exampleModel.holarchy_strict_order CoreBasicExamples.example_valid ()).1 i h
 
 theorem detach_at : temporalModel.PartEditAt (0 : Nat) (1 : Nat) (.detach false true) := by
   refine ⟨?_ , ?_, ?_⟩

@@ -87,7 +87,7 @@ def readContract : Contract (List Bool) where
   promise := allTrue
 
 theorem enabled_all_true {s t : Unit} {w : List Bool}
-    (run : enabledModel.Runs s w t) : allTrue w := by
+    (run : LTSExamples.enabledModel.Runs s w t) : allTrue w := by
   induction run with
   | nil _ =>
     intro a ha
@@ -99,7 +99,7 @@ theorem enabled_all_true {s t : Unit} {w : List Bool}
       exact hs
     · exact ih a h
 
-theorem enabled_contract : readContract.Conforms enabledModel.FiniteTrace := by
+theorem enabled_contract : readContract.Conforms LTSExamples.enabledModel.FiniteTrace := by
   intro w hw _
   obtain ⟨s,t,_,hr⟩ := hw
   exact enabled_all_true hr
@@ -134,22 +134,22 @@ theorem aligned_all_true {u v w : List Bool}
 -- Non-vacuous composition: all executions contain only true action labels,
 -- and a nonempty synchronized execution actually exists.
 theorem synchronized_contract :
-    readContract.Conforms (LTS.syncProduct (fun _ : Bool => True) enabledModel enabledModel).FiniteTrace := by
-  apply LTS.sync_contract (fun _ : Bool => True) enabledModel enabledModel
+    readContract.Conforms (LTS.syncProduct (fun _ : Bool => True) LTSExamples.enabledModel LTSExamples.enabledModel).FiniteTrace := by
+  apply LTS.sync_contract (fun _ : Bool => True) LTSExamples.enabledModel LTSExamples.enabledModel
     readContract readContract readContract enabled_contract enabled_contract
   intro u v w hal _ hu hv
   exact aligned_all_true hal (hu trivial) (hv trivial)
 
 theorem synchronized_nonempty_trace :
-    (LTS.syncProduct (fun _ : Bool => True) enabledModel enabledModel).FiniteTrace [true] := by
-  apply (LTS.sync_trace_iff (fun _ : Bool => True) enabledModel enabledModel [true]).mpr
-  have hw : enabledModel.FiniteTrace [true] :=
+    (LTS.syncProduct (fun _ : Bool => True) LTSExamples.enabledModel LTSExamples.enabledModel).FiniteTrace [true] := by
+  apply (LTS.sync_trace_iff (fun _ : Bool => True) LTSExamples.enabledModel LTSExamples.enabledModel [true]).mpr
+  have hw : LTSExamples.enabledModel.FiniteTrace [true] :=
     ⟨(),(),trivial,LTS.Runs.cons rfl (LTS.Runs.nil ())⟩
   exact ⟨[true],[true],LTS.Alignment.both trivial LTS.Alignment.nil,hw,hw⟩
 
 theorem synchronized_nonvacuous :
     readContract.Nonvacuous
-      (LTS.syncProduct (fun _ : Bool => True) enabledModel enabledModel).FiniteTrace :=
+      (LTS.syncProduct (fun _ : Bool => True) LTSExamples.enabledModel LTSExamples.enabledModel).FiniteTrace :=
   ⟨synchronized_contract, [true], synchronized_nonempty_trace, trivial⟩
 
 end SemanticExamples

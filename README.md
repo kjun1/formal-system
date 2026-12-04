@@ -55,6 +55,8 @@ The Lean version and dependency configuration are in `lean-toolchain`, `lakefile
 
 Keep definitions and laws in their owning modules. Import their prerequisites explicitly; do not make ordinary library modules depend on Examples. Prefer established mathematical libraries and existing proof assets to reimplementing them. Adding dependencies is permitted when useful; pin compatible revisions and verify the integration under the existing build and foundational-dependency audit.
 
+Examples and counterexamples live in descriptive example-specific namespaces rather than the ordinary `Holarchy` namespace. Shared example fixtures may be reused by other Examples modules; keep each independent witness with the responsibility it tests. Prefer selective ordinary imports for library clients; example names are not stable library APIs.
+
 Keep semantic assumptions in theorem statements and relevant source comments. Add checked examples and counterexamples for distinct properties. Do not delete a meaningful law solely because it has no internal caller.
 
 Keep the repository a codebase: do not commit completed work records, roadmaps, audit reports, or CI output. Track work and intentional API migrations in [Issues](https://github.com/kjun1/formal-system/issues) and pull requests.
