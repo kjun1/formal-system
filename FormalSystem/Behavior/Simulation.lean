@@ -1,4 +1,5 @@
 import FormalSystem.Behavior.LTS
+import Mathlib.Logic.Relation
 
 set_option warningAsError true
 
@@ -16,7 +17,7 @@ structure Simulation (b : LTS S A) (c : LTS T A) (R : S → T → Prop) : Prop w
 /-- Both directions use the same relation, not two unrelated simulations. -/
 structure Bisimulation (b : LTS S A) (c : LTS T A) (R : S → T → Prop) : Prop where
   forward : Simulation b c R
-  backward : Simulation c b (fun t s => R s t)
+  backward : Simulation c b (flip R)
 
 def Simulates (b : LTS S A) (c : LTS T A) : Prop :=
   ∃ R, Simulation b c R
@@ -58,7 +59,7 @@ theorem Simulation.refl (b : LTS S A) : Simulation b b (fun s t => s = t) := by
 theorem Simulation.trans {b : LTS S A} {c : LTS T A} {d : LTS U A}
     {R : S → T → Prop} {Q : T → U → Prop}
     (h : Simulation b c R) (k : Simulation c d Q) :
-    Simulation b d (fun s u => ∃ t, R s t ∧ Q t u) := by
+    Simulation b d (Relation.Comp R Q) := by
   constructor
   · intro s hs
     obtain ⟨t, ht, hr⟩ := h.initialMatch s hs
@@ -82,23 +83,16 @@ theorem Bisimilar.refl (b : LTS S A) : b.Bisimilar b := by
 theorem Bisimilar.symm {b : LTS S A} {c : LTS T A}
     (h : b.Bisimilar c) : c.Bisimilar b := by
   obtain ⟨R, hR⟩ := h
-  exact ⟨fun t s => R s t, hR.backward, hR.forward⟩
+  exact ⟨flip R, hR.backward, hR.forward⟩
 
 theorem Bisimilar.trans {b : LTS S A} {c : LTS T A} {d : LTS U A}
     (h : b.Bisimilar c) (k : c.Bisimilar d) : b.Bisimilar d := by
   obtain ⟨R, hR⟩ := h
   obtain ⟨Q, hQ⟩ := k
-  refine ⟨fun s u => ∃ t, R s t ∧ Q t u, hR.forward.trans hQ.forward, ?_⟩
-  constructor
-  · intro u hu
-    obtain ⟨t, ht, hq⟩ := hQ.backward.initialMatch u hu
-    obtain ⟨s, hs, hr⟩ := hR.backward.initialMatch t ht
-    exact ⟨s, hs, t, hr, hq⟩
-  · intro u s a u' hrel hu
-    obtain ⟨t, hr, hq⟩ := hrel
-    obtain ⟨t', ht, hq'⟩ := hQ.backward.stepMatch u t a u' hq hu
-    obtain ⟨s', hs, hr'⟩ := hR.backward.stepMatch t s a t' hr ht
-    exact ⟨s', hs, t', hr', hq'⟩
+  refine ⟨Relation.Comp R Q, hR.forward.trans hQ.forward, ?_⟩
+  change Simulation d b (flip (Relation.Comp R Q))
+  rw [Relation.flip_comp]
+  exact hQ.backward.trans hR.backward
 
 theorem Bisimilar.trace_iff {b : LTS S A} {c : LTS T A}
     (h : b.Bisimilar c) (w : List A) :
@@ -125,15 +119,7 @@ theorem functional_simulation_comp {S T U A : Type}
     (h : Simulation b c (fun s t => f s = t))
     (k : Simulation c d (fun t u => g t = u)) :
     Simulation b d (fun s u => g (f s) = u) := by
-  constructor
-  · intro s hs
-    obtain ⟨t,ht,he⟩ := h.initialMatch s hs
-    obtain ⟨u,hu,hf⟩ := k.initialMatch t ht
-    exact ⟨u,hu,(congrArg g he).trans hf⟩
-  · intro s u a s' he hs
-    obtain ⟨t',ht',hf⟩ := h.stepMatch s (f s) a s' rfl hs
-    obtain ⟨u',hu',hg⟩ := k.stepMatch (f s) u a t' he ht'
-    exact ⟨u',hu',(congrArg g hf).trans hg⟩
+  simpa only [Relation.fun_eq_comp] using h.trans k
 
 end LTS
 namespace LTS
