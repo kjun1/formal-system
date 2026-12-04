@@ -1,4 +1,4 @@
-import FormalSystem.Core.Model
+import Lean
 
 set_option warningAsError true
 
@@ -111,11 +111,5 @@ theorem external_trace_refines {T : Type} {b : LTS S A} {c : LTS T A}
   exact ⟨v, h v hv, eq⟩
 
 end LTS
-
--- A structure-dependent state space is still an ordinary LTS carrier.
-abbrev DynamicState (G : Type) (LocalState : G → Type) := Sigma LocalState
-
-def sameStructure {G : Type} {LocalState : G → Type}
-    (x y : DynamicState G LocalState) : Prop := x.1 = y.1
 
 end Holarchy

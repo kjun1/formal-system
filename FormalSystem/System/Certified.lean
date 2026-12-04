@@ -1,5 +1,6 @@
 import FormalSystem.Structure.Rooted
 import FormalSystem.Behavior.Abstraction
+import FormalSystem.Semantics.Behavior
 
 set_option warningAsError true
 

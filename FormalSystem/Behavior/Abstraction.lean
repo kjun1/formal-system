@@ -41,11 +41,6 @@ theorem stateImage_bisimulation (b : LTS S A) (f : S → U)
     subst u
     exact lift s a v hs
 
-theorem stateImage_contract (b : LTS S A) (f : S → U)
-    (c : Contract (List A)) (ok : c.Conforms (stateImage b f).FiniteTrace) :
-    c.Conforms b.FiniteTrace :=
-  trace_contract_of_refinement (stateImage_trace_refines b f) ok
-
 def pairMap (f : S → U) (g : T → V) : S × T → U × V :=
   fun x => (f x.1,g x.2)
 

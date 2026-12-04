@@ -1,4 +1,4 @@
-import FormalSystem.Behavior.Simulation
+import Lean
 
 set_option warningAsError true
 
@@ -136,22 +136,4 @@ theorem satisfiable_expand (t : SemanticTranslation src dst)
   exact hm
 
 end SemanticTranslation
-
-namespace LTS
-
-variable {S T A : Type}
-
-def traceSemantics (S A : Type) : Semantics (LTS S A) (List A → Prop) where
-  holds := fun b p => ∀ w, b.FiniteTrace w → p w
-
-def stateSemantics (S A : Type) : Semantics (LTS S A) (S → Prop) where
-  holds := fun b p => b.Invariant p
-
-theorem trace_spec_of_refinement {b : LTS S A} {c : LTS T A}
-    (h : b.TraceRefines c) {p : Specification (List A → Prop)}
-    (hc : (traceSemantics T A).Satisfies c p) :
-    (traceSemantics S A).Satisfies b p :=
-  fun f hf w hw => hc f hf w (h w hw)
-
-end LTS
 end Holarchy

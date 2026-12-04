@@ -1,5 +1,6 @@
 import FormalSystem.Control.Decision
 import FormalSystem.Design.Intent
+import FormalSystem.Semantics.Specification
 
 set_option warningAsError true
 

@@ -119,4 +119,40 @@ theorem Simulation.invariant_transfer {b : LTS S A} {c : LTS T A}
   exact pres u v hrv (inv v ⟨t, w, ht, hv⟩)
 
 end LTS
+namespace LTS
+
+variable {S T A : Type}
+
+/-- The same transition rules, initialized at the actual cutover state. -/
+def atState (b : LTS S A) (s : S) : LTS S A where
+  initial := fun u => u = s
+  step := b.step
+
+-- Runtime substitution needs a related cutover state, not just model equivalence.
+theorem bisimulation_at_states {b : LTS S A} {c : LTS T A}
+    {rel : S → T → Prop} (h : Bisimulation b c rel)
+    {s : S} {t : T} (hs : rel s t) :
+    Bisimulation (b.atState s) (c.atState t) rel := by
+  constructor
+  · constructor
+    · intro u hu
+      change u = s at hu
+      subst u
+      exact ⟨t, rfl, hs⟩
+    · exact h.forward.stepMatch
+  · constructor
+    · intro v hv
+      change v = t at hv
+      subst v
+      exact ⟨s, rfl, hs⟩
+    · exact h.backward.stepMatch
+
+theorem cutover_trace_iff {b : LTS S A} {c : LTS T A}
+    {rel : S → T → Prop} (h : Bisimulation b c rel)
+    {s : S} {t : T} (hs : rel s t) (w : List A) :
+    (b.atState s).FiniteTrace w ↔ (c.atState t).FiniteTrace w :=
+  Bisimilar.trace_iff ⟨rel, bisimulation_at_states h hs⟩ w
+
+end LTS
+
 end Holarchy
