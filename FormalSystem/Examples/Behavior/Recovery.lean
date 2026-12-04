@@ -89,9 +89,22 @@ example {S T : Type} (p : PartialMatch S T) (x : Option S) (y : Option T) :
   change Option.Rel p.relates x y ↔ _
   cases x <;> cases y
   · exact ⟨fun _ => True.intro, fun _ => Option.Rel.none⟩
-  · exact ⟨fun h => by cases h, False.elim⟩
-  · exact ⟨fun h => by cases h, False.elim⟩
-  · exact ⟨fun h => by cases h; assumption, Option.Rel.some⟩
+  · constructor
+    · intro h
+      cases h
+    · intro h
+      exact False.elim h
+  · constructor
+    · intro h
+      cases h
+    · intro h
+      exact False.elim h
+  · constructor
+    · intro h
+      cases h with
+      | some h => exact h
+    · intro h
+      exact Option.Rel.some h
 
 -- A correspondence needs neither a total map nor an inhabited target.
 theorem empty_target_correspondence :
