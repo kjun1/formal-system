@@ -22,6 +22,7 @@ structure Retention (before after : RootedStructure) where
 
 namespace Retention
 
+-- Identity, composition, and reversal.
 def identity (s : RootedStructure) : Retention s s where
   vertex := PartialMatch.identity _
   edge := PartialMatch.identity _
@@ -42,57 +43,7 @@ def compose (p : Retention X Y) (q : Retention Y Z) : Retention X Z where
     obtain ⟨m,hm,hn⟩ := h
     exact ⟨Y.graph.target m,p.target _ _ hm,q.target _ _ hn⟩
 
--- Child identities and parent attachment edges are kept separate.
--- The two child retention maps determine the combined map.
-def combine {L L' R R' : RootedStructure}
-    (l : Retention L L') (r : Retention R R') :
-    Retention (RootedStructure.combine L R) (RootedStructure.combine L' R') where
-  vertex := (l.vertex.sum r.vertex).option
-  edge := (l.edge.sum r.edge).sum (PartialMatch.identity Bool)
-  root := Option.Rel.none
-  source := by
-    intro e e' h
-    change Sum.LiftRel (l.edge.sum r.edge).relates (PartialMatch.identity Bool).relates e e' at h
-    cases h with
-    | inl h =>
-      change Sum.LiftRel l.edge.relates r.edge.relates _ _ at h
-      cases h with
-      | inl h => exact Option.Rel.some (Sum.LiftRel.inl (l.source _ _ h))
-      | inr h => exact Option.Rel.some (Sum.LiftRel.inr (r.source _ _ h))
-    | inr h =>
-      change _ = _ at h
-      cases h
-      rename_i b
-      cases b
-      · exact Option.Rel.some (Sum.LiftRel.inl l.root)
-      · exact Option.Rel.some (Sum.LiftRel.inr r.root)
-  target := by
-    intro e e' h
-    change Sum.LiftRel (l.edge.sum r.edge).relates (PartialMatch.identity Bool).relates e e' at h
-    cases h with
-    | inl h =>
-      change Sum.LiftRel l.edge.relates r.edge.relates _ _ at h
-      cases h with
-      | inl h => exact Option.Rel.some (Sum.LiftRel.inl (l.target _ _ h))
-      | inr h => exact Option.Rel.some (Sum.LiftRel.inr (r.target _ _ h))
-    | inr _ => exact Option.Rel.none
-
-theorem combine_left_vertex {L L' R R' : RootedStructure}
-    (l : Retention L L') (r : Retention R R')
-    {a : L.graph.Vertex} {b : L'.graph.Vertex} (h : l.vertex.relates a b) :
-    (l.combine r).vertex.relates ((leftChild L R).vertex a) ((leftChild L' R').vertex b) :=
-  Option.Rel.some (Sum.LiftRel.inl h)
-
-theorem combine_right_vertex {L L' R R' : RootedStructure}
-    (l : Retention L L') (r : Retention R R')
-    {a : R.graph.Vertex} {b : R'.graph.Vertex} (h : r.vertex.relates a b) :
-    (l.combine r).vertex.relates ((rightChild L R).vertex a) ((rightChild L' R').vertex b) :=
-  Option.Rel.some (Sum.LiftRel.inr h)
-
-end Retention
-end RootedStructure
-
-namespace RootedStructure.Retention
+section
 
 variable {X Y : RootedStructure}
 
@@ -115,11 +66,41 @@ theorem roundtrip_edge_iff (p : Retention X Y) (a b : X.graph.Edge) :
     (p.compose p.reverse).edge.relates a b ↔ a = b ∧ ∃ c, p.edge.relates a c :=
   p.edge.roundtrip_iff a b
 
-end RootedStructure.Retention
+end
+
+-- Algebraic laws of retention.
+section
+
+variable {X Y Z W : RootedStructure}
+
+theorem ext_matches {p q : Retention X Y}
+    (hv : p.vertex = q.vertex) (he : p.edge = q.edge) : p = q := by
+  cases p
+  cases q
+  cases hv
+  cases he
+  rfl
+
+theorem identity_comp (p : Retention X Y) :
+    (identity X).compose p = p :=
+  ext_matches p.vertex.identity_comp p.edge.identity_comp
+
+theorem comp_identity (p : Retention X Y) :
+    p.compose (identity Y) = p :=
+  ext_matches p.vertex.comp_identity p.edge.comp_identity
+
+theorem comp_assoc (p : Retention X Y) (q : Retention Y Z)
+    (r : Retention Z W) :
+    (p.compose q).compose r = p.compose (q.compose r) :=
+  ext_matches (p.vertex.comp_assoc q.vertex r.vertex)
+    (p.edge.comp_assoc q.edge r.edge)
+
+end
+
+-- The retained span and observation agreement.
+section
 
 open CategoryTheory
-
-namespace RootedStructure.Retention
 
 variable {before after : RootedStructure}
 
@@ -186,33 +167,11 @@ theorem agreement_iff_restrictions (k : Retention before after) {V : Type}
   · intro h v w hv
     exact congrFun h ⟨(v,w),hv⟩
 
-end RootedStructure.Retention
+end
 
-namespace RootedStructure.Retention
+section
 
 variable {X Y Z W : RootedStructure}
-
-theorem ext_matches {p q : Retention X Y}
-    (hv : p.vertex = q.vertex) (he : p.edge = q.edge) : p = q := by
-  cases p
-  cases q
-  cases hv
-  cases he
-  rfl
-
-theorem identity_comp (p : Retention X Y) :
-    (identity X).compose p = p :=
-  ext_matches p.vertex.identity_comp p.edge.identity_comp
-
-theorem comp_identity (p : Retention X Y) :
-    p.compose (identity Y) = p :=
-  ext_matches p.vertex.comp_identity p.edge.comp_identity
-
-theorem comp_assoc (p : Retention X Y) (q : Retention Y Z)
-    (r : Retention Z W) :
-    (p.compose q).compose r = p.compose (q.compose r) :=
-  ext_matches (p.vertex.comp_assoc q.vertex r.vertex)
-    (p.edge.comp_assoc q.edge r.edge)
 
 -- Observations compose along the selected identity witness, not along
 -- arbitrary equal values or coincidentally equal endpoint identifiers.
@@ -226,7 +185,57 @@ theorem compose_agreement {V : Type} (p : Retention X Y) (q : Retention Y Z)
   obtain ⟨u,hu,huw⟩ := h
   exact (hp v u hu).trans (hq u w huw)
 
-end RootedStructure.Retention
+end
+
+-- Child identities and parent attachment edges are kept separate.
+-- The two child retention maps determine the combined map.
+def combine {L L' R R' : RootedStructure}
+    (l : Retention L L') (r : Retention R R') :
+    Retention (RootedStructure.combine L R) (RootedStructure.combine L' R') where
+  vertex := (l.vertex.sum r.vertex).option
+  edge := (l.edge.sum r.edge).sum (PartialMatch.identity Bool)
+  root := Option.Rel.none
+  source := by
+    intro e e' h
+    change Sum.LiftRel (l.edge.sum r.edge).relates (PartialMatch.identity Bool).relates e e' at h
+    cases h with
+    | inl h =>
+      change Sum.LiftRel l.edge.relates r.edge.relates _ _ at h
+      cases h with
+      | inl h => exact Option.Rel.some (Sum.LiftRel.inl (l.source _ _ h))
+      | inr h => exact Option.Rel.some (Sum.LiftRel.inr (r.source _ _ h))
+    | inr h =>
+      change _ = _ at h
+      cases h
+      rename_i b
+      cases b
+      · exact Option.Rel.some (Sum.LiftRel.inl l.root)
+      · exact Option.Rel.some (Sum.LiftRel.inr r.root)
+  target := by
+    intro e e' h
+    change Sum.LiftRel (l.edge.sum r.edge).relates (PartialMatch.identity Bool).relates e e' at h
+    cases h with
+    | inl h =>
+      change Sum.LiftRel l.edge.relates r.edge.relates _ _ at h
+      cases h with
+      | inl h => exact Option.Rel.some (Sum.LiftRel.inl (l.target _ _ h))
+      | inr h => exact Option.Rel.some (Sum.LiftRel.inr (r.target _ _ h))
+    | inr _ => exact Option.Rel.none
+
+theorem combine_left_vertex {L L' R R' : RootedStructure}
+    (l : Retention L L') (r : Retention R R')
+    {a : L.graph.Vertex} {b : L'.graph.Vertex} (h : l.vertex.relates a b) :
+    (l.combine r).vertex.relates ((leftChild L R).vertex a) ((leftChild L' R').vertex b) :=
+  Option.Rel.some (Sum.LiftRel.inl h)
+
+theorem combine_right_vertex {L L' R R' : RootedStructure}
+    (l : Retention L L') (r : Retention R R')
+    {a : R.graph.Vertex} {b : R'.graph.Vertex} (h : r.vertex.relates a b) :
+    (l.combine r).vertex.relates ((rightChild L R).vertex a) ((rightChild L' R').vertex b) :=
+  Option.Rel.some (Sum.LiftRel.inr h)
+
+end Retention
+end RootedStructure
 
 -- Use a distinct category object wrapper: structural graph maps and
 -- retained-identity correspondences have different semantics.
