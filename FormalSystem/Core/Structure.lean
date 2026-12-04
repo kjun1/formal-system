@@ -7,36 +7,9 @@ namespace Holarchy
 
 namespace Model
 
+-- Validity and the part-of order.
 def HolarchyValid (m : Model) : Prop :=
   m.WellFormed ∧ ∀ t i, m.individualExists i t → ¬ Relation.TransGen (m.part t) i i
-
-def internal (m : Model) (t : m.Time) (root : m.Individual)
-    (q : m.Relationship) : Prop :=
-  m.relationshipExists q t ∧ ∃ es, m.endpoints q t = some es ∧
-    ∀ e ∈ es, e.2 = t ∧ InScope (m.part t) root e.1
-
-def external (m : Model) (t : m.Time) (root : m.Individual)
-    (q : m.Relationship) : Prop :=
-  m.relationshipExists q t ∧ ∃ es, m.endpoints q t = some es ∧
-    ∀ e ∈ es, e.2 = t ∧ ¬ InScope (m.part t) root e.1
-
-def crossing (m : Model) (t : m.Time) (root : m.Individual)
-    (q : m.Relationship) : Prop :=
-  m.relationshipExists q t ∧ ∃ es, m.endpoints q t = some es ∧
-    (∀ e ∈ es, e.2 = t) ∧
-    (∃ e ∈ es, InScope (m.part t) root e.1) ∧
-    (∃ e ∈ es, ¬ InScope (m.part t) root e.1)
-
-end Model
-
-theorem internal_monotone (m : Model) (t : m.Time)
-    {a b : m.Individual} {q : m.Relationship}
-    (hab : InScope (m.part t) b a) (hq : m.internal t a q) : m.internal t b q := by
-  obtain ⟨active, es, he, hends⟩ := hq
-  refine ⟨active, es, he, ?_⟩
-  intro e hm
-  have h := hends e hm
-  exact ⟨h.1, scope_trans h.2 hab⟩
 
 theorem path_endpoints (m : Model) (wf : m.WellFormed) (t : m.Time)
     {a b : m.Individual} (p : Relation.TransGen (m.part t) a b) :
@@ -56,11 +29,59 @@ theorem holarchy_strict_order (m : Model) (hv : m.HolarchyValid) (t : m.Time) :
   · intro a b c h k
     exact Relation.TransGen.trans h k
 
-namespace Model
+-- InScope is a generic graph predicate. A model-level scope also requires
+-- the root individual to exist at the selected time.
+def activeScope (m : Model) (t : m.Time) (root member : m.Individual) : Prop :=
+  m.individualExists root t ∧ InScope (m.part t) root member
 
+theorem active_scope_member_exists (m : Model) (wf : m.WellFormed) (t : m.Time)
+    {root member : m.Individual} (h : m.activeScope t root member) :
+    m.individualExists member t := by
+  rcases Relation.reflTransGen_iff_eq_or_transGen.mp h.2 with eq | hp
+  · subst member
+    exact h.1
+  · exact (path_endpoints m wf t hp).1
+
+theorem active_scope_trans (m : Model) (t : m.Time)
+    {a b c : m.Individual} (hab : m.activeScope t b a)
+    (hbc : m.activeScope t c b) : m.activeScope t c a :=
+  ⟨hbc.1,scope_trans hab.2 hbc.2⟩
+
+theorem absent_root_not_active (m : Model) (t : m.Time)
+    (root : m.Individual) (absent : ¬ m.individualExists root t) :
+    InScope (m.part t) root root ∧ ¬ m.activeScope t root root :=
+  ⟨Relation.ReflTransGen.refl,fun h => absent h.1⟩
+
+-- Contemporaneous relationship classification.
 def contemporaneous (m : Model) (t : m.Time) (q : m.Relationship) : Prop :=
   m.relationshipExists q t ∧ ∃ es, m.endpoints q t = some es ∧
     ∀ e ∈ es, e.2 = t
+
+def internal (m : Model) (t : m.Time) (root : m.Individual)
+    (q : m.Relationship) : Prop :=
+  m.relationshipExists q t ∧ ∃ es, m.endpoints q t = some es ∧
+    ∀ e ∈ es, e.2 = t ∧ InScope (m.part t) root e.1
+
+def external (m : Model) (t : m.Time) (root : m.Individual)
+    (q : m.Relationship) : Prop :=
+  m.relationshipExists q t ∧ ∃ es, m.endpoints q t = some es ∧
+    ∀ e ∈ es, e.2 = t ∧ ¬ InScope (m.part t) root e.1
+
+def crossing (m : Model) (t : m.Time) (root : m.Individual)
+    (q : m.Relationship) : Prop :=
+  m.relationshipExists q t ∧ ∃ es, m.endpoints q t = some es ∧
+    (∀ e ∈ es, e.2 = t) ∧
+    (∃ e ∈ es, InScope (m.part t) root e.1) ∧
+    (∃ e ∈ es, ¬ InScope (m.part t) root e.1)
+
+theorem internal_monotone (m : Model) (t : m.Time)
+    {a b : m.Individual} {q : m.Relationship}
+    (hab : InScope (m.part t) b a) (hq : m.internal t a q) : m.internal t b q := by
+  obtain ⟨active, es, he, hends⟩ := hq
+  refine ⟨active, es, he, ?_⟩
+  intro e hm
+  have h := hends e hm
+  exact ⟨h.1, scope_trans h.2 hab⟩
 
 -- Active contemporaneous relations have exactly one boundary class.
 theorem boundary_partition (m : Model) (wf : m.WellFormed) (t : m.Time)
@@ -136,33 +157,6 @@ theorem boundary_partition (m : Model) (wf : m.WellFormed) (t : m.Time)
   · intro h
     obtain ⟨e, he, hp⟩ := (crossOf h.2).1
     exact outsideOf h.1 e he hp
-
-end Model
-
-namespace Model
-
--- InScope is a generic graph predicate. A model-level scope also requires
--- the root individual to exist at the selected time.
-def activeScope (m : Model) (t : m.Time) (root member : m.Individual) : Prop :=
-  m.individualExists root t ∧ InScope (m.part t) root member
-
-theorem active_scope_member_exists (m : Model) (wf : m.WellFormed) (t : m.Time)
-    {root member : m.Individual} (h : m.activeScope t root member) :
-    m.individualExists member t := by
-  rcases Relation.reflTransGen_iff_eq_or_transGen.mp h.2 with eq | hp
-  · subst member
-    exact h.1
-  · exact (path_endpoints m wf t hp).1
-
-theorem active_scope_trans (m : Model) (t : m.Time)
-    {a b c : m.Individual} (hab : m.activeScope t b a)
-    (hbc : m.activeScope t c b) : m.activeScope t c a :=
-  ⟨hbc.1,scope_trans hab.2 hbc.2⟩
-
-theorem absent_root_not_active (m : Model) (t : m.Time)
-    (root : m.Individual) (absent : ¬ m.individualExists root t) :
-    InScope (m.part t) root root ∧ ¬ m.activeScope t root root :=
-  ⟨Relation.ReflTransGen.refl,fun h => absent h.1⟩
 
 end Model
 

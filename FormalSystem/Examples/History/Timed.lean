@@ -77,7 +77,7 @@ theorem temporal_valid : temporalModel.HolarchyValid := by
   have h : Relation.TransGen (exampleModel.part ()) i i :=
     Relation.TransGen.mono (fun a b e => (example_part () a b).mpr
       ((temporal_part_iff t a b).mp e).2) hp
-  exact (holarchy_strict_order exampleModel example_valid ()).1 i h
+  exact (exampleModel.holarchy_strict_order example_valid ()).1 i h
 
 theorem detach_at : temporalModel.PartEditAt (0 : Nat) (1 : Nat) (.detach false true) := by
   refine ⟨?_ , ?_, ?_⟩

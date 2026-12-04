@@ -48,7 +48,7 @@ def PartEditAt (m : Model) (t u : m.Time) (edit : PartEdit m.Individual) : Prop 
 
 theorem part_acyclic_of_valid (m : Model) (h : m.HolarchyValid) (t : m.Time) :
     m.PartAcyclicAt t :=
-  (holarchy_strict_order m h t).1
+  (m.holarchy_strict_order h t).1
 
 theorem part_edit_at_preserves (m : Model) {t u : m.Time}
     {edit : PartEdit m.Individual}
