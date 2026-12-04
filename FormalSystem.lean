@@ -60,6 +60,7 @@ import FormalSystem.Examples.System.Certified
 import FormalSystem.Structure.Overlap
 import FormalSystem.System.Shared
 import FormalSystem.Examples.System.Shared
+import FormalSystem.Foundation.PartialMatch
 import FormalSystem.Structure.Retention
 import FormalSystem.System.Dynamic.Certified
 import FormalSystem.Examples.System.Dynamic.Certified
