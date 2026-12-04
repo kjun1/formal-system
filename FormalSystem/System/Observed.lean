@@ -224,16 +224,5 @@ theorem pushout_trace_refines (f : C ⟶ L) (g : C ⟶ R) :
   ⟨(includeLeft f g).restriction.trace_refines,
     (includeRight f g).restriction.trace_refines⟩
 
--- This constructor binds only the Part-of slice of a Core model.
--- Its vertex carrier is the registry, not a claim of universal activity.
-def fromCorePartSlice (m : Model) (t : m.Time) (b : TransitionObject A)
-    (observe : m.Individual → b.carrier → V) : ObservedSystem A V :=
-  ⟨IdentifiedGraph.partSlice m t,b,observe⟩
-
-theorem core_slice_acyclic (m : Model) (t : m.Time) (b : TransitionObject A)
-    (observe : m.Individual → b.carrier → V) (valid : m.HolarchyValid) :
-    (fromCorePartSlice m t b observe).graph.Acyclic :=
-  IdentifiedGraph.partSlice_acyclic m valid t
-
 end ObservedSystem
 end Holarchy

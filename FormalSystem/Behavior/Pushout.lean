@@ -1,5 +1,6 @@
 import FormalSystem.Behavior.Category
-import FormalSystem.Structure.Pushout
+import FormalSystem.Foundation.Gluing
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
 
 set_option warningAsError true
 

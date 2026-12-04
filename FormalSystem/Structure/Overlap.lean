@@ -1,4 +1,5 @@
 import FormalSystem.Structure.Rooted
+import FormalSystem.Structure.Pushout
 
 set_option warningAsError true
 
