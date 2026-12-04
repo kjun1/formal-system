@@ -1,5 +1,4 @@
 import FormalSystem.Representation.Codec
-import FormalSystem.Behavior.LTS
 
 set_option warningAsError true
 
@@ -56,27 +55,6 @@ theorem states_length (applyEvent : S → E → Option S)
         subst hist
         simp only [List.length_cons]
         rw [ih t hr]
-
-/-- Relate a stored operation to a model-level transition independently
-    of the concrete representation. -/
-theorem final_run {A : Type} (b : LTS S A)
-    (applyEvent : S → E → Option S) (label : E → A)
-    (sound : ∀ s e t, applyEvent s e = some t → b.step s (label e) t)
-    (events : List E) {s t : S} (h : final applyEvent s events = some t) :
-    b.Runs s (events.map label) t := by
-  induction events generalizing s with
-  | nil =>
-    change some s = some t at h
-    have eq := Option.some.inj h
-    subst t
-    exact LTS.Runs.nil s
-  | cons e es ih =>
-    cases he : applyEvent s e with
-    | none => simp [final, he] at h
-    | some u =>
-      have hr : final applyEvent u es = some t := by
-        simpa [final, he] using h
-      exact LTS.Runs.cons (sound s e u he) (ih hr)
 
 end Replay
 

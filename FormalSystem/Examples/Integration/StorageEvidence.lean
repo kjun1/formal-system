@@ -1,6 +1,7 @@
 import FormalSystem.Examples.Integration.Storage
 import FormalSystem.Representation.Replay
 import FormalSystem.Verification.Dependency
+import FormalSystem.History.Replay
 
 set_option warningAsError true
 

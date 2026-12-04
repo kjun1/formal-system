@@ -1,5 +1,4 @@
 import FormalSystem.Foundation.Relations
-import FormalSystem.Representation.Replay
 
 set_option warningAsError true
 
@@ -57,17 +56,9 @@ theorem ancestor_asymmetric (cat : VersionCatalog V I K C T)
   path_asymmetric valid h
 
 -- The selection of version contents is distinct from version lineage.
--- This codec reconstructs the selected contents, not IDs or parent links.
 def selectedHistory (cat : VersionCatalog V I K C T)
     (v : V) (vs : List V) : C × List C :=
   (cat.content v, vs.map cat.content)
-
-theorem selected_history_roundtrip (cat : VersionCatalog V I K C T)
-    {D : Type} (codec : DeltaCodec C D) (correct : codec.Correct)
-    (v : V) (vs : List V) :
-    codec.historyCodec.decode (codec.historyCodec.encode (cat.selectedHistory v vs)) =
-      some (cat.selectedHistory v vs) :=
-  codec.history_lossless correct (cat.selectedHistory v vs)
 
 end VersionCatalog
 

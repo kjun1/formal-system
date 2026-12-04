@@ -1,4 +1,4 @@
-import FormalSystem.Semantics.Specification
+import Lean
 
 set_option warningAsError true
 
@@ -92,21 +92,6 @@ theorem canonicalize_idempotent (c : Codec M D) (h : c.Lossless)
   cases he : c.decode d with
   | none => simp [canonicalize, he]
   | some m => simp [canonicalize, he, h m]
-
--- A lossless representation preserves every sentence of a supplied semantics.
-theorem satisfaction_preserved (c : Codec M D) (h : c.Lossless)
-    {F : Type} (sem : Semantics M F) (m : M) (p : Specification F) :
-    (∃ m', c.decode (c.encode m) = some m' ∧ sem.Satisfies m' p) ↔
-      sem.Satisfies m p := by
-  constructor
-  · intro hr
-    obtain ⟨m', hm', hp⟩ := hr
-    rw [h m] at hm'
-    have eq := Option.some.inj hm'
-    subst m'
-    exact hp
-  · intro hp
-    exact ⟨m,h m,hp⟩
 
 end Codec
 end Holarchy

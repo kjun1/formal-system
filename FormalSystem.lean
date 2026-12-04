@@ -19,6 +19,8 @@ import FormalSystem.Representation.Replay
 import FormalSystem.Examples.Representation.Codec
 import FormalSystem.History.Versioning
 import FormalSystem.System.Management
+import FormalSystem.Semantics.Transport
+import FormalSystem.History.Replay
 import FormalSystem.Examples.System.Management
 import FormalSystem.Design.Intent
 import FormalSystem.Design.Allocation
