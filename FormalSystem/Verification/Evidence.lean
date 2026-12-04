@@ -1,4 +1,5 @@
 import FormalSystem.Semantics.Specification
+import FormalSystem.Semantics.Contract
 import FormalSystem.Verification.Dependency
 
 set_option warningAsError true
@@ -32,59 +33,57 @@ end EvidenceModel
 
 /-- Conditional proof, applicability, and satisfaction in a concrete
     model are recorded separately. -/
-structure VerificationObligation (M : Type) where
-  assumption : M → Prop
-  claim : M → Prop
+structure VerificationObligation (M : Type) extends Contract M
 
 namespace VerificationObligation
 
 variable {M F : Type}
 
 def Verified (v : VerificationObligation M) : Prop :=
-  ∀ m, v.assumption m → v.claim m
+  v.toContract.Conforms (fun _ => True)
 
 def Applicable (v : VerificationObligation M) : Prop :=
-  ∃ m, v.assumption m
+  v.toContract.Applicable (fun _ => True)
 
 def DischargedAt (v : VerificationObligation M) (m : M) : Prop :=
-  v.assumption m ∧ v.claim m
+  v.premise m ∧ v.promise m
 
 def fromSpec (sem : Semantics M F) (domain : M → Prop)
     (spec : Specification F) : VerificationObligation M where
-  assumption := domain
-  claim := fun m => sem.Satisfies m spec
+  premise := domain
+  promise := fun m => sem.Satisfies m spec
 
 theorem discharge (v : VerificationObligation M) (h : v.Verified)
-    {m : M} (ha : v.assumption m) : v.DischargedAt m :=
-  ⟨ha,h m ha⟩
+    {m : M} (ha : v.premise m) : v.DischargedAt m :=
+  ⟨ha,h m trivial ha⟩
 
 theorem verified_witness (v : VerificationObligation M) (h : v.Verified)
     (applicable : v.Applicable) : ∃ m, v.DischargedAt m := by
-  obtain ⟨m,hm⟩ := applicable
+  obtain ⟨m,_,hm⟩ := applicable
   exact ⟨m,v.discharge h hm⟩
 
 def TestsPass (v : VerificationObligation M) (sample : M → Prop) : Prop :=
-  ∀ m, sample m → v.assumption m → v.claim m
+  v.toContract.Conforms sample
 
 theorem verified_tests (v : VerificationObligation M) (h : v.Verified)
     (sample : M → Prop) : v.TestsPass sample :=
-  fun m _ hm => h m hm
+  Contract.conforms_mono (fun _ _ => trivial) h
 
 -- Verification by tests needs coverage of the applicable domain, or
 -- a proven abstraction whose equivalence classes are covered by tests.
 theorem verified_of_covered_tests (v : VerificationObligation M)
     {sample : M → Prop} (passed : v.TestsPass sample)
-    (covers : ∀ m, v.assumption m → sample m) : v.Verified :=
-  fun m hm => passed m (covers m hm) hm
+    (covers : ∀ m, v.premise m → sample m) : v.Verified :=
+  fun m _ hm => passed m (covers m hm) hm
 
 theorem verified_of_abstract_tests (v : VerificationObligation M)
     {X : Type} (view : M → X) {sample : M → Prop}
     (passed : v.TestsPass sample)
-    (covers : ∀ m, v.assumption m →
-      ∃ s, sample s ∧ v.assumption s ∧ view s = view m)
-    (preserves : ∀ s m, view s = view m → v.claim s → v.claim m) :
+    (covers : ∀ m, v.premise m →
+      ∃ s, sample s ∧ v.premise s ∧ view s = view m)
+    (preserves : ∀ s m, view s = view m → v.promise s → v.promise m) :
     v.Verified := by
-  intro m hm
+  intro m _ hm
   obtain ⟨s,hs,ha,he⟩ := covers m hm
   exact preserves s m he (passed s hs ha)
 
@@ -98,10 +97,10 @@ variable {D V : Type}
 -- including its assumptions. Applicability is checked at the new state.
 theorem reuse_discharge (dep : D → D → Prop) (root : D)
     (v : VerificationObligation (D → V))
-    (locality : LocalClaim dep root (fun state => v.assumption state → v.claim state))
+    (locality : LocalClaim dep root v.toContract.Admits)
     {old next : D → V} (unaffected : ¬ Affected dep (Changed old next) root)
-    (proofOld : v.assumption old → v.claim old)
-    (newAssumption : v.assumption next) : v.DischargedAt next :=
+    (proofOld : v.toContract.Admits old)
+    (newAssumption : v.premise next) : v.DischargedAt next :=
   ⟨newAssumption,
     (reuse_if_unaffected dep root locality unaffected proofOld) newAssumption⟩
 

@@ -141,8 +141,8 @@ theorem requirements_from_functions (d : DesignTrace R F I V)
     (implementation : ∀ i f h, language h →
       d.allocation.assigned f i → realized i f h)
     (effectSound : ∀ i f h, realized i f h → effect f h)
-    (sufficient : ∀ r h, selected r → (requirements r).condition h →
-      (∀ f, d.refinedBy r f → effect f h) → (requirements r).required h) :
+    (sufficient : ∀ r h, selected r → (requirements r).premise h →
+      (∀ f, d.refinedBy r f → effect f h) → (requirements r).promise h) :
     Requirement.ConformsAll requirements selected language := by
   intro h hl r hr hc
   apply sufficient r h hr hc

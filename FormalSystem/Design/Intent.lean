@@ -89,21 +89,15 @@ end GoalLogic
 /-- A requirement is normative; actual compliance is checked separately.
     The target is a role binding to an Individual. Conditions may encode
     context, time, scope, and other applicability information. -/
-structure Requirement (I H : Type) where
+structure Requirement (I H : Type) extends Contract H where
   target : I
-  condition : H → Prop
-  required : H → Prop
 
 namespace Requirement
 
 variable {I H R : Type}
 
 def Holds (r : Requirement I H) (h : H) : Prop :=
-  r.condition h → r.required h
-
-def toContract (r : Requirement I H) : Contract H where
-  premise := r.condition
-  promise := r.required
+  r.toContract.Admits h
 
 def SatisfiesAll (requirements : R → Requirement I H)
     (selected : R → Prop) (h : H) : Prop :=
