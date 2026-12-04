@@ -17,6 +17,22 @@ structure IdentifiedGraph where
 
 namespace IdentifiedGraph
 
+-- Adjacency, acyclicity, and its ranking certificate.
+def adj (G : IdentifiedGraph) (a b : G.Vertex) : Prop :=
+  ∃ e, G.source e = a ∧ G.target e = b
+
+def Acyclic (G : IdentifiedGraph) : Prop :=
+  ∀ v, ¬ Relation.TransGen G.adj v v
+
+theorem rank_acyclic (G : IdentifiedGraph) (rank : G.Vertex → Nat)
+    (strict : ∀ e, rank (G.source e) < rank (G.target e)) : G.Acyclic := by
+  apply ranked_acyclic rank
+  intro a b h
+  obtain ⟨e,ha,hb⟩ := h
+  rw [← ha, ← hb]
+  exact strict e
+
+-- Incidence-preserving maps and their laws.
 structure Hom (X Y : IdentifiedGraph) where
   vertex : X.Vertex → Y.Vertex
   edge : X.Edge → Y.Edge
@@ -57,34 +73,6 @@ theorem comp_assoc (f : Hom X Y) (g : Hom Y Z) (h : Hom Z W) :
     (f.compose g).compose h = f.compose (g.compose h) := by
   apply ext_maps <;> rfl
 
-end Hom
-
-instance : Category.{0} IdentifiedGraph where
-  Hom := IdentifiedGraph.Hom
-  id := Hom.identity
-  comp := Hom.compose
-  id_comp := Hom.identity_comp
-  comp_id := Hom.comp_identity
-  assoc := Hom.comp_assoc
-
-def adj (G : IdentifiedGraph) (a b : G.Vertex) : Prop :=
-  ∃ e, G.source e = a ∧ G.target e = b
-
-def Acyclic (G : IdentifiedGraph) : Prop :=
-  ∀ v, ¬ Relation.TransGen G.adj v v
-
-theorem rank_acyclic (G : IdentifiedGraph) (rank : G.Vertex → Nat)
-    (strict : ∀ e, rank (G.source e) < rank (G.target e)) : G.Acyclic := by
-  apply ranked_acyclic rank
-  intro a b h
-  obtain ⟨e,ha,hb⟩ := h
-  rw [← ha, ← hb]
-  exact strict e
-
-namespace Hom
-
-variable {X Y : IdentifiedGraph}
-
 theorem map_adj (f : Hom X Y) {a b : X.Vertex} (h : X.adj a b) :
     Y.adj (f.vertex a) (f.vertex b) := by
   obtain ⟨e,ha,hb⟩ := h
@@ -98,6 +86,14 @@ theorem acyclic_of_target (f : Hom X Y) (h : Y.Acyclic) : X.Acyclic :=
   fun v p => h (f.vertex v) (f.map_path p)
 
 end Hom
+
+instance : Category.{0} IdentifiedGraph where
+  Hom := IdentifiedGraph.Hom
+  id := Hom.identity
+  comp := Hom.compose
+  id_comp := Hom.identity_comp
+  comp_id := Hom.comp_identity
+  assoc := Hom.comp_assoc
 
 end IdentifiedGraph
 
