@@ -56,7 +56,7 @@ def identity (S : Type) : Migration S S where
   relates := Eq
 
 def compose (m : Migration S T) (n : Migration T U) : Migration S U where
-  relates := fun s u => ∃ t, m.relates s t ∧ n.relates t u
+  relates := Relation.Comp m.relates n.relates
 
 theorem identity_preserves (observe : S → V) :
     (identity S).Preserves observe observe :=

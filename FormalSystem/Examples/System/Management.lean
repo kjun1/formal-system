@@ -116,6 +116,24 @@ theorem preservation_not_executability :
     obtain ⟨_,hn⟩ := h
     exact hn
 
+-- Composition must not choose one output of a nondeterministic migration.
+theorem composition_preserves_nondeterminism :
+    let first : Migration Unit Bool := ⟨fun _ _ => True⟩
+    let second : Migration Bool Bool := ⟨fun x y => !x = y⟩
+    (first.compose second).relates () false ∧
+      (first.compose second).relates () true :=
+  ⟨⟨true,trivial,rfl⟩,⟨false,trivial,rfl⟩⟩
+
+-- An empty relation remains empty when composed on either side.
+theorem composition_with_empty (other : Migration Nat Nat) (s t : Nat) :
+    ¬ (impossibleMigration.compose other).relates s t ∧
+      ¬ (other.compose impossibleMigration).relates s t := by
+  constructor
+  · rintro ⟨_,h,_⟩
+    exact h
+  · rintro ⟨_,_,h⟩
+    exact h
+
 def copyLeft : SyncPolicy Nat Nat where
   consistent := fun s => s.1 = s.2
   repair := fun s => some (s.1,s.1)
