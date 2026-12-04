@@ -138,5 +138,13 @@ theorem hold_can_step :
   · intro s _
     exact ⟨s,rfl⟩
 
+-- Prediction retains every related successor; conditioning only filters.
+example {S A O : Type} (b : LTS S A) (m : ObservationModel S O)
+    (k large : Belief S) (a : A) (o : O) (t : S) :
+    (Belief.predict b k a t ↔ ∃ s, k s ∧ b.step s a t) ∧
+      (Belief.condition m k o t ↔ k t ∧ m.compatible t o) ∧
+      (Belief.Includes k large ↔ ∀ s, k s → large s) :=
+  ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩
+
 end ControlExamples
 end Holarchy

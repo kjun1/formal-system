@@ -1,4 +1,5 @@
 import FormalSystem.Semantics.Contract
+import Mathlib.Data.Set.Defs
 
 set_option warningAsError true
 
@@ -19,16 +20,13 @@ namespace CompositionAbstraction
 
 variable {I X Y : Type} {H K : I → Type}
 
-def image {S T : Type} (f : S → T) (language : S → Prop) : T → Prop :=
-  fun t => ∃ s, language s ∧ f s = t
-
 def concrete (a : CompositionAbstraction I X Y H K)
     (language : (i : I) → H i → Prop) : X → Prop :=
   Contract.combinedLanguage a.project language a.coupling
 
 def abstractLocal (a : CompositionAbstraction I X Y H K)
     (language : (i : I) → H i → Prop) : (i : I) → K i → Prop :=
-  fun i => image (a.localAbstract i) (language i)
+  fun i => Set.image (a.localAbstract i) (language i)
 
 def composedAbstract (a : CompositionAbstraction I X Y H K)
     (language : (i : I) → H i → Prop) : Y → Prop :=
@@ -45,7 +43,7 @@ def CouplingSound (a : CompositionAbstraction I X Y H K) : Prop :=
 theorem sound (a : CompositionAbstraction I X Y H K)
     (language : (i : I) → H i → Prop)
     (commutes : a.Commuting) (couplingSound : a.CouplingSound) :
-    ∀ y, image a.abstract (a.concrete language) y → a.composedAbstract language y := by
+    ∀ y, y ∈ Set.image a.abstract (a.concrete language) → a.composedAbstract language y := by
   intro y hy
   obtain ⟨x,hx,he⟩ := hy
   subst y
@@ -57,12 +55,12 @@ theorem sound (a : CompositionAbstraction I X Y H K)
 def JointLift (a : CompositionAbstraction I X Y H K)
     (language : (i : I) → H i → Prop) : Prop :=
   ∀ y, a.abstractCoupling y →
-    (∀ i, ∃ h, language i h ∧ a.localAbstract i h = a.abstractProject i y) →
+    (∀ i, a.abstractProject i y ∈ Set.image (a.localAbstract i) (language i)) →
     ∃ x, a.abstract x = y ∧ a.coupling x ∧ ∀ i, language i (a.project i x)
 
 theorem reverse_iff_jointLift (a : CompositionAbstraction I X Y H K)
     (language : (i : I) → H i → Prop) :
-    (∀ y, a.composedAbstract language y → image a.abstract (a.concrete language) y) ↔
+    (∀ y, a.composedAbstract language y → y ∈ Set.image a.abstract (a.concrete language)) ↔
       a.JointLift language := by
   constructor
   · intro reverse y hg hl
@@ -75,7 +73,7 @@ theorem reverse_iff_jointLift (a : CompositionAbstraction I X Y H K)
 theorem exact_iff_jointLift (a : CompositionAbstraction I X Y H K)
     (language : (i : I) → H i → Prop)
     (commutes : a.Commuting) (couplingSound : a.CouplingSound) :
-    (∀ y, image a.abstract (a.concrete language) y ↔ a.composedAbstract language y) ↔
+    (∀ y, y ∈ Set.image a.abstract (a.concrete language) ↔ a.composedAbstract language y) ↔
       a.JointLift language := by
   constructor
   · intro eq
