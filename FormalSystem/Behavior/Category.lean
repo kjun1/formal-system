@@ -1,6 +1,6 @@
 import FormalSystem.Behavior.Shared
 import Mathlib.CategoryTheory.Types
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
+import Mathlib.CategoryTheory.Limits.Types.Shapes
 import Mathlib.CategoryTheory.Category.Preorder
 import Mathlib.Data.Set.Lattice
 
@@ -14,40 +14,17 @@ namespace LTS
 
 variable {S T K : Type}
 
-def sharedFst (f : S → K) (g : T → K) :
-    SharedState f g ⟶ S := fun x => x.val.1
-
-def sharedSnd (f : S → K) (g : T → K) :
-    SharedState f g ⟶ T := fun x => x.val.2
-
-theorem shared_commutes (f : S → K) (g : T → K) :
-    sharedFst f g ≫ asHom f = sharedSnd f g ≫ asHom g := by
-  funext x
-  exact x.property
-
+-- The shared state carrier is definitionally the explicit pullback in Type.
+-- Keep the behavior layer independent of categorical constructions.
 def sharedCone (f : S → K) (g : T → K) :
     PullbackCone (asHom f) (asHom g) :=
-  PullbackCone.mk (sharedFst f g) (sharedSnd f g) (shared_commutes f g)
+  Types.pullbackCone (asHom f) (asHom g)
 
-def sharedLift (f : S → K) (g : T → K)
-    (c : PullbackCone (asHom f) (asHom g)) : c.pt ⟶ SharedState f g :=
-  fun x => ⟨(c.fst x,c.snd x),congrFun c.condition x⟩
-
--- Universal property of the actual shared state carrier in Type.
--- This does not assert that the synchronized LTS is a categorical
--- pullback of transition systems.
+-- This carrier-level universal property does not assert a pullback
+-- in the category of transition systems.
 def sharedIsLimit (f : S → K) (g : T → K) :
-    IsLimit (sharedCone f g) := by
-  unfold sharedCone
-  refine PullbackCone.IsLimit.mk (shared_commutes f g) (sharedLift f g) ?_ ?_ ?_
-  · intro c
-    rfl
-  · intro c
-    rfl
-  · intro c m hl hr
-    funext x
-    apply Subtype.ext
-    exact Prod.ext (congrFun hl x) (congrFun hr x)
+    IsLimit (sharedCone f g) :=
+  (Types.pullbackLimitCone (asHom f) (asHom g)).isLimit
 
 end LTS
 

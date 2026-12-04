@@ -61,6 +61,24 @@ theorem projection_reaches_both :
 def jointLimit : IsLimit (pullbackCone leftMap rightMap) :=
   pullbackIsLimit leftMap rightMap
 
+-- The same shared carrier is used by behavior and the standard Type pullback.
+example {S T K : Type} (f : S → K) (g : T → K) :
+    (LTS.sharedCone f g).pt = LTS.SharedState f g :=
+  rfl
+
+example {S T K : Type} (f : S → K) (g : T → K)
+    (x : LTS.SharedState f g) :
+    (LTS.sharedCone f g).fst x = x.val.1 ∧
+      (LTS.sharedCone f g).snd x = x.val.2 :=
+  ⟨rfl,rfl⟩
+
+-- The standard lift computes both projections of the same cone point.
+example {S T K : Type} (f : S → K) (g : T → K)
+    (c : PullbackCone (asHom f) (asHom g)) (x : c.pt) :
+    ((LTS.sharedIsLimit f g).lift c x).val.1 = c.fst x ∧
+      ((LTS.sharedIsLimit f g).lift c x).val.2 = c.snd x :=
+  ⟨rfl,rfl⟩
+
 -- A pair of initial states of the same local carrier type is not
 -- sufficient for gluing: the common observations must agree.
 theorem incompatible_pair_absent :
