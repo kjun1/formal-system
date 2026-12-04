@@ -48,14 +48,6 @@ theorem visited_structure (h : BoundHistory binding events behavior stateAt star
   ⟨binding.projected_matches (h.snapshotsMatch v hv),
     binding.projected_acyclic h.valid (h.snapshotsMatch v hv)⟩
 
-theorem event_visited (events : EventBinding m E A) (start : m.Time)
-    {log : List (E × m.Time)} {entry : E × m.Time} (he : entry ∈ log) :
-    entry.2 ∈ start :: (events.actionEntries log).map Prod.snd := by
-  apply List.mem_cons_of_mem
-  apply List.mem_map.mpr
-  refine ⟨(events.action entry.1,entry.2),?_,rfl⟩
-  exact List.mem_map.mpr ⟨entry,he,rfl⟩
-
 -- Occurrence, active identity, classification and reachable behavioral
 -- state are established at the same recorded event time.
 theorem event_evidence (h : BoundHistory binding events behavior stateAt start log finish)
@@ -66,7 +58,7 @@ theorem event_evidence (h : BoundHistory binding events behavior stateAt start l
       binding.metadata.classified (stateAt entry.2)
         (.inl (events.individual entry.1)) events.eventClass ∧
       behavior.Reachable (stateAt entry.2) := by
-  have hv := event_visited events start he
+  have hv := events.event_visited start he
   have hm := h.snapshotsMatch entry.2 hv
   obtain ⟨active,classified⟩ := events.log_member_exists h.eventWellFormed h.conforms he
   exact ⟨h.conforms.1 entry he,(hm.1.individuals _).mpr active,
