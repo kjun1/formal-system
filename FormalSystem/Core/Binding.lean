@@ -1,8 +1,34 @@
-import FormalSystem.History.Timed
+import FormalSystem.Core.Structure
+import Mathlib.Data.List.Basic
 
 set_option warningAsError true
 
 namespace Holarchy
+
+-- This is a partial structural view, not a complete graph encoding.
+-- The same Individual carrier is used for the Core and the configuration.
+structure StructureBinding (m : Model) (G : Type) where
+  active : G → m.Individual → Prop
+  part : G → m.Individual → m.Individual → Prop
+
+namespace StructureBinding
+
+variable {m : Model} {G : Type}
+
+def Matches (binding : StructureBinding m G) (g : G) (t : m.Time) : Prop :=
+  (∀ i, binding.active g i ↔ m.individualExists i t) ∧
+  (∀ a b, binding.part g a b ↔ m.part t a b)
+
+theorem matches_acyclic (binding : StructureBinding m G)
+    (valid : m.HolarchyValid) {g : G} {t : m.Time}
+    (hmatch : binding.Matches g t) :
+    ∀ i, ¬ Path (binding.part g) i i := by
+  intro i hp
+  have hc : Path (m.part t) i i :=
+    path_mono (fun a b h => (hmatch.2 a b).mp h) hp
+  exact (holarchy_strict_order m valid t).1 i hc
+
+end StructureBinding
 
 -- The same-time endpoint is relative to a slice. An absolute reference
 -- identifies a different time in the common temporal carrier.
@@ -85,7 +111,7 @@ structure GraphBinding (m : Model) (G : Type) where
 
 namespace GraphBinding
 
-variable {m : Model} {G A R : Type} {Local : G → Type}
+variable {m : Model} {G : Type}
 
 structure Matches (b : GraphBinding m G) (g : G) (t : m.Time) : Prop where
   individuals : ∀ i, b.activeIndividual g i ↔ m.individualExists i t
@@ -136,33 +162,6 @@ theorem endpoint_roundtrip (b : GraphBinding m G) {g : G} {t : m.Time}
     RelativeEndpoint.decode (m := m) t (b.endpointRefs g q) = m.endpoints q t := by
   rw [hm.endpoints q hq,RelativeEndpoint.decode_encode]
 
--- A fixed configuration preserves active identities and relative
--- endpoint references, while the time anchor itself may advance.
-theorem normal_preserves_graph (b : GraphBinding m G)
-    (d : DynamicSystem G Local A R)
-    {t u : m.Time} {x y : DynamicState G Local} {a : A}
-    (hx : b.Matches x.1 t) (hy : b.Matches y.1 u)
-    (hs : d.toLTS.step x (.inl a) y) :
-    (∀ i, m.individualExists i t ↔ m.individualExists i u) ∧
-    (∀ q, m.relationshipExists q t ↔ m.relationshipExists q u) ∧
-    (∀ q, m.relationshipExists q t →
-      RelativeEndpoint.encode (m := m) t (m.endpoints q t) =
-        RelativeEndpoint.encode (m := m) u (m.endpoints q u)) := by
-  have hg : x.1 = y.1 := d.normal_preserves_structure hs
-  constructor
-  · intro i
-    rw [← hx.individuals i, ← hy.individuals i, hg]
-  · constructor
-    · intro q
-      rw [← hx.relationships q, ← hy.relationships q, hg]
-    · intro q hq
-      have hqx := (hx.relationships q).mpr hq
-      have hqy : b.activeRelationship y.1 q := by
-        rw [← hg]
-        exact hqx
-      exact (hx.endpoints q hqx).symm.trans
-        ((congrArg (fun g => b.endpointRefs g q) hg).trans (hy.endpoints q hqy))
-
 end GraphBinding
 
 -- Attributes and classifications belong to the complete state view.
@@ -189,4 +188,69 @@ theorem same_state_attribute (b : MetadataBinding m S) {s : S} {t u : m.Time}
   (ht.attributes a x hxt).symm.trans (hu.attributes a x hxu)
 
 end MetadataBinding
+/-- A single state view supplies the graph and metadata of the same Core
+    slice. The configuration projection need not be injective: attributes
+    and classifications may change without a structural reconfiguration. -/
+structure ConfigurationBinding (m : Model) (G S : Type) where
+  configuration : S → G
+  graph : GraphBinding m G
+  metadata : MetadataBinding m S
+
+namespace ConfigurationBinding
+
+variable {m : Model} {G S : Type}
+
+def Matches (b : ConfigurationBinding m G S) (s : S) (t : m.Time) : Prop :=
+  b.graph.Matches (b.configuration s) t ∧ b.metadata.Matches s t
+
+def toStructureBinding (b : ConfigurationBinding m G S) : StructureBinding m S where
+  active s := b.graph.activeIndividual (b.configuration s)
+  part s := b.graph.part (b.configuration s)
+
+theorem projected_matches (b : ConfigurationBinding m G S)
+    {s : S} {t : m.Time} (h : b.Matches s t) :
+    b.toStructureBinding.Matches s t :=
+  b.graph.projected_matches h.1
+
+theorem projected_acyclic (b : ConfigurationBinding m G S)
+    (valid : m.HolarchyValid) {s : S} {t : m.Time} (h : b.Matches s t) :
+    ∀ i, ¬ Path (b.toStructureBinding.part s) i i :=
+  b.toStructureBinding.matches_acyclic valid (b.projected_matches h)
+
+-- Endpoint existence uses the endpoint's own time, not the time anchor
+-- of the relationship slice.
+theorem endpoint_exists_at_reference (b : ConfigurationBinding m G S)
+    (wf : m.WellFormed) {s : S} {t : m.Time} (h : b.Matches s t)
+    {q : m.Relationship} (active : b.graph.activeRelationship (b.configuration s) q)
+    {refs : List (RelativeEndpoint m)}
+    (ends : b.graph.endpointRefs (b.configuration s) q = some refs)
+    {e : RelativeEndpoint m} (member : e ∈ refs) :
+    m.individualExists (RelativeEndpoint.resolve (m := m) t e).1
+      (RelativeEndpoint.resolve (m := m) t e).2 := by
+  have decoded := b.graph.endpoint_roundtrip h.1 active
+  rw [ends] at decoded
+  have exactEnds : m.endpoints q t =
+      some (refs.map (RelativeEndpoint.resolve (m := m) t)) := decoded.symm
+  exact wf.endpointExistence q t _ ((h.1.relationships q).mp active)
+    exactEnds _ (List.mem_map.mpr ⟨e,member,rfl⟩)
+
+theorem same_configuration_preserves_identities (b : ConfigurationBinding m G S)
+    {s u : S} {t v : m.Time} (hs : b.Matches s t) (hu : b.Matches u v)
+    (eq : b.configuration s = b.configuration u) :
+    (∀ i, m.individualExists i t ↔ m.individualExists i v) ∧
+      (∀ q, m.relationshipExists q t ↔ m.relationshipExists q v) := by
+  constructor
+  · intro i
+    rw [← hs.1.individuals i, ← hu.1.individuals i, eq]
+  · intro q
+    rw [← hs.1.relationships q, ← hu.1.relationships q, eq]
+
+theorem attribute_exact (b : ConfigurationBinding m G S)
+    {s : S} {t : m.Time} (h : b.Matches s t)
+    (a : m.Attribute) {x : Sum m.Individual m.Relationship} (active : m.existsAt x t) :
+    b.metadata.attrValue a s x = m.attrValue a x t :=
+  h.2.attributes a x active
+
+end ConfigurationBinding
+
 end Holarchy

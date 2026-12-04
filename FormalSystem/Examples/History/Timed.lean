@@ -1,6 +1,7 @@
 import FormalSystem.History.Timed
 import FormalSystem.Core.Edits
 import FormalSystem.Examples.Core.Basic
+import FormalSystem.System.Dynamic.Binding
 
 set_option warningAsError true
 
