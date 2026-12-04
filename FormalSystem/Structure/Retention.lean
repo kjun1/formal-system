@@ -1,101 +1,9 @@
 import FormalSystem.Structure.Rooted
-import Mathlib.Logic.Relation
+import FormalSystem.Foundation.PartialMatch
 
 set_option warningAsError true
 
 namespace Holarchy
-
--- A partial bijective correspondence; unmatched source and target
--- elements represent removal and addition, respectively.
-structure PartialMatch (S T : Type) where
-  relates : S → T → Prop
-  forward : ∀ {s t u}, relates s t → relates s u → t = u
-  backward : ∀ {s t u}, relates s u → relates t u → s = t
-
-namespace PartialMatch
-
-variable {S T U V : Type}
-
-def identity (S : Type) : PartialMatch S S where
-  relates := Eq
-  forward := fun h k => h.symm.trans k
-  backward := fun h k => h.trans k.symm
-
-def Removed (p : PartialMatch S T) (s : S) : Prop :=
-  ¬ ∃ t, p.relates s t
-
-def Added (p : PartialMatch S T) (t : T) : Prop :=
-  ¬ ∃ s, p.relates s t
-
-inductive SumRel (p : PartialMatch S T) (q : PartialMatch U V) :
-    Sum S U → Sum T V → Prop where
-  | left {s t} : p.relates s t → SumRel p q (.inl s) (.inl t)
-  | right {u v} : q.relates u v → SumRel p q (.inr u) (.inr v)
-
-def sum (p : PartialMatch S T) (q : PartialMatch U V) :
-    PartialMatch (Sum S U) (Sum T V) where
-  relates := SumRel p q
-  forward := by
-    intro s t u h k
-    cases h with
-    | left h =>
-      cases k with
-      | left k => exact congrArg Sum.inl (p.forward h k)
-    | right h =>
-      cases k with
-      | right k => exact congrArg Sum.inr (q.forward h k)
-  backward := by
-    intro s t u h k
-    cases h with
-    | left h =>
-      cases k with
-      | left k => exact congrArg Sum.inl (p.backward h k)
-    | right h =>
-      cases k with
-      | right k => exact congrArg Sum.inr (q.backward h k)
-
-inductive OptionRel (p : PartialMatch S T) : Option S → Option T → Prop where
-  | none : OptionRel p none none
-  | some {s t} : p.relates s t → OptionRel p (some s) (some t)
-
-def option (p : PartialMatch S T) : PartialMatch (Option S) (Option T) where
-  relates := OptionRel p
-  forward := by
-    intro s t u h k
-    cases h with
-    | none => cases k; rfl
-    | some h =>
-      cases k with
-      | some k => exact congrArg some (p.forward h k)
-  backward := by
-    intro s t u h k
-    cases h with
-    | none => cases k; rfl
-    | some h =>
-      cases k with
-      | some k => exact congrArg some (p.backward h k)
-
--- Reuse the standard relational composition. Both uniqueness
--- properties survive composition, even when either domain is partial.
-def compose (p : PartialMatch S T) (q : PartialMatch T U) :
-    PartialMatch S U where
-  relates := Relation.Comp p.relates q.relates
-  forward := by
-    intro s u v hu hv
-    obtain ⟨t,ht,htu⟩ := hu
-    obtain ⟨w,hw,hwv⟩ := hv
-    have he := p.forward ht hw
-    subst w
-    exact q.forward htu hwv
-  backward := by
-    intro s t u hs ht
-    obtain ⟨v,hsv,hvu⟩ := hs
-    obtain ⟨w,htw,hwu⟩ := ht
-    have he := q.backward hvu hwu
-    subst w
-    exact p.backward hsv htw
-
-end PartialMatch
 
 namespace RootedStructure
 
@@ -183,4 +91,160 @@ theorem combine_right_vertex {L L' R R' : RootedStructure}
 
 end Retention
 end RootedStructure
+
+namespace RootedStructure.Retention
+
+variable {X Y : RootedStructure}
+
+def reverse (p : Retention X Y) : Retention Y X where
+  vertex := p.vertex.reverse
+  edge := p.edge.reverse
+  root := p.root
+  source := fun _ _ h => p.source _ _ h
+  target := fun _ _ h => p.target _ _ h
+
+theorem roundtrip_root (p : Retention X Y) :
+    (p.compose p.reverse).vertex.relates X.root X.root :=
+  ⟨Y.root,p.root,p.root⟩
+
+theorem roundtrip_vertex_iff (p : Retention X Y) (a b : X.graph.Vertex) :
+    (p.compose p.reverse).vertex.relates a b ↔ a = b ∧ ∃ c, p.vertex.relates a c :=
+  p.vertex.roundtrip_iff a b
+
+theorem roundtrip_edge_iff (p : Retention X Y) (a b : X.graph.Edge) :
+    (p.compose p.reverse).edge.relates a b ↔ a = b ∧ ∃ c, p.edge.relates a c :=
+  p.edge.roundtrip_iff a b
+
+end RootedStructure.Retention
+
+open CategoryTheory
+
+namespace RootedStructure.Retention
+
+variable {before after : RootedStructure}
+
+/-- The retained subgraph is a span of injective incidence-preserving
+    maps, not an assertion that all before/after vertices are identical.
+    No new retained identity is manufactured by behavioral equality. -/
+def retainedGraph (k : Retention before after) : IdentifiedGraph where
+  Vertex := k.vertex.Matched
+  Edge := k.edge.Matched
+  source e := ⟨(before.graph.source e.val.1,after.graph.source e.val.2),
+    k.source _ _ e.property⟩
+  target e := ⟨(before.graph.target e.val.1,after.graph.target e.val.2),
+    k.target _ _ e.property⟩
+
+def beforeMap (k : Retention before after) : k.retainedGraph ⟶ before.graph where
+  vertex v := v.val.1
+  edge e := e.val.1
+  mapSource := fun _ => rfl
+  mapTarget := fun _ => rfl
+
+def afterMap (k : Retention before after) : k.retainedGraph ⟶ after.graph where
+  vertex v := v.val.2
+  edge e := e.val.2
+  mapSource := fun _ => rfl
+  mapTarget := fun _ => rfl
+
+theorem before_vertices (k : Retention before after) :
+    Function.Injective k.beforeMap.vertex :=
+  k.vertex.matched_fst_injective
+
+theorem after_vertices (k : Retention before after) :
+    Function.Injective k.afterMap.vertex :=
+  k.vertex.matched_snd_injective
+
+theorem before_edges (k : Retention before after) :
+    Function.Injective k.beforeMap.edge :=
+  k.edge.matched_fst_injective
+
+theorem after_edges (k : Retention before after) :
+    Function.Injective k.afterMap.edge :=
+  k.edge.matched_snd_injective
+
+theorem retained_acyclic (k : Retention before after) : k.retainedGraph.Acyclic :=
+  k.beforeMap.acyclic_of_target before.acyclic
+
+def retainedRoot (k : Retention before after) : k.retainedGraph.Vertex :=
+  ⟨(before.root,after.root),k.root⟩
+
+def ObservationsAgree (k : Retention before after) {V : Type}
+    (old : before.graph.Vertex → V) (new : after.graph.Vertex → V) : Prop :=
+  ∀ v w, k.vertex.relates v w → old v = new w
+
+-- Agreement is exactly equality of the restrictions to the common
+-- carrier. It does not impose equality on added or removed vertices.
+theorem agreement_iff_restrictions (k : Retention before after) {V : Type}
+    (old : before.graph.Vertex → V) (new : after.graph.Vertex → V) :
+    k.ObservationsAgree old new ↔
+      (fun v : k.retainedGraph.Vertex => old (k.beforeMap.vertex v)) =
+      (fun v : k.retainedGraph.Vertex => new (k.afterMap.vertex v)) := by
+  constructor
+  · intro h
+    funext v
+    exact h v.val.1 v.val.2 v.property
+  · intro h v w hv
+    exact congrFun h ⟨(v,w),hv⟩
+
+end RootedStructure.Retention
+
+namespace RootedStructure.Retention
+
+variable {X Y Z W : RootedStructure}
+
+theorem ext_matches {p q : Retention X Y}
+    (hv : p.vertex = q.vertex) (he : p.edge = q.edge) : p = q := by
+  cases p
+  cases q
+  cases hv
+  cases he
+  rfl
+
+theorem identity_comp (p : Retention X Y) :
+    (identity X).compose p = p :=
+  ext_matches p.vertex.identity_comp p.edge.identity_comp
+
+theorem comp_identity (p : Retention X Y) :
+    p.compose (identity Y) = p :=
+  ext_matches p.vertex.comp_identity p.edge.comp_identity
+
+theorem comp_assoc (p : Retention X Y) (q : Retention Y Z)
+    (r : Retention Z W) :
+    (p.compose q).compose r = p.compose (q.compose r) :=
+  ext_matches (p.vertex.comp_assoc q.vertex r.vertex)
+    (p.edge.comp_assoc q.edge r.edge)
+
+-- Observations compose along the selected identity witness, not along
+-- arbitrary equal values or coincidentally equal endpoint identifiers.
+theorem compose_agreement {V : Type} (p : Retention X Y) (q : Retention Y Z)
+    {before : X.graph.Vertex → V} {middle : Y.graph.Vertex → V}
+    {after : Z.graph.Vertex → V}
+    (hp : p.ObservationsAgree before middle)
+    (hq : q.ObservationsAgree middle after) :
+    (p.compose q).ObservationsAgree before after := by
+  intro v w h
+  obtain ⟨u,hu,huw⟩ := h
+  exact (hp v u hu).trans (hq u w huw)
+
+end RootedStructure.Retention
+
+-- Use a distinct category object wrapper: structural graph maps and
+-- retained-identity correspondences have different semantics.
+structure RetentionObject where
+  topology : RootedStructure
+
+namespace RetentionObject
+
+open CategoryTheory
+
+instance : Category.{0} RetentionObject where
+  Hom X Y := RootedStructure.Retention X.topology Y.topology
+  id X := RootedStructure.Retention.identity X.topology
+  comp p q := p.compose q
+  id_comp := RootedStructure.Retention.identity_comp
+  comp_id := RootedStructure.Retention.comp_identity
+  assoc := RootedStructure.Retention.comp_assoc
+
+end RetentionObject
+
 end Holarchy

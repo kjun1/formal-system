@@ -1,74 +1,12 @@
-import FormalSystem.System.Dynamic.Async
+import FormalSystem.Behavior.Shared
 
 set_option warningAsError true
 
 namespace Holarchy
 
-namespace PartialMatch
-
-variable {S T : Type}
-
-def reverse (p : PartialMatch S T) : PartialMatch T S where
-  relates t s := p.relates s t
-  forward := p.backward
-  backward := p.forward
-
--- Reversing a correspondence recovers exactly its retained domain.
--- A deleted identity is not made continuously retained by recreating it.
-theorem roundtrip_iff (p : PartialMatch S T) (s t : S) :
-    (p.compose p.reverse).relates s t ↔ s = t ∧ ∃ u, p.relates s u := by
-  constructor
-  · rintro ⟨u,hs,ht⟩
-    exact ⟨p.backward hs ht,u,hs⟩
-  · rintro ⟨rfl,u,hu⟩
-    exact ⟨u,hu,hu⟩
-
-theorem removed_not_retained_on_roundtrip (p : PartialMatch S T) (s : S)
-    (h : p.Removed s) : ¬ (p.compose p.reverse).relates s s :=
-  fun hr => h ((p.roundtrip_iff s s).mp hr).2
-
-end PartialMatch
-
-namespace RootedStructure.Retention
-
-variable {X Y : RootedStructure}
-
-def reverse (p : Retention X Y) : Retention Y X where
-  vertex := p.vertex.reverse
-  edge := p.edge.reverse
-  root := p.root
-  source := fun _ _ h => p.source _ _ h
-  target := fun _ _ h => p.target _ _ h
-
-theorem roundtrip_root (p : Retention X Y) :
-    (p.compose p.reverse).vertex.relates X.root X.root :=
-  ⟨Y.root,p.root,p.root⟩
-
-theorem roundtrip_vertex_iff (p : Retention X Y) (a b : X.graph.Vertex) :
-    (p.compose p.reverse).vertex.relates a b ↔ a = b ∧ ∃ c, p.vertex.relates a c :=
-  p.vertex.roundtrip_iff a b
-
-theorem roundtrip_edge_iff (p : Retention X Y) (a b : X.graph.Edge) :
-    (p.compose p.reverse).edge.relates a b ↔ a = b ∧ ∃ c, p.edge.relates a c :=
-  p.edge.roundtrip_iff a b
-
-end RootedStructure.Retention
-
 namespace LTS
 
 variable {S A : Type}
-
-theorem runsWithin_append {b : LTS S A} {safe : S → Prop}
-    {s t : S} {w : List A} (h : RunsWithin b safe s w t) :
-    ∀ {u : S} {v : List A}, RunsWithin b safe t v u →
-      RunsWithin b safe s (w ++ v) u := by
-  induction h with
-  | nil _ =>
-    intro u v hv
-    exact hv
-  | cons hs step _ ih =>
-    intro u v hv
-    exact RunsWithin.cons hs step (ih hv)
 
 def undoTrace (undo : A → A) : List A → List A
   | [] => []

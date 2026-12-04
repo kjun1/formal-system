@@ -39,6 +39,18 @@ theorem RunsWithin.endpoints {b : LTS S A} {p : S → Prop}
   | nil hs => exact ⟨hs,hs⟩
   | cons hs _ _ ih => exact ⟨hs,ih.2⟩
 
+theorem runsWithin_append {b : LTS S A} {safe : S → Prop}
+    {s t : S} {w : List A} (h : RunsWithin b safe s w t) :
+    ∀ {u : S} {v : List A}, RunsWithin b safe t v u →
+      RunsWithin b safe s (w ++ v) u := by
+  induction h with
+  | nil _ =>
+    intro u v hv
+    exact hv
+  | cons hs step _ ih =>
+    intro u v hv
+    exact RunsWithin.cons hs step (ih hv)
+
 theorem restrict_runs_forget (b : LTS S A) (p : S → Prop)
     {x y : Subtype p} {w : List A} (h : (b.restrictStates p).Runs x w y) :
     RunsWithin b p x.val w y.val := by
