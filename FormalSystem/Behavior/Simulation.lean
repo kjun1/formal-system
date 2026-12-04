@@ -17,7 +17,7 @@ structure Simulation (b : LTS S A) (c : LTS T A) (R : S → T → Prop) : Prop w
 /-- Both directions use the same relation, not two unrelated simulations. -/
 structure Bisimulation (b : LTS S A) (c : LTS T A) (R : S → T → Prop) : Prop where
   forward : Simulation b c R
-  backward : Simulation c b (Function.flip R)
+  backward : Simulation c b (flip R)
 
 def Simulates (b : LTS S A) (c : LTS T A) : Prop :=
   ∃ R, Simulation b c R
@@ -83,14 +83,14 @@ theorem Bisimilar.refl (b : LTS S A) : b.Bisimilar b := by
 theorem Bisimilar.symm {b : LTS S A} {c : LTS T A}
     (h : b.Bisimilar c) : c.Bisimilar b := by
   obtain ⟨R, hR⟩ := h
-  exact ⟨Function.flip R, hR.backward, hR.forward⟩
+  exact ⟨flip R, hR.backward, hR.forward⟩
 
 theorem Bisimilar.trans {b : LTS S A} {c : LTS T A} {d : LTS U A}
     (h : b.Bisimilar c) (k : c.Bisimilar d) : b.Bisimilar d := by
   obtain ⟨R, hR⟩ := h
   obtain ⟨Q, hQ⟩ := k
   refine ⟨Relation.Comp R Q, hR.forward.trans hQ.forward, ?_⟩
-  change Simulation d b (Function.flip (Relation.Comp R Q))
+  change Simulation d b (flip (Relation.Comp R Q))
   rw [Relation.flip_comp]
   exact hQ.backward.trans hR.backward
 

@@ -101,7 +101,7 @@ namespace PartialMatch
 variable {S T : Type}
 
 def reverse (p : PartialMatch S T) : PartialMatch T S where
-  relates := Function.flip p.relates
+  relates := flip p.relates
   forward := p.backward
   backward := p.forward
 
