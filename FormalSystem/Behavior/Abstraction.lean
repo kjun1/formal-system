@@ -43,6 +43,16 @@ theorem stateImage_bisimulation (b : LTS S A) (f : S → U)
     subst u
     exact lift s a v hs
 
+-- Injectivity is sufficient for step lifting; it is not necessary.
+theorem stepLifts_of_injective {S T A : Type} (b : LTS S A) (f : S → T)
+    (inj : Function.Injective f) : StepLifts b f := by
+  intro s a v h
+  obtain ⟨x,y,hxy,hx,hy⟩ := h
+  have he : x = s := inj hx
+  subst x
+  exact ⟨y,hxy,hy⟩
+
+-- Abstraction of synchronized and shared-state composition.
 theorem stateImage_sync_initial (H : A → Prop) (b : LTS S A) (c : LTS T A)
     (f : S → U) (g : T → V) (x : U × V) :
     (stateImage (syncProduct H b c) (Prod.map f g)).initial x ↔
@@ -152,15 +162,6 @@ theorem functional_simulation_sync {S T U V A : Type}
       ⟨congrArg Prod.fst he,congrArg Prod.snd he⟩
     obtain ⟨z',hz',hr'⟩ := sim.stepMatch x y a z hr hs
     exact ⟨z',hz',Prod.ext hr'.1 hr'.2⟩
-
--- Injectivity is sufficient for step lifting; it is not necessary.
-theorem stepLifts_of_injective {S T A : Type} (b : LTS S A) (f : S → T)
-    (inj : Function.Injective f) : StepLifts b f := by
-  intro s a v h
-  obtain ⟨x,y,hxy,hx,hy⟩ := h
-  have he : x = s := inj hx
-  subst x
-  exact ⟨y,hxy,hy⟩
 
 end LTS
 end Holarchy
