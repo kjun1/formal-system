@@ -5,54 +5,6 @@ import FormalSystem.Semantics.Behavior
 set_option warningAsError true
 
 namespace Holarchy
-namespace LTS
-
--- Compose functional simulations without losing the abstraction map.
-theorem functional_simulation_comp {S T U A : Type}
-    {b : LTS S A} {c : LTS T A} {d : LTS U A}
-    {f : S → T} {g : T → U}
-    (h : Simulation b c (fun s t => f s = t))
-    (k : Simulation c d (fun t u => g t = u)) :
-    Simulation b d (fun s u => g (f s) = u) := by
-  constructor
-  · intro s hs
-    obtain ⟨t,ht,he⟩ := h.initialMatch s hs
-    obtain ⟨u,hu,hf⟩ := k.initialMatch t ht
-    exact ⟨u,hu,(congrArg g he).trans hf⟩
-  · intro s u a s' he hs
-    obtain ⟨t',ht',hf⟩ := h.stepMatch s (f s) a s' rfl hs
-    obtain ⟨u',hu',hg⟩ := k.stepMatch (f s) u a t' he ht'
-    exact ⟨u',hu',(congrArg g hf).trans hg⟩
-
-theorem functional_simulation_sync {S T U V A : Type}
-    (H : A → Prop) {b : LTS S A} {c : LTS T A}
-    {b' : LTS U A} {c' : LTS V A} {f : S → U} {g : T → V}
-    (h : Simulation b b' (fun s u => f s = u))
-    (k : Simulation c c' (fun t v => g t = v)) :
-    Simulation (syncProduct H b c) (syncProduct H b' c')
-      (fun x y => pairMap f g x = y) := by
-  have sim := simulation_sync H h k
-  constructor
-  · intro x hx
-    obtain ⟨y,hy,hr⟩ := sim.initialMatch x hx
-    exact ⟨y,hy,Prod.ext hr.1 hr.2⟩
-  · intro x y a z he hs
-    have hr : ProdRel (fun s u => f s = u) (fun t v => g t = v) x y :=
-      ⟨congrArg Prod.fst he,congrArg Prod.snd he⟩
-    obtain ⟨z',hz',hr'⟩ := sim.stepMatch x y a z hr hs
-    exact ⟨z',hz',Prod.ext hr'.1 hr'.2⟩
-
--- Injectivity is sufficient for step lifting; it is not necessary.
-theorem stepLifts_of_injective {S T A : Type} (b : LTS S A) (f : S → T)
-    (inj : Function.Injective f) : StepLifts b f := by
-  intro s a v h
-  obtain ⟨x,y,hxy,hx,hy⟩ := h
-  have he : x = s := inj hx
-  subst x
-  exact ⟨y,hxy,hy⟩
-
-end LTS
-
 /-- Static rooted structure and a concrete/public behavioral interface.
     The root represents the whole individual. A sound state abstraction
     is supplied, and the contract is certified on the public behavior.
@@ -73,6 +25,13 @@ namespace CertifiedSystem
 open LTS
 
 variable {A : Type}
+
+/-- A view on identified Individuals. Only the selected observable value
+    is required to survive abstraction, not the full local state. -/
+structure VertexView (s : CertifiedSystem A) (V : Type) where
+  inner : s.topology.graph.Vertex → s.InnerState → V
+  outer : s.topology.graph.Vertex → s.OuterState → V
+  preserves : ∀ v x, inner v x = outer v (s.project x)
 
 theorem concrete_conforms (s : CertifiedSystem A) :
     s.contract.Conforms s.inner.FiniteTrace :=

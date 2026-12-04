@@ -1,4 +1,4 @@
-import FormalSystem.System.Shared
+import FormalSystem.System.Certified
 import FormalSystem.System.Observed
 
 set_option warningAsError true

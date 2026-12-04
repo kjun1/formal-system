@@ -187,5 +187,36 @@ theorem bisimulation_shared (H : A → Prop)
       (fun u s hr => (presLeft s u hr).symm)
       (fun v t hr => (presRight t v hr).symm)⟩
 
+-- The state map between compatible pairs retains a proof of consistency.
+def mapShared (f : S → U) (g : T → V)
+    (l : S → K) (r : T → K) (l' : U → K) (r' : V → K)
+    (hl : ∀ s, l s = l' (f s)) (hr : ∀ t, r t = r' (g t)) :
+    SharedState l r → SharedState l' r' :=
+  fun x => ⟨(f x.val.1,g x.val.2),
+    (hl x.val.1).symm.trans (x.property.trans (hr x.val.2))⟩
+
+theorem functional_simulation_shared (H : A → Prop)
+    {b : LTS S A} {c : LTS T A} {b' : LTS U A} {c' : LTS V A}
+    {f : S → U} {g : T → V}
+    (h : Simulation b b' (fun s u => f s = u))
+    (k : Simulation c c' (fun t v => g t = v))
+    (l : S → K) (r : T → K) (l' : U → K) (r' : V → K)
+    (hl : ∀ s, l s = l' (f s)) (hr : ∀ t, r t = r' (g t)) :
+    Simulation (sharedProduct H b c l r) (sharedProduct H b' c' l' r')
+      (fun x y => mapShared f g l r l' r' hl hr x = y) := by
+  have sim := simulation_shared H h k l r l' r'
+    (fun s u he => (hl s).trans (congrArg l' he))
+    (fun t v he => (hr t).trans (congrArg r' he))
+  constructor
+  · intro x hx
+    obtain ⟨y,hy,he⟩ := sim.initialMatch x hx
+    exact ⟨y,hy,Subtype.ext (Prod.ext he.1 he.2)⟩
+  · intro x y a z he hs
+    have eq := congrArg Subtype.val he
+    have rel : ProdRel (fun s u => f s = u) (fun t v => g t = v) x.val y.val :=
+      ⟨congrArg Prod.fst eq,congrArg Prod.snd eq⟩
+    obtain ⟨z',hz',rel'⟩ := sim.stepMatch x y a z rel hs
+    exact ⟨z',hz',Subtype.ext (Prod.ext rel'.1 rel'.2)⟩
+
 end LTS
 end Holarchy

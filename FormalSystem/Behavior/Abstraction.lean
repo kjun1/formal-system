@@ -136,5 +136,32 @@ theorem stateImage_shared_simulation (H : A → Prop) (b : LTS S A) (c : LTS T A
     subst v
     exact presR t
 
+theorem functional_simulation_sync {S T U V A : Type}
+    (H : A → Prop) {b : LTS S A} {c : LTS T A}
+    {b' : LTS U A} {c' : LTS V A} {f : S → U} {g : T → V}
+    (h : Simulation b b' (fun s u => f s = u))
+    (k : Simulation c c' (fun t v => g t = v)) :
+    Simulation (syncProduct H b c) (syncProduct H b' c')
+      (fun x y => pairMap f g x = y) := by
+  have sim := simulation_sync H h k
+  constructor
+  · intro x hx
+    obtain ⟨y,hy,hr⟩ := sim.initialMatch x hx
+    exact ⟨y,hy,Prod.ext hr.1 hr.2⟩
+  · intro x y a z he hs
+    have hr : ProdRel (fun s u => f s = u) (fun t v => g t = v) x y :=
+      ⟨congrArg Prod.fst he,congrArg Prod.snd he⟩
+    obtain ⟨z',hz',hr'⟩ := sim.stepMatch x y a z hr hs
+    exact ⟨z',hz',Prod.ext hr'.1 hr'.2⟩
+
+-- Injectivity is sufficient for step lifting; it is not necessary.
+theorem stepLifts_of_injective {S T A : Type} (b : LTS S A) (f : S → T)
+    (inj : Function.Injective f) : StepLifts b f := by
+  intro s a v h
+  obtain ⟨x,y,hxy,hx,hy⟩ := h
+  have he : x = s := inj hx
+  subst x
+  exact ⟨y,hxy,hy⟩
+
 end LTS
 end Holarchy

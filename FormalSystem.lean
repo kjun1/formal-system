@@ -43,7 +43,6 @@ import FormalSystem.Examples.Core.Laws
 import FormalSystem.Examples.Integration.Storage
 import FormalSystem.Examples.Integration.StorageEvidence
 import FormalSystem.Core.Order
-import FormalSystem.Behavior.Trace
 import FormalSystem.Core.Category
 import FormalSystem.Examples.Core.Category
 import FormalSystem.Semantics.Institution
