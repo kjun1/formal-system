@@ -72,8 +72,12 @@ example {S T : Type} (p : PartialMatch S T) (s : S) (t : T) :
 theorem empty_target_correspondence :
     let p : PartialMatch Unit Empty :=
       { relates := fun _ _ => False
-        forward := fun h _ => False.elim h
-        backward := fun h _ => False.elim h }
+        forward := by
+          intro _ _ _ h _
+          exact False.elim h
+        backward := by
+          intro _ _ _ h _
+          exact False.elim h }
     p.Removed () ∧ p.reverse.Added () ∧ ¬ Nonempty p.Matched ∧
       ¬ (p.compose p.reverse).relates () () := by
   dsimp only

@@ -19,12 +19,20 @@ def topology : Bool → RootedStructure
 def retainRoot (x y : RootedStructure) : RootedStructure.Retention x y where
   vertex := {
     relates := fun a b => a = x.root ∧ b = y.root
-    forward := fun h k => h.2.trans k.2.symm
-    backward := fun h k => h.1.trans k.1.symm }
+    forward := by
+      intro _ _ _ h k
+      exact h.2.trans k.2.symm
+    backward := by
+      intro _ _ _ h k
+      exact h.1.trans k.1.symm }
   edge := {
     relates := fun _ _ => False
-    forward := fun h _ => False.elim h
-    backward := fun h _ => False.elim h }
+    forward := by
+      intro _ _ _ h _
+      exact False.elim h
+    backward := by
+      intro _ _ _ h _
+      exact False.elim h }
   root := ⟨rfl,rfl⟩
   source := fun _ _ h => False.elim h
   target := fun _ _ h => False.elim h
