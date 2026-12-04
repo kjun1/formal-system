@@ -44,7 +44,7 @@ theorem visited_reachable (h : BoundHistory binding events behavior stateAt star
 theorem visited_structure (h : BoundHistory binding events behavior stateAt start log finish)
     {v : m.Time} (hv : v ∈ start :: (events.actionEntries log).map Prod.snd) :
     binding.toStructureBinding.Matches (stateAt v) v ∧
-      ∀ i, ¬ Path (binding.toStructureBinding.part (stateAt v)) i i :=
+      ∀ i, ¬ Relation.TransGen (binding.toStructureBinding.part (stateAt v)) i i :=
   ⟨binding.projected_matches (h.snapshotsMatch v hv),
     binding.projected_acyclic h.valid (h.snapshotsMatch v hv)⟩
 

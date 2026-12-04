@@ -64,10 +64,10 @@ theorem example_part (t : exampleModel.Time) (a b : exampleModel.Individual) :
     exact ⟨(), trivial, rfl, rfl⟩
 
 theorem example_path (t : exampleModel.Time) {a b : exampleModel.Individual}
-    (h : Path (exampleModel.part t) a b) : a = false ∧ b = true := by
-  induction h with
-  | edge h => exact (example_part t _ _).mp h
-  | join _ _ ih1 ih2 =>
+    (h : Relation.TransGen (exampleModel.part t) a b) : a = false ∧ b = true := by
+  induction h using Relation.TransGen.trans_induction_on with
+  | base h => exact (example_part t _ _).mp h
+  | ih _ _ ih1 ih2 =>
     have bad : true = false := ih1.2.symm.trans ih2.1
     cases bad
 
@@ -90,24 +90,24 @@ theorem example_nonempty :
 -- CE-04: the opposite singleton edge is also acyclic, but their union is not.
 def opposite (a b : Bool) : Prop := a = true ∧ b = false
 
-theorem opposite_path {a b : Bool} (p : Path opposite a b) :
+theorem opposite_path {a b : Bool} (p : Relation.TransGen opposite a b) :
     a = true ∧ b = false := by
-  induction p with
-  | edge h => exact h
-  | join _ _ ih1 ih2 =>
+  induction p using Relation.TransGen.trans_induction_on with
+  | base h => exact h
+  | ih _ _ ih1 ih2 =>
     have bad : false = true := ih1.2.symm.trans ih2.1
     cases bad
 
-theorem opposite_acyclic : ∀ a, ¬ Path opposite a a := by
+theorem opposite_acyclic : ∀ a, ¬ Relation.TransGen opposite a a := by
   intro a p
   have h := opposite_path p
   have bad : true = false := h.1.symm.trans h.2
   cases bad
 
 theorem union_cycle :
-    Path (fun a b : Bool => exampleModel.part () a b ∨ opposite a b) false false := by
-  apply Path.join (b := true)
-  · exact Path.edge (Or.inl ((example_part () false true).mpr ⟨rfl, rfl⟩))
-  · exact Path.edge (Or.inr ⟨rfl, rfl⟩)
+    Relation.TransGen (fun a b : Bool => exampleModel.part () a b ∨ opposite a b) false false := by
+  apply Relation.TransGen.trans (b := true)
+  · exact Relation.TransGen.single (Or.inl ((example_part () false true).mpr ⟨rfl, rfl⟩))
+  · exact Relation.TransGen.single (Or.inr ⟨rfl, rfl⟩)
 
 end Holarchy

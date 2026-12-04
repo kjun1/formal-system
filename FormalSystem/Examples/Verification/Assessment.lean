@@ -116,8 +116,8 @@ def changedInput (d : Nat) : Nat := if d = 2 then 1 else 0
 def changedUnrelated (d : Nat) : Nat := if d = 3 then 1 else 0
 
 theorem indirect_impact : Affected dep (Changed oldState changedInput) 0 := by
-  refine ⟨2, Or.inr (Path.join (Path.edge (Or.inl ⟨rfl,rfl⟩))
-    (Path.edge (Or.inr ⟨rfl,rfl⟩))), ?_⟩
+  refine ⟨2, Or.inr (Relation.TransGen.trans (Relation.TransGen.single (Or.inl ⟨rfl,rfl⟩))
+    (Relation.TransGen.single (Or.inr ⟨rfl,rfl⟩))), ?_⟩
   change (0 : Nat) ≠ 1
   decide
 
@@ -127,13 +127,13 @@ theorem footprint_bound {d : Nat} (h : Footprint dep 0 d) : d ≤ 2 := by
     subst d
     decide
   | inr hp =>
-    have bound : ∀ a b, Path dep a b → b ≤ 2 := by
+    have bound : ∀ a b, Relation.TransGen dep a b → b ≤ 2 := by
       intro a b path
-      induction path with
-      | edge he =>
+      induction path using Relation.TransGen.trans_induction_on with
+      | base he =>
         change (_ = 0 ∧ _ = 1) ∨ (_ = 1 ∧ _ = 2) at he
         omega
-      | join _ _ _ ih2 => exact ih2
+      | ih _ _ _ ih2 => exact ih2
     exact bound 0 d hp
 
 theorem unrelated_unaffected :
@@ -150,8 +150,8 @@ def claim (s : Nat → Nat) : Prop := s 2 = 0
 theorem claim_local : LocalClaim dep 0 claim := by
   intro old next agree h
   have hf : Footprint dep 0 2 :=
-    Or.inr (Path.join (Path.edge (Or.inl ⟨rfl,rfl⟩))
-      (Path.edge (Or.inr ⟨rfl,rfl⟩)))
+    Or.inr (Relation.TransGen.trans (Relation.TransGen.single (Or.inl ⟨rfl,rfl⟩))
+      (Relation.TransGen.single (Or.inr ⟨rfl,rfl⟩)))
   exact (agree 2 hf).symm.trans h
 
 theorem reuse_unrelated_change : claim changedUnrelated :=
@@ -159,10 +159,10 @@ theorem reuse_unrelated_change : claim changedUnrelated :=
 
 def emptyDep (_ _ : Nat) : Prop := False
 
-theorem no_empty_path {a b : Nat} (p : Path emptyDep a b) : False := by
-  induction p with
-  | edge h => exact h
-  | join _ _ ih1 _ => exact ih1
+theorem no_empty_path {a b : Nat} (p : Relation.TransGen emptyDep a b) : False := by
+  induction p using Relation.TransGen.trans_induction_on with
+  | base h => exact h
+  | ih _ _ ih1 _ => exact ih1
 
 -- CE-34: unchanged recorded dependencies cannot justify reuse when the
 -- dependency footprint omits data on which the claim actually depends.

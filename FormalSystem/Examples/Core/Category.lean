@@ -64,10 +64,10 @@ theorem no_part {a b : Unit} : ¬ (model false).toModel.part () a b := by
   cases ha
 
 theorem no_path {a b : Unit}
-    (h : Path ((model false).toModel.part ()) a b) : False := by
-  induction h with
-  | edge he => exact no_part he
-  | join _ _ ih _ => exact ih
+    (h : Relation.TransGen ((model false).toModel.part ()) a b) : False := by
+  induction h using Relation.TransGen.trans_induction_on with
+  | base he => exact no_part he
+  | ih _ _ ih _ => exact ih
 
 theorem source_valid : (model false).toModel.HolarchyValid := by
   refine ⟨wellFormed false,?_⟩
@@ -79,7 +79,7 @@ theorem target_invalid : ¬ (model true).toModel.HolarchyValid := by
   intro h
   have edge : (model true).toModel.part () () () :=
     ⟨(),rfl,rfl,rfl⟩
-  exact h.2 () () trivial (Path.edge edge)
+  exact h.2 () () trivial (Relation.TransGen.single edge)
 
 -- An injective carrier map can embed a valid structure into a raw model
 -- with an additional active cycle. Target validity is not implied.

@@ -221,11 +221,8 @@ theorem map_part (f : Hom X Y) {t : X.Time} {a b : X.Individual}
     (f.mapKind q).trans hk,f.mapEndpoints q t _ hq he⟩
 
 theorem map_path (f : Hom X Y) {t : X.Time} {a b : X.Individual}
-    (h : Path (X.toModel.part t) a b) :
-    Path (Y.toModel.part (f.time t)) (f.individual a) (f.individual b) := by
-  induction h with
-  | edge h => exact Path.edge (f.map_part h)
-  | join _ _ ih1 ih2 => exact Path.join ih1 ih2
+    (h : Relation.TransGen (X.toModel.part t) a b) :
+    Relation.TransGen (Y.toModel.part (f.time t)) (f.individual a) (f.individual b) := Relation.TransGen.lift f.individual (fun _ _ h => f.map_part h) h
 
 theorem map_active_scope (f : Hom X Y) {t : X.Time} {root a : X.Individual}
     (h : X.toModel.activeScope t root a) :
@@ -236,7 +233,7 @@ theorem map_active_scope (f : Hom X Y) {t : X.Time} {root a : X.Individual}
   · exact Or.inr (f.map_path hp)
 
 theorem acyclic_of_target (f : Hom X Y) (valid : Y.toModel.HolarchyValid) :
-    ∀ t i, X.toModel.individualExists i t → ¬ Path (X.toModel.part t) i i := by
+    ∀ t i, X.toModel.individualExists i t → ¬ Relation.TransGen (X.toModel.part t) i i := by
   intro t i hi hp
   exact valid.2 (f.time t) (f.individual i)
     (f.mapExists (.inl i) t hi) (f.map_path hp)

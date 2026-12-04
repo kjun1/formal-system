@@ -35,7 +35,7 @@ def Model.activePartOrder (m : Model) (hv : m.HolarchyValid) (t : m.Time) :
     · exact he
     · rcases hba with he | hq
       · exact he.symm
-      · exact False.elim (hv.2 t a.val a.property (Path.join hp hq))
+      · exact False.elim (hv.2 t a.val a.property (Relation.TransGen.trans hp hq))
 
 theorem Model.active_part_le (m : Model) (hv : m.HolarchyValid) (t : m.Time)
     (a b : m.ActiveIndividual t) :
@@ -49,11 +49,11 @@ theorem Model.active_part_le (m : Model) (hv : m.HolarchyValid) (t : m.Time)
 theorem Model.active_part_lt (m : Model) (hv : m.HolarchyValid) (t : m.Time)
     (a b : m.ActiveIndividual t) :
     letI := m.activePartOrder hv t
-    a < b ↔ Path (m.part t) a.val b.val := by
+    a < b ↔ Relation.TransGen (m.part t) a.val b.val := by
   letI := m.activePartOrder hv t
   rw [lt_iff_le_not_le]
   change (InScope (m.part t) b.val a.val ∧
-    ¬ InScope (m.part t) a.val b.val) ↔ Path (m.part t) a.val b.val
+    ¬ InScope (m.part t) a.val b.val) ↔ Relation.TransGen (m.part t) a.val b.val
   constructor
   · intro h
     rcases h.1 with he | hp
@@ -64,6 +64,6 @@ theorem Model.active_part_lt (m : Model) (hv : m.HolarchyValid) (t : m.Time)
     intro h
     rcases h with he | hq
     · exact hv.2 t a.val a.property (by simpa only [he] using hp)
-    · exact hv.2 t a.val a.property (Path.join hp hq)
+    · exact hv.2 t a.val a.property (Relation.TransGen.trans hp hq)
 
 end Holarchy

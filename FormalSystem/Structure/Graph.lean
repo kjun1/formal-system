@@ -71,7 +71,7 @@ def adj (G : IdentifiedGraph) (a b : G.Vertex) : Prop :=
   ∃ e, G.source e = a ∧ G.target e = b
 
 def Acyclic (G : IdentifiedGraph) : Prop :=
-  ∀ v, ¬ Path G.adj v v
+  ∀ v, ¬ Relation.TransGen G.adj v v
 
 theorem rank_acyclic (G : IdentifiedGraph) (rank : G.Vertex → Nat)
     (strict : ∀ e, rank (G.source e) < rank (G.target e)) : G.Acyclic := by
@@ -91,11 +91,8 @@ theorem map_adj (f : Hom X Y) {a b : X.Vertex} (h : X.adj a b) :
   exact ⟨f.edge e,(f.mapSource e).trans (congrArg f.vertex ha),
     (f.mapTarget e).trans (congrArg f.vertex hb)⟩
 
-theorem map_path (f : Hom X Y) {a b : X.Vertex} (h : Path X.adj a b) :
-    Path Y.adj (f.vertex a) (f.vertex b) := by
-  induction h with
-  | edge h => exact Path.edge (f.map_adj h)
-  | join _ _ ih1 ih2 => exact Path.join ih1 ih2
+theorem map_path (f : Hom X Y) {a b : X.Vertex} (h : Relation.TransGen X.adj a b) :
+    Relation.TransGen Y.adj (f.vertex a) (f.vertex b) := Relation.TransGen.lift f.vertex (fun _ _ h => f.map_adj h) h
 
 theorem acyclic_of_target (f : Hom X Y) (h : Y.Acyclic) : X.Acyclic :=
   fun v p => h (f.vertex v) (f.map_path p)

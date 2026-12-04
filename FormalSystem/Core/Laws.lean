@@ -38,7 +38,7 @@ def Holds (law : CoreLaw) (m : Model) : Prop :=
   | .partArity => m.arity m.partKind = 2
   | .partEndpoints => ∀ q t, m.relationshipExists q t → m.kind q = m.partKind →
       ∃ a b, m.endpoints q t = some [(a,t),(b,t)]
-  | .acyclic => ∀ t i, m.individualExists i t → ¬ Path (m.part t) i i
+  | .acyclic => ∀ t i, m.individualExists i t → ¬ Relation.TransGen (m.part t) i i
 
 def AllExcept (m : Model) (excluded : CoreLaw) : Prop :=
   ∀ law, excluded ≠ law → law.Holds m
@@ -92,7 +92,7 @@ theorem valid_iff (m : Model) : m.HolarchyValid ↔ All m := by
     exact ⟨(wellFormed_iff m).mpr (fun law _ => h law), h .acyclic⟩
 
 theorem acyclic_iff_global (m : Model) (wf : m.WellFormed) :
-    CoreLaw.acyclic.Holds m ↔ ∀ t i, ¬ Path (m.part t) i i := by
+    CoreLaw.acyclic.Holds m ↔ ∀ t i, ¬ Relation.TransGen (m.part t) i i := by
   constructor
   · intro h t i hp
     exact h t i (path_endpoints m wf t hp).1 hp

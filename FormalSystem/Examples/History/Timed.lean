@@ -74,8 +74,8 @@ theorem temporal_part_iff (t : Nat) (a b : Bool) :
 theorem temporal_valid : temporalModel.HolarchyValid := by
   refine ⟨temporal_well_formed,?_⟩
   intro t i _ hp
-  have h : Path (exampleModel.part ()) i i :=
-    path_mono (fun a b e => (example_part () a b).mpr
+  have h : Relation.TransGen (exampleModel.part ()) i i :=
+    Relation.TransGen.mono (fun a b e => (example_part () a b).mpr
       ((temporal_part_iff t a b).mp e).2) hp
   exact (holarchy_strict_order exampleModel example_valid ()).1 i h
 

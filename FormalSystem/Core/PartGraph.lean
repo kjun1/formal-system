@@ -34,7 +34,7 @@ theorem partSlice_acyclic (m : Model) (valid : m.HolarchyValid) (t : m.Time) :
     (partSlice m t).Acyclic := by
   intro a h
   exact (holarchy_strict_order m valid t).1 a
-    (path_mono (fun x y hxy => (partSlice_adj m t x y).mp hxy) h)
+    (Relation.TransGen.mono (fun x y hxy => (partSlice_adj m t x y).mp hxy) h)
 
 def mapPartSlice {sig : CoreSignature} {X Y : ModelOver sig}
     (f : ModelOver.Hom X Y) (t : X.Time) :

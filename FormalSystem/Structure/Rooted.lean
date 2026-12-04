@@ -25,23 +25,23 @@ def disjointRight (L R : IdentifiedGraph) : Hom R (disjoint L R) where
   mapTarget := fun _ => rfl
 
 theorem disjoint_path_cases (L R : IdentifiedGraph)
-    {x y : (disjoint L R).Vertex} (h : Path (disjoint L R).adj x y) :
-    (∃ a b : L.Vertex, x = .inl a ∧ y = .inl b ∧ Path L.adj a b) ∨
-      (∃ a b : R.Vertex, x = .inr a ∧ y = .inr b ∧ Path R.adj a b) := by
-  induction h with
-  | edge h =>
+    {x y : (disjoint L R).Vertex} (h : Relation.TransGen (disjoint L R).adj x y) :
+    (∃ a b : L.Vertex, x = .inl a ∧ y = .inl b ∧ Relation.TransGen L.adj a b) ∨
+      (∃ a b : R.Vertex, x = .inr a ∧ y = .inr b ∧ Relation.TransGen R.adj a b) := by
+  induction h using Relation.TransGen.trans_induction_on with
+  | base h =>
     obtain ⟨e,ha,hb⟩ := h
     cases e with
     | inl e =>
-      exact Or.inl ⟨L.source e,L.target e,ha.symm,hb.symm,Path.edge ⟨e,rfl,rfl⟩⟩
+      exact Or.inl ⟨L.source e,L.target e,ha.symm,hb.symm,Relation.TransGen.single ⟨e,rfl,rfl⟩⟩
     | inr e =>
-      exact Or.inr ⟨R.source e,R.target e,ha.symm,hb.symm,Path.edge ⟨e,rfl,rfl⟩⟩
-  | join _ _ ih1 ih2 =>
+      exact Or.inr ⟨R.source e,R.target e,ha.symm,hb.symm,Relation.TransGen.single ⟨e,rfl,rfl⟩⟩
+  | ih _ _ ih1 ih2 =>
     rcases ih1 with ⟨a,b,ha,hb,hp⟩ | ⟨a,b,ha,hb,hp⟩
     · rcases ih2 with ⟨c,d,hc,hd,hq⟩ | ⟨c,d,hc,hd,hq⟩
       · have he := Sum.inl.inj (hb.symm.trans hc)
         subst c
-        exact Or.inl ⟨a,d,ha,hd,Path.join hp hq⟩
+        exact Or.inl ⟨a,d,ha,hd,Relation.TransGen.trans hp hq⟩
       · have bad := hb.symm.trans hc
         cases bad
     · rcases ih2 with ⟨c,d,hc,hd,hq⟩ | ⟨c,d,hc,hd,hq⟩
@@ -49,7 +49,7 @@ theorem disjoint_path_cases (L R : IdentifiedGraph)
         cases bad
       · have he := Sum.inr.inj (hb.symm.trans hc)
         subst c
-        exact Or.inr ⟨a,d,ha,hd,Path.join hp hq⟩
+        exact Or.inr ⟨a,d,ha,hd,Relation.TransGen.trans hp hq⟩
 
 theorem disjoint_acyclic (L R : IdentifiedGraph)
     (hl : L.Acyclic) (hr : R.Acyclic) : (disjoint L R).Acyclic := by
@@ -78,18 +78,18 @@ def includeOld (G : IdentifiedGraph) {J : Type} (attach : J → G.Vertex) :
   mapTarget := fun _ => rfl
 
 theorem root_path_shape (G : IdentifiedGraph) {J : Type} (attach : J → G.Vertex)
-    {x y : (addRoot G attach).Vertex} (h : Path (addRoot G attach).adj x y) :
+    {x y : (addRoot G attach).Vertex} (h : Relation.TransGen (addRoot G attach).adj x y) :
     ∃ a : G.Vertex, x = some a ∧
-      (y = none ∨ ∃ b : G.Vertex, y = some b ∧ Path G.adj a b) := by
-  induction h with
-  | edge h =>
+      (y = none ∨ ∃ b : G.Vertex, y = some b ∧ Relation.TransGen G.adj a b) := by
+  induction h using Relation.TransGen.trans_induction_on with
+  | base h =>
     obtain ⟨e,ha,hb⟩ := h
     cases e with
     | inl e =>
-      exact ⟨G.source e,ha.symm,Or.inr ⟨G.target e,hb.symm,Path.edge ⟨e,rfl,rfl⟩⟩⟩
+      exact ⟨G.source e,ha.symm,Or.inr ⟨G.target e,hb.symm,Relation.TransGen.single ⟨e,rfl,rfl⟩⟩⟩
     | inr j =>
       exact ⟨attach j,ha.symm,Or.inl hb.symm⟩
-  | join _ _ ih1 ih2 =>
+  | ih _ _ ih1 ih2 =>
     obtain ⟨a,ha,hm⟩ := ih1
     obtain ⟨b,hb,hy⟩ := ih2
     refine ⟨a,ha,?_⟩
@@ -100,7 +100,7 @@ theorem root_path_shape (G : IdentifiedGraph) {J : Type} (attach : J → G.Verte
       subst b
       rcases hy with hn | ⟨d,hd,hq⟩
       · exact Or.inl hn
-      · exact Or.inr ⟨d,hd,Path.join hp hq⟩
+      · exact Or.inr ⟨d,hd,Relation.TransGen.trans hp hq⟩
 
 theorem addRoot_acyclic (G : IdentifiedGraph) {J : Type} (attach : J → G.Vertex)
     (valid : G.Acyclic) : (addRoot G attach).Acyclic := by
@@ -119,11 +119,11 @@ theorem attach_edge (G : IdentifiedGraph) {J : Type} (attach : J → G.Vertex) (
 
 theorem path_to_parent (G : IdentifiedGraph) {J : Type} (attach : J → G.Vertex)
     (j : J) {x : G.Vertex} (h : InScope G.adj (attach j) x) :
-    Path (addRoot G attach).adj (some x) none := by
+    Relation.TransGen (addRoot G attach).adj (some x) none := by
   rcases h with he | hp
   · subst x
-    exact Path.edge (attach_edge G attach j)
-  · exact Path.join ((includeOld G attach).map_path hp) (Path.edge (attach_edge G attach j))
+    exact Relation.TransGen.single (attach_edge G attach j)
+  · exact Relation.TransGen.trans ((includeOld G attach).map_path hp) (Relation.TransGen.single (attach_edge G attach j))
 
 end IdentifiedGraph
 
