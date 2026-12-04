@@ -1,4 +1,4 @@
-import FormalSystem.System.Observed
+import FormalSystem.System.CertifiedObservation
 import FormalSystem.System.Shared
 
 set_option warningAsError true
@@ -7,53 +7,7 @@ namespace Holarchy
 
 open CategoryTheory CategoryTheory.Limits
 
-namespace ObservedSystem
-
-/-- A permissive interface for compatibility of vertex observations.
-    It is not a claim that every change of the shared observation is
-    physically realizable by a common component. -/
-def observationInterface (A V : Type) (G : IdentifiedGraph) : ObservedSystem A V where
-  graph := G
-  behavior :=
-    { carrier := G.Vertex → V
-      model := ⟨fun _ => True,fun _ _ _ => True⟩ }
-  observe v x := x v
-
-def restrictObservations {A V : Type} {G : IdentifiedGraph}
-    {X : ObservedSystem A V} (f : G ⟶ X.graph) :
-    observationInterface A V G ⟶ X where
-  structureMap := f
-  restriction :=
-    { state := fun s v => X.observe (f.vertex v) s
-      mapInitial := fun _ _ => trivial
-      mapStep := fun _ _ _ _ => trivial }
-  preserves := fun _ _ => rfl
-
-end ObservedSystem
-
 namespace CertifiedSystem
-namespace VertexView
-
-variable {A V : Type} {s : CertifiedSystem A}
-
-def concreteObserved (view : VertexView s V) : ObservedSystem A V :=
-  ⟨s.topology.graph,⟨s.InnerState,s.inner⟩,view.inner⟩
-
-def publicObserved (view : VertexView s V) : ObservedSystem A V :=
-  ⟨s.topology.graph,⟨s.OuterState,s.outer⟩,view.outer⟩
-
-/-- A certified projection is the behavioral restriction of an observed
-    morphism precisely with the supplied observation-preservation witness. -/
-def abstraction (view : VertexView s V) :
-    view.publicObserved ⟶ view.concreteObserved where
-  structureMap := 𝟙 s.topology.graph
-  restriction := TransitionObject.Hom.ofSimulation
-    (X := view.concreteObserved.behavior) (Y := view.publicObserved.behavior)
-    s.project s.sound
-  preserves v x := (view.preserves v x).symm
-
-end VertexView
-
 namespace SharedAssembly
 
 variable {A V : Type} {L R : CertifiedSystem A}

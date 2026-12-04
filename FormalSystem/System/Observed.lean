@@ -224,5 +224,25 @@ theorem pushout_trace_refines (f : C ⟶ L) (g : C ⟶ R) :
   ⟨(includeLeft f g).restriction.trace_refines,
     (includeRight f g).restriction.trace_refines⟩
 
+/-- A permissive interface for compatibility of vertex observations.
+    It is not a claim that every change of the shared observation is
+    physically realizable by a common component. -/
+def observationInterface (A V : Type) (G : IdentifiedGraph) : ObservedSystem A V where
+  graph := G
+  behavior :=
+    { carrier := G.Vertex → V
+      model := ⟨fun _ => True,fun _ _ _ => True⟩ }
+  observe v x := x v
+
+def restrictObservations {A V : Type} {G : IdentifiedGraph}
+    {X : ObservedSystem A V} (f : G ⟶ X.graph) :
+    observationInterface A V G ⟶ X where
+  structureMap := f
+  restriction :=
+    { state := fun s v => X.observe (f.vertex v) s
+      mapInitial := fun _ _ => trivial
+      mapStep := fun _ _ _ _ => trivial }
+  preserves := fun _ _ => rfl
+
 end ObservedSystem
 end Holarchy
