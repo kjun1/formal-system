@@ -1,4 +1,5 @@
 import Mathlib.Logic.Relation
+import Mathlib.Data.Rel
 
 set_option warningAsError true
 
@@ -8,8 +9,8 @@ namespace Holarchy
 -- elements represent removal and addition, respectively.
 structure PartialMatch (S T : Type) where
   relates : S → T → Prop
-  forward : ∀ {s t u}, relates s t → relates s u → t = u
-  backward : ∀ {s t u}, relates s u → relates t u → s = t
+  forward : Relator.RightUnique relates
+  backward : Relator.LeftUnique relates
 
 namespace PartialMatch
 
@@ -21,10 +22,10 @@ def identity (S : Type) : PartialMatch S S where
   backward := fun h k => h.trans k.symm
 
 def Removed (p : PartialMatch S T) (s : S) : Prop :=
-  ¬ ∃ t, p.relates s t
+  s ∉ Rel.dom p.relates
 
 def Added (p : PartialMatch S T) (t : T) : Prop :=
-  ¬ ∃ s, p.relates s t
+  t ∉ Rel.codom p.relates
 
 inductive SumRel (p : PartialMatch S T) (q : PartialMatch U V) :
     Sum S U → Sum T V → Prop where
