@@ -36,6 +36,32 @@ theorem nonvacuous_witness {c : Contract H} {language : H → Prop}
   obtain ⟨w, hw, ha⟩ := h.2
   exact ⟨w, hw, ha, h.1 w hw ha⟩
 
+-- Uniform and existential realizability are distinct obligations.
+/-- Robust policy-level realizability relative to the supplied environment
+    and outcome semantics: a nonempty environment domain, one allowed
+    policy, nonempty outcomes for each legal environment, and every such
+    outcome satisfying both the assumption and guarantee. -/
+def UniformRealizable {E P : Type} (c : Contract H)
+    (env : E → Prop) (allowed : P → Prop) (exec : P → E → H → Prop) : Prop :=
+  (∃ e, env e) ∧
+  ∃ p, allowed p ∧ ∀ e, env e →
+    (∃ h, exec p e h) ∧
+    (∀ h, exec p e h → c.premise h ∧ c.promise h)
+
+theorem uniform_implies_witness {E P : Type} {c : Contract H}
+    {env : E → Prop} {allowed : P → Prop} {exec : P → E → H → Prop}
+    (h : c.UniformRealizable env allowed exec) :
+    c.WitnessRealizable (fun w => ∃ p e, allowed p ∧ env e ∧ exec p e w) := by
+  obtain ⟨⟨e, he⟩, p, hp, hr⟩ := h
+  obtain ⟨⟨w, hw⟩, all⟩ := hr e he
+  exact ⟨w, ⟨p,e,hp,he,hw⟩, all w hw⟩
+
+-- Conformance is preserved when the behavior domain shrinks.
+theorem conforms_mono {c : Contract H} {small large : H → Prop}
+    (incl : ∀ h, small h → large h) (hc : c.Conforms large) :
+    c.Conforms small :=
+  fun h hh => hc h (incl h hh)
+
 /-- Sufficient refinement rule: weaker premises and stronger promises on
     the abstract premise. It does not imply that any premise is achievable. -/
 structure Refines (detail abstract : Contract H) : Prop where
@@ -62,11 +88,6 @@ theorem Refines.conforms {d c : Contract H} (h : d.Refines c)
     {language : H → Prop} (hd : d.Conforms language) : c.Conforms language :=
   fun x hx => h.admits (hd x hx)
 
-theorem conforms_mono {c : Contract H} {small large : H → Prop}
-    (incl : ∀ h, small h → large h) (hc : c.Conforms large) :
-    c.Conforms small :=
-  fun h hh => hc h (incl h hh)
-
 def pullback {K : Type} (c : Contract H) (f : K → H) : Contract K where
   premise := fun k => c.premise (f k)
   promise := fun k => c.promise (f k)
@@ -82,25 +103,6 @@ theorem conforms_pullback_iff {K : Type} (c : Contract H) (f : K → H)
     exact hc k hk
   · intro hc k hk
     exact hc (f k) ⟨k,hk,rfl⟩
-
-/-- Robust policy-level realizability relative to the supplied environment
-    and outcome semantics: a nonempty environment domain, one allowed
-    policy, nonempty outcomes for each legal environment, and every such
-    outcome satisfying both the assumption and guarantee. -/
-def UniformRealizable {E P : Type} (c : Contract H)
-    (env : E → Prop) (allowed : P → Prop) (exec : P → E → H → Prop) : Prop :=
-  (∃ e, env e) ∧
-  ∃ p, allowed p ∧ ∀ e, env e →
-    (∃ h, exec p e h) ∧
-    (∀ h, exec p e h → c.premise h ∧ c.promise h)
-
-theorem uniform_implies_witness {E P : Type} {c : Contract H}
-    {env : E → Prop} {allowed : P → Prop} {exec : P → E → H → Prop}
-    (h : c.UniformRealizable env allowed exec) :
-    c.WitnessRealizable (fun w => ∃ p e, allowed p ∧ env e ∧ exec p e w) := by
-  obtain ⟨⟨e, he⟩, p, hp, hr⟩ := h
-  obtain ⟨⟨w, hw⟩, all⟩ := hr e he
-  exact ⟨w, ⟨p,e,hp,he,hw⟩, all w hw⟩
 
 -- A family of heterogeneous local histories, related to one global history.
 def combinedLanguage {I X : Type} {Hist : I → Type}
