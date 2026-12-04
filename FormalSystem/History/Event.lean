@@ -40,6 +40,14 @@ def actionEntries (b : EventBinding m E A) (log : List (E × m.Time)) :
     List (A × m.Time) :=
   log.map (fun e => (b.action e.1,e.2))
 
+theorem event_visited (events : EventBinding m E A) (start : m.Time)
+    {log : List (E × m.Time)} {entry : E × m.Time} (he : entry ∈ log) :
+    entry.2 ∈ start :: (events.actionEntries log).map Prod.snd := by
+  apply List.mem_cons_of_mem
+  apply List.mem_map.mpr
+  refine ⟨(events.action entry.1,entry.2),?_,rfl⟩
+  exact List.mem_map.mpr ⟨entry,he,rfl⟩
+
 -- The occurrence premise is supplied separately from behavioral
 -- conformance. This is an instantaneous, strictly ordered event profile.
 def ConformingLog (b : EventBinding m E A) (behavior : LTS S A)

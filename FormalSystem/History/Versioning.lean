@@ -55,22 +55,16 @@ theorem ancestor_asymmetric (cat : VersionCatalog V I K C T)
     ¬ Relation.TransGen cat.parent w v :=
   path_asymmetric valid h
 
--- The selection of version contents is distinct from version lineage.
-def selectedHistory (cat : VersionCatalog V I K C T)
-    (v : V) (vs : List V) : C × List C :=
-  (cat.content v, vs.map cat.content)
-
-end VersionCatalog
-
-namespace VersionCatalog
-
-variable {V I K C T : Type}
-
 theorem ranked_lineage (cat : VersionCatalog V I K C T)
     (rank : V → Nat)
     (strict : ∀ v w, cat.parent v w → rank v < rank w) :
     cat.LineageValid :=
   ranked_acyclic rank strict
+
+-- The selection of version contents is distinct from version lineage.
+def selectedHistory (cat : VersionCatalog V I K C T)
+    (v : V) (vs : List V) : C × List C :=
+  (cat.content v, vs.map cat.content)
 
 end VersionCatalog
 
