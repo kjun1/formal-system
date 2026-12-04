@@ -30,9 +30,7 @@ end LTS
 
 -- A thin category based on finite-trace refinement. Two distinct
 -- models can be mutually refining; therefore this is a preorder.
-structure TraceBehavior (A : Type) where
-  carrier : Type
-  model : LTS carrier A
+structure TraceBehavior (A : Type) extends TransitionObject A
 
 namespace TraceBehavior
 
@@ -74,12 +72,7 @@ theorem traceFunctor_simulation {b c : TraceBehavior A}
 
 end TraceBehavior
 
-/-- A fixed-label transition system with a chosen state carrier.
-    Unlike TraceBehavior, this category retains explicit state maps. -/
-structure TransitionObject (A : Type) where
-  carrier : Type
-  model : LTS carrier A
-
+-- Unlike TraceBehavior, this category retains explicit state maps.
 namespace TransitionObject
 
 variable {A : Type}
@@ -200,7 +193,7 @@ def reachableFunctor (A : Type) : TransitionObject A ⥤ Type where
     rfl
 
 def traceObject (X : TransitionObject A) : TraceBehavior A :=
-  ⟨X.carrier,X.model⟩
+  { toTransitionObject := X }
 
 -- Forget the explicit state map but retain the direction of behavioral
 -- refinement in the existing thin category.

@@ -9,6 +9,12 @@ structure LTS (S A : Type) where
   initial : S → Prop
   step : S → A → S → Prop
 
+/-- A fixed-label transition system with its chosen state carrier.
+    The data is independent of the category of morphisms used on it. -/
+structure TransitionObject (A : Type) where
+  carrier : Type
+  model : LTS carrier A
+
 namespace LTS
 
 variable {S A : Type}
