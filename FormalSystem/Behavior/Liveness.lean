@@ -1,4 +1,4 @@
-import FormalSystem.Behavior.Shared
+import FormalSystem.Behavior.LTS
 
 set_option warningAsError true
 

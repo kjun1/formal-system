@@ -118,6 +118,23 @@ theorem Simulation.invariant_transfer {b : LTS S A} {c : LTS T A}
   obtain ⟨v, hv, hrv⟩ := sim.match_run run t hr
   exact pres u v hrv (inv v ⟨t, w, ht, hv⟩)
 
+-- Compose functional simulations without losing the abstraction map.
+theorem functional_simulation_comp {S T U A : Type}
+    {b : LTS S A} {c : LTS T A} {d : LTS U A}
+    {f : S → T} {g : T → U}
+    (h : Simulation b c (fun s t => f s = t))
+    (k : Simulation c d (fun t u => g t = u)) :
+    Simulation b d (fun s u => g (f s) = u) := by
+  constructor
+  · intro s hs
+    obtain ⟨t,ht,he⟩ := h.initialMatch s hs
+    obtain ⟨u,hu,hf⟩ := k.initialMatch t ht
+    exact ⟨u,hu,(congrArg g he).trans hf⟩
+  · intro s u a s' he hs
+    obtain ⟨t',ht',hf⟩ := h.stepMatch s (f s) a s' rfl hs
+    obtain ⟨u',hu',hg⟩ := k.stepMatch (f s) u a t' he ht'
+    exact ⟨u',hu',(congrArg g hf).trans hg⟩
+
 end LTS
 namespace LTS
 

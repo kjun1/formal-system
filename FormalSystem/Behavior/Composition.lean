@@ -185,5 +185,25 @@ theorem sync_trace_iff (H : A → Prop) (b : LTS S A) (c : LTS T A)
     obtain ⟨u,v,hal,⟨s,t,hi1,hr1⟩,⟨p,q,hi2,hr2⟩⟩ := hw
     exact ⟨(s,p),(t,q),⟨hi1,hi2⟩,sync_runs_join H b c hal hr1 hr2⟩
 
+-- Relabeling hides distinctions in the action sequence, not in the
+-- states reached by that sequence.
+theorem relabel_runs_lift {S A B : Type} (b : LTS S A) (f : A → B)
+    {s t : S} {w : List B} (h : (relabel b f).Runs s w t) :
+    ∃ v, b.Runs s v t ∧ v.map f = w := by
+  induction h with
+  | nil s => exact ⟨[],Runs.nil s,rfl⟩
+  | cons hs _ ih =>
+    obtain ⟨a,ha,hs'⟩ := hs
+    obtain ⟨v,hv,he⟩ := ih
+    exact ⟨a :: v,Runs.cons hs' hv,by simp [ha,he]⟩
+
+theorem relabel_invariant {S A B : Type} (b : LTS S A) (f : A → B)
+    {p : S → Prop} (inv : b.Invariant p) :
+    (relabel b f).Invariant p := by
+  intro s hs
+  obtain ⟨i,w,hi,hr⟩ := hs
+  obtain ⟨v,hv,_⟩ := relabel_runs_lift b f hr
+  exact inv s ⟨i,v,hi,hv⟩
+
 end LTS
 end Holarchy
