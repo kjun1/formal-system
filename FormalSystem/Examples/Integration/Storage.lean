@@ -264,8 +264,8 @@ def effect (r : Bool) (s : StoreState) : Prop :=
 
 def requirements (r : Bool) : Requirement Node StoreState where
   target := .storage
-  condition := fun _ => True
-  required := effect r
+  premise := fun _ => True
+  promise := effect r
 
 def completed (s : StoreState) : Prop :=
   ∃ z y : ControlState, ∃ o : StoreState,

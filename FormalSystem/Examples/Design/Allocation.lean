@@ -12,8 +12,16 @@ def goal (h : Outcome) : Prop := h.1 = true ∧ h.2 = true
 
 def requirements (r : Bool) : Requirement Unit Outcome where
   target := ()
-  condition := fun _ => True
-  required := fun h => if r then h.2 = true else h.1 = true
+  premise := fun _ => True
+  promise := fun h => if r then h.2 = true else h.1 = true
+
+-- The same predicate pair does not identify the target of a requirement.
+example (i j : Bool) (c : Contract Outcome) :
+    let r : Requirement Bool Outcome := { toContract := c, target := i }
+    let s : Requirement Bool Outcome := { toContract := c, target := j }
+    r.toContract = s.toContract ∧ (r = s → i = j) := by
+  dsimp only
+  exact ⟨rfl,fun h => congrArg Requirement.target h⟩
 
 def design : DesignTrace Bool Bool Unit Unit where
   refinedBy := Eq

@@ -60,8 +60,8 @@ theorem acceptance_not_truth :
     cases h
 
 def obligation : VerificationObligation Bool where
-  assumption := fun _ => True
-  claim := fun s => s = false
+  premise := fun _ => True
+  promise := fun s => s = false
 
 -- CE-32: passing a sample does not verify all applicable models.
 theorem sample_not_verification :
@@ -70,14 +70,39 @@ theorem sample_not_verification :
   · intro _ hs _
     exact hs
   · intro h
-    have bad : true = false := h true trivial
+    have bad : true = false := h true trivial trivial
     cases bad
+
+-- Conditional truth alone does not establish applicability or discharge.
+example (v : VerificationObligation Bool) :
+    (v.Verified ↔ ∀ m, v.premise m → v.promise m) ∧
+      (v.Applicable ↔ ∃ m, v.premise m) ∧
+      (∀ m, v.DischargedAt m ↔ v.premise m ∧ v.promise m) := by
+  constructor
+  · exact ⟨fun h m hm => h m trivial hm,fun h m _ hm => h m hm⟩
+  constructor
+  · exact ⟨fun ⟨m,_,hm⟩ => ⟨m,hm⟩,fun ⟨m,hm⟩ => ⟨m,trivial,hm⟩⟩
+  · intro m
+    rfl
+
+theorem vacuous_verification_not_discharge :
+    let v : VerificationObligation Unit :=
+      { premise := fun _ => False, promise := fun _ => False }
+    v.Verified ∧ ¬ v.Applicable ∧ ¬ v.DischargedAt () := by
+  dsimp only
+  refine ⟨?_, ?_, ?_⟩
+  · intro _ _ h
+    exact False.elim h
+  · rintro ⟨_,_,h⟩
+    exact h
+  · intro h
+    exact h.1
 
 -- Nontrivial abstract-test example: checking one representative per
 -- first-field value suffices when the property depends only on that field.
 def firstTrue : VerificationObligation (Bool × Bool) where
-  assumption := fun s => s.1 = true
-  claim := fun s => s.1 = true
+  premise := fun s => s.1 = true
+  promise := fun s => s.1 = true
 
 theorem abstract_test_verification : firstTrue.Verified := by
   apply firstTrue.verified_of_abstract_tests Prod.fst
