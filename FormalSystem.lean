@@ -110,6 +110,7 @@ import FormalSystem.Examples.Behavior.Pushout
 import FormalSystem.Examples.Behavior.Recovery
 import FormalSystem.Examples.Behavior.Shared
 
+import FormalSystem.Examples.Semantics.Composition
 import FormalSystem.Examples.Semantics.Contracts
 import FormalSystem.Examples.Semantics.Institution
 
