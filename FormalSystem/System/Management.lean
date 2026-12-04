@@ -1,5 +1,6 @@
 import FormalSystem.Behavior.LTS
 import Mathlib.Logic.Relation
+import Mathlib.Data.Rel
 
 set_option warningAsError true
 
@@ -44,13 +45,13 @@ namespace Migration
 variable {S T U V : Type}
 
 def Enabled (m : Migration S T) (s : S) : Prop :=
-  ∃ t, m.relates s t
+  s ∈ Rel.dom m.relates
 
 def TotalOn (m : Migration S T) (domain : S → Prop) : Prop :=
   ∀ s, domain s → m.Enabled s
 
 def Preserves (m : Migration S T) (source : S → V) (target : T → V) : Prop :=
-  ∀ s t, m.relates s t → source s = target t
+  Relator.LiftFun m.relates Eq source target
 
 def identity (S : Type) : Migration S S where
   relates := Eq
@@ -59,8 +60,9 @@ def compose (m : Migration S T) (n : Migration T U) : Migration S U where
   relates := Relation.Comp m.relates n.relates
 
 theorem identity_preserves (observe : S → V) :
-    (identity S).Preserves observe observe :=
-  fun _ _ h => congrArg observe h
+    (identity S).Preserves observe observe := by
+  intro s t h
+  exact congrArg observe h
 
 theorem identity_total (domain : S → Prop) :
     (identity S).TotalOn domain :=
@@ -73,7 +75,7 @@ theorem compose_preserves (m : Migration S T) (n : Migration T U)
     (m.compose n).Preserves f h := by
   intro s u hrel
   obtain ⟨t,ht,hu⟩ := hrel
-  exact (hm s t ht).trans (hn t u hu)
+  exact (hm ht).trans (hn hu)
 
 -- A preserving relation can be empty; totality requires separate witnesses.
 theorem compose_total_on (m : Migration S T) (n : Migration T U)
@@ -90,7 +92,7 @@ theorem preserves_predicate (m : Migration S T)
     {f : S → V} {g : T → V} (pres : m.Preserves f g)
     (p : V → Prop) {s : S} {t : T} (hr : m.relates s t)
     (hp : p (f s)) : p (g t) := by
-  rw [← pres s t hr]
+  rw [← pres hr]
   exact hp
 
 theorem compose_relation (m : Migration S T) (n : Migration T U) :

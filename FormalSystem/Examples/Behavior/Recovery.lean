@@ -62,6 +62,35 @@ theorem root_continuously_retained :
     (removal.compose removal.reverse).vertex.relates (topology true).root (topology true).root :=
   removal.roundtrip_root
 
+-- The domain/codomain predicates retain their original existential meaning.
+example {S T : Type} (p : PartialMatch S T) (s : S) (t : T) :
+    (p.Removed s ↔ ¬ ∃ u, p.relates s u) ∧
+      (p.Added t ↔ ¬ ∃ u, p.relates u t) :=
+  ⟨Iff.rfl, Iff.rfl⟩
+
+-- A correspondence needs neither a total map nor an inhabited target.
+theorem empty_target_correspondence :
+    let p : PartialMatch Unit Empty :=
+      { relates := fun _ _ => False
+        forward := by
+          intro _ _ _ h _
+          exact False.elim h
+        backward := by
+          intro _ _ _ h _
+          exact False.elim h }
+    p.Removed () ∧ p.reverse.Added () ∧ ¬ Nonempty p.Matched ∧
+      ¬ (p.compose p.reverse).relates () () := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rintro ⟨t,_⟩
+    exact Empty.elim t
+  · rintro ⟨t,_⟩
+    exact Empty.elim t
+  · rintro ⟨x⟩
+    exact Empty.elim x.val.2
+  · rintro ⟨t,_,_⟩
+    exact Empty.elim t
+
 def exactTransaction : Transaction Runtime (Sum Bool Unit) where
   base := reversibleFamily.concrete.toLTS
   commitOK := fun _ _ => True

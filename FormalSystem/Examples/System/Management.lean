@@ -116,6 +116,14 @@ theorem preservation_not_executability :
     obtain ⟨_,hn⟩ := h
     exact hn
 
+-- Standard relational operations retain the former migration predicates.
+example {S T V : Type} (m : Migration S T) (s : S)
+    (source : S → V) (target : T → V) :
+    (m.Enabled s ↔ ∃ t, m.relates s t) ∧
+      (m.Preserves source target ↔
+        ∀ s t, m.relates s t → source s = target t) :=
+  ⟨Iff.rfl, Iff.rfl⟩
+
 -- Composition must not choose one output of a nondeterministic migration.
 theorem composition_preserves_nondeterminism :
     let first : Migration Unit Bool := ⟨fun _ _ => True⟩
