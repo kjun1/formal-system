@@ -75,35 +75,7 @@ theorem simulates_sync (H : A → Prop)
   obtain ⟨Q, hQ⟩ := k
   exact ⟨ProdRel R Q, simulation_sync H hR hQ⟩
 
-/-- Relabeling retains transitions and their endpoints, including hidden ones. -/
-def relabel (b : LTS S A) (f : A → B) : LTS S B where
-  initial := b.initial
-  step := fun s l t => ∃ a, f a = l ∧ b.step s a t
-
-def hide (b : LTS S A) (hidden : A → Bool) : LTS S (Option A) :=
-  relabel b (fun a => if hidden a then none else some a)
-
-theorem simulation_relabel {b : LTS S A} {c : LTS T A}
-    {R : S → T → Prop} (sim : Simulation b c R) (f : A → B) :
-    Simulation (relabel b f) (relabel c f) R := by
-  constructor
-  · exact sim.initialMatch
-  · intro s t l s' hr hs
-    obtain ⟨a, ha, hs'⟩ := hs
-    obtain ⟨t', ht, hr'⟩ := sim.stepMatch s t a s' hr hs'
-    exact ⟨t', ⟨a,ha,ht⟩, hr'⟩
-
-theorem bisimulation_relabel {b : LTS S A} {c : LTS T A}
-    {R : S → T → Prop} (h : Bisimulation b c R) (f : A → B) :
-    Bisimulation (relabel b f) (relabel c f) R :=
-  ⟨simulation_relabel h.forward f, simulation_relabel h.backward f⟩
-
-theorem bisimilar_hide {b : LTS S A} {c : LTS T A}
-    (h : b.Bisimilar c) (hidden : A → Bool) :
-    (hide b hidden).Bisimilar (hide c hidden) := by
-  obtain ⟨R, hR⟩ := h
-  exact ⟨R, bisimulation_relabel hR (fun a => if hidden a then none else some a)⟩
-
+-- Trace decomposition and composition.
 /-- Witness that a global action trace is an interleaving of two local
     traces, synchronizing exactly the actions in H. A local label outside
     H may be shared by name, so a deterministic projection is not assumed. -/
@@ -184,6 +156,36 @@ theorem sync_trace_iff (H : A → Prop) (b : LTS S A) (c : LTS T A)
   · intro hw
     obtain ⟨u,v,hal,⟨s,t,hi1,hr1⟩,⟨p,q,hi2,hr2⟩⟩ := hw
     exact ⟨(s,p),(t,q),⟨hi1,hi2⟩,sync_runs_join H b c hal hr1 hr2⟩
+
+-- Action relabeling and hiding.
+/-- Relabeling retains transitions and their endpoints, including hidden ones. -/
+def relabel (b : LTS S A) (f : A → B) : LTS S B where
+  initial := b.initial
+  step := fun s l t => ∃ a, f a = l ∧ b.step s a t
+
+def hide (b : LTS S A) (hidden : A → Bool) : LTS S (Option A) :=
+  relabel b (fun a => if hidden a then none else some a)
+
+theorem simulation_relabel {b : LTS S A} {c : LTS T A}
+    {R : S → T → Prop} (sim : Simulation b c R) (f : A → B) :
+    Simulation (relabel b f) (relabel c f) R := by
+  constructor
+  · exact sim.initialMatch
+  · intro s t l s' hr hs
+    obtain ⟨a, ha, hs'⟩ := hs
+    obtain ⟨t', ht, hr'⟩ := sim.stepMatch s t a s' hr hs'
+    exact ⟨t', ⟨a,ha,ht⟩, hr'⟩
+
+theorem bisimulation_relabel {b : LTS S A} {c : LTS T A}
+    {R : S → T → Prop} (h : Bisimulation b c R) (f : A → B) :
+    Bisimulation (relabel b f) (relabel c f) R :=
+  ⟨simulation_relabel h.forward f, simulation_relabel h.backward f⟩
+
+theorem bisimilar_hide {b : LTS S A} {c : LTS T A}
+    (h : b.Bisimilar c) (hidden : A → Bool) :
+    (hide b hidden).Bisimilar (hide c hidden) := by
+  obtain ⟨R, hR⟩ := h
+  exact ⟨R, bisimulation_relabel hR (fun a => if hidden a then none else some a)⟩
 
 -- Relabeling hides distinctions in the action sequence, not in the
 -- states reached by that sequence.

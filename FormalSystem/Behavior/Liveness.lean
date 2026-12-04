@@ -39,13 +39,14 @@ theorem total_step_exists (b : LTS S A) (s : S) :
     exact ⟨some a,t,ht⟩
   · exact ⟨none,s,h,rfl⟩
 
-noncomputable def chooseStep (b : LTS S A) (s : S) :
+-- Internal construction of one arbitrary execution witness.
+private noncomputable def chooseStep (b : LTS S A) (s : S) :
     {p : Option A × S // b.TotalStep s p.1 p.2} :=
   Classical.choice (by
     obtain ⟨a,t,h⟩ := total_step_exists b s
     exact ⟨⟨(a,t),h⟩⟩)
 
-noncomputable def executionState (b : LTS S A) (s : S) : Nat → S
+private noncomputable def executionState (b : LTS S A) (s : S) : Nat → S
   | 0 => s
   | n+1 => (chooseStep b (executionState b s n)).val.2
 
