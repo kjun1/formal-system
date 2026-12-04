@@ -1,4 +1,5 @@
 import FormalSystem.Behavior.Category
+import FormalSystem.Examples.Behavior.Composition
 
 set_option warningAsError true
 
@@ -60,6 +61,38 @@ theorem projection_reaches_both :
 
 def jointLimit : IsLimit (pullbackCone leftMap rightMap) :=
   pullbackIsLimit leftMap rightMap
+
+-- The trace-refinement view changes the morphisms, not the model data.
+example {A : Type} (X : TransitionObject A) :
+    (traceObject X).toTransitionObject = X :=
+  rfl
+
+example {A : Type} (X : TraceBehavior A) :
+    traceObject X.toTransitionObject = X := by
+  cases X
+  rfl
+
+example {A : Type} (X Y : TransitionObject A) :
+    (traceComparison A).obj X = traceObject X ∧
+      (traceComparison A).obj Y = traceObject Y ∧
+      (languageFunctor A).obj X = X.model.FiniteTrace :=
+  ⟨rfl,rfl,rfl⟩
+
+-- Equal finite languages give mutual refinement, not equal objects.
+theorem trace_view_preserves_branching_distinction :
+    let X : TransitionObject ChoiceExample.Action := ⟨ChoiceExample.Late,ChoiceExample.late⟩
+    let Y : TransitionObject ChoiceExample.Action := ⟨ChoiceExample.Early,ChoiceExample.early⟩
+    traceObject X ≤ traceObject Y ∧ traceObject Y ≤ traceObject X ∧
+      traceObject X ≠ traceObject Y := by
+  intro X Y
+  refine ⟨fun w h => (ChoiceExample.same_traces w).mp h,
+    fun w h => (ChoiceExample.same_traces w).mpr h,?_⟩
+  intro he
+  have eq : X = Y := congrArg TraceBehavior.toTransitionObject he
+  have related : X.model.Bisimilar Y.model := by
+    rw [← eq]
+    exact LTS.Bisimilar.refl X.model
+  exact ChoiceExample.not_bisimilar related
 
 -- The same shared carrier is used by behavior and the standard Type pullback.
 example {S T K : Type} (f : S → K) (g : T → K) :
