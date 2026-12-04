@@ -30,12 +30,12 @@ theorem start_initial : (controller.toLTS plant).initial start :=
   ⟨rfl,fun _ => Iff.rfl⟩
 
 theorem sound_initial : ∀ z, (controller.toLTS plant).initial z →
-    FeedbackController.Sound z := by
+    FeedbackState.Sound z := by
   intro z hz
   exact (hz.2 z.actual).mpr hz.1
 
 theorem belief_sound_reachable :
-    (controller.toLTS plant).Invariant FeedbackController.Sound :=
+    (controller.toLTS plant).Invariant FeedbackState.Sound :=
   controller.belief_invariant plant sound_initial
 
 -- CE-27: disabling every controllable action cannot exclude an

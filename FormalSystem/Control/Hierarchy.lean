@@ -110,8 +110,8 @@ theorem layer_belief_sound (h : ControlHierarchy plant)
     (c : FeedbackController h.State M U E O)
     (obsTotal : ∀ s, ∃ o, c.observe.compatible s o)
     (initialSound : ∀ z, (c.toLTS h.behavior).initial z →
-      FeedbackController.Sound z) :
-    (h.addLayer c obsTotal).behavior.Invariant FeedbackController.Sound :=
+      FeedbackState.Sound z) :
+    (h.addLayer c obsTotal).behavior.Invariant FeedbackState.Sound :=
   LTS.relabel_invariant _ Prod.fst
     (c.belief_invariant h.behavior initialSound)
 
@@ -119,7 +119,7 @@ theorem layer_protects (h : ControlHierarchy plant)
     (c : FeedbackController h.State M U E O)
     (obsTotal : ∀ s, ∃ o, c.observe.compatible s o) (safe : h.State → Prop)
     (initialSound : ∀ z, (c.toLTS h.behavior).initial z →
-      FeedbackController.Sound z)
+      FeedbackState.Sound z)
     (initialSafe : ∀ s, h.behavior.initial s → safe s)
     (controlSafe : ∀ m k u, c.choose m k u →
       Belief.StepSafe h.behavior k (.inl u) safe)
