@@ -8,21 +8,6 @@ namespace Holarchy
 
 open CategoryTheory Opposite
 
-namespace SemanticTranslation
-
-variable {M N F G : Type}
-variable {src : Semantics M F} {dst : Semantics N G}
-
-theorem ext_maps {f g : SemanticTranslation src dst}
-    (hs : f.sentence = g.sentence) (hm : f.reduct = g.reduct) : f = g := by
-  cases f
-  cases g
-  cases hs
-  cases hm
-  rfl
-
-end SemanticTranslation
-
 -- Package the two existing mathematical carriers and their satisfaction
 -- relation. The homs are the existing satisfaction-preserving translations.
 structure SemanticDomain where

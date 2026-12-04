@@ -10,6 +10,8 @@ namespace Holarchy
 
 namespace LTS
 
+section
+
 variable {S T A : Type}
 
 def traceSemantics (S A : Type) : Semantics (LTS S A) (List A → Prop) where
@@ -24,12 +26,6 @@ theorem trace_spec_of_refinement {b : LTS S A} {c : LTS T A}
     (traceSemantics S A).Satisfies b p :=
   fun f hf w hw => hc f hf w (h w hw)
 
-end LTS
-
-namespace LTS
-
-variable {S T A : Type}
-
 theorem trace_contract_of_refinement {b : LTS S A} {c : LTS T A}
     {k : Contract (List A)} (h : b.TraceRefines c)
     (hc : k.Conforms c.FiniteTrace) : k.Conforms b.FiniteTrace :=
@@ -41,9 +37,9 @@ theorem trace_contract_of_simulation {b : LTS S A} {c : LTS T A}
     k.Conforms b.FiniteTrace :=
   trace_contract_of_refinement h.trace_refines hc
 
-end LTS
+end
 
-namespace LTS
+section
 
 variable {S T U K A : Type}
 
@@ -70,6 +66,8 @@ theorem stateImage_contract (b : LTS S A) (f : S → U)
     (c : Contract (List A)) (ok : c.Conforms (stateImage b f).FiniteTrace) :
     c.Conforms b.FiniteTrace :=
   trace_contract_of_refinement (stateImage_trace_refines b f) ok
+
+end
 
 end LTS
 end Holarchy

@@ -69,6 +69,22 @@ structure SemanticTranslation {M N F G : Type}
 
 namespace SemanticTranslation
 
+-- Equality depends on the two maps, not the proof of satisfaction.
+section
+
+variable {M N F G : Type}
+variable {src : Semantics M F} {dst : Semantics N G}
+
+theorem ext_maps {f g : SemanticTranslation src dst}
+    (hs : f.sentence = g.sentence) (hm : f.reduct = g.reduct) : f = g := by
+  cases f
+  cases g
+  cases hs
+  cases hm
+  rfl
+
+end
+
 variable {M N O F G J : Type}
 variable {src : Semantics M F} {dst : Semantics N G} {fin : Semantics O J}
 
