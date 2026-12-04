@@ -3,6 +3,7 @@ import FormalSystem.Core.Structure
 set_option warningAsError true
 
 namespace Holarchy
+namespace CoreBasicExamples
 
 -- A nonempty witness: two individuals, one directed Part-of relation.
 def exampleModel : Model where
@@ -110,4 +111,5 @@ theorem union_cycle :
   · exact Relation.TransGen.single (Or.inl ((example_part () false true).mpr ⟨rfl, rfl⟩))
   · exact Relation.TransGen.single (Or.inr ⟨rfl, rfl⟩)
 
+end CoreBasicExamples
 end Holarchy

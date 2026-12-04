@@ -3,6 +3,7 @@ import FormalSystem.Behavior.LTS
 set_option warningAsError true
 
 namespace Holarchy
+namespace LTSExamples
 
 def idleModel : LTS Unit Bool where
   initial := fun _ => True
@@ -24,4 +25,5 @@ theorem observed_trace_does_not_determine_behavior :
     cases hr with
     | cons hs _ => exact hs
 
+end LTSExamples
 end Holarchy
