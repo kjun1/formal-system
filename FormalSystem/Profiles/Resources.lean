@@ -48,6 +48,20 @@ structure CostAccounting (S A R : Type) where
 
 abbrev LedgerState (S R : Type) := S × (R → Nat)
 
+namespace LedgerState
+
+variable {S R : Type}
+
+-- Capacity and budget admissibility describe the ledger state, not the charge rule.
+def WithinBudget (budget spent : R → Nat) : Prop :=
+  ∀ r, spent r ≤ budget r
+
+def Admissible (capacity : CapacityModel S R) (budget : R → Nat)
+    (x : LedgerState S R) : Prop :=
+  capacity.Feasible x.1 ∧ WithinBudget budget x.2
+
+end LedgerState
+
 namespace CostAccounting
 
 variable {S A R : Type}
@@ -157,24 +171,17 @@ theorem run_spent_monotone (c : CostAccounting S A R) (b : LTS S A)
   rw [he r]
   omega
 
-def WithinBudget (budget spent : R → Nat) : Prop :=
-  ∀ r, spent r ≤ budget r
-
-def Admissible (capacity : CapacityModel S R) (budget : R → Nat)
-    (x : LedgerState S R) : Prop :=
-  capacity.Feasible x.1 ∧ WithinBudget budget x.2
-
 -- The existing restriction operator constrains every visited state.
 def constrained (c : CostAccounting S A R) (b : LTS S A)
     (capacity : CapacityModel S R) (budget : R → Nat) :
-    LTS (Subtype (Admissible capacity budget)) A :=
-  (c.metered b).restrictStates (Admissible capacity budget)
+    LTS (Subtype (LedgerState.Admissible capacity budget)) A :=
+  (c.metered b).restrictStates (LedgerState.Admissible capacity budget)
 
 theorem constrained_trace_iff (c : CostAccounting S A R) (b : LTS S A)
     (capacity : CapacityModel S R) (budget : R → Nat) (w : List A) :
     (c.constrained b capacity budget).FiniteTrace w ↔
       ∃ x y, (c.metered b).initial x ∧
-        LTS.RunsWithin (c.metered b) (Admissible capacity budget) x w y :=
+        LTS.RunsWithin (c.metered b) (LedgerState.Admissible capacity budget) x w y :=
   LTS.restrict_trace_iff _ _ _
 
 theorem constrained_trace_refines (c : CostAccounting S A R) (b : LTS S A)
@@ -188,7 +195,7 @@ theorem constrained_trace_refines (c : CostAccounting S A R) (b : LTS S A)
 -- establish a scheduler or guarantee that there is such a successor.
 theorem constrained_step_iff (c : CostAccounting S A R) (b : LTS S A)
     (capacity : CapacityModel S R) (budget : R → Nat)
-    (x : Subtype (Admissible capacity budget)) (a : A) :
+    (x : Subtype (LedgerState.Admissible capacity budget)) (a : A) :
     (∃ y, (c.constrained b capacity budget).step x a y) ↔
       ∃ t, b.step x.val.1 a t ∧ capacity.Feasible t ∧
         ∀ r, x.val.2 r + c.charge x.val.1 a t r ≤ budget r := by
@@ -202,7 +209,7 @@ theorem constrained_step_iff (c : CostAccounting S A R) (b : LTS S A)
     exact y.property.2 r
   · rintro ⟨t,ht,hcap,hbudget⟩
     let next : LedgerState S R := (t,fun r => x.val.2 r + c.charge x.val.1 a t r)
-    have feasible : Admissible capacity budget next := ⟨hcap,hbudget⟩
+    have feasible : LedgerState.Admissible capacity budget next := ⟨hcap,hbudget⟩
     exact ⟨⟨next,feasible⟩,⟨ht,fun _ => rfl⟩⟩
 
 end CostAccounting
