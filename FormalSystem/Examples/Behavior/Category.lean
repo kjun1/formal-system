@@ -72,7 +72,7 @@ example {A : Type} (X : TraceBehavior A) :
   cases X
   rfl
 
-example {A : Type} {X Y : TransitionObject A} (f : X ⟶ Y) :
+example {A : Type} (X Y : TransitionObject A) :
     (traceComparison A).obj X = traceObject X ∧
       (traceComparison A).obj Y = traceObject Y ∧
       (languageFunctor A).obj X = X.model.FiniteTrace :=
