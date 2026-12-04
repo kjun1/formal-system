@@ -31,39 +31,30 @@ def Removed (p : PartialMatch S T) (s : S) : Prop :=
 def Added (p : PartialMatch S T) (t : T) : Prop :=
   t ∉ Rel.codom p.relates
 
-inductive SumRel (p : PartialMatch S T) (q : PartialMatch U V) :
-    Sum S U → Sum T V → Prop where
-  | left {s t} : p.relates s t → SumRel p q (.inl s) (.inl t)
-  | right {u v} : q.relates u v → SumRel p q (.inr u) (.inr v)
-
 def sum (p : PartialMatch S T) (q : PartialMatch U V) :
     PartialMatch (Sum S U) (Sum T V) where
-  relates := SumRel p q
+  relates := Sum.LiftRel p.relates q.relates
   forward := by
     intro s t u h k
     cases h with
-    | left h =>
+    | inl h =>
       cases k with
-      | left k => exact congrArg Sum.inl (p.forward h k)
-    | right h =>
+      | inl k => exact congrArg Sum.inl (p.forward h k)
+    | inr h =>
       cases k with
-      | right k => exact congrArg Sum.inr (q.forward h k)
+      | inr k => exact congrArg Sum.inr (q.forward h k)
   backward := by
     intro s t u h k
     cases h with
-    | left h =>
+    | inl h =>
       cases k with
-      | left k => exact congrArg Sum.inl (p.backward h k)
-    | right h =>
+      | inl k => exact congrArg Sum.inl (p.backward h k)
+    | inr h =>
       cases k with
-      | right k => exact congrArg Sum.inr (q.backward h k)
-
-inductive OptionRel (p : PartialMatch S T) : Option S → Option T → Prop where
-  | none : OptionRel p none none
-  | some {s t} : p.relates s t → OptionRel p (some s) (some t)
+      | inr k => exact congrArg Sum.inr (q.backward h k)
 
 def option (p : PartialMatch S T) : PartialMatch (Option S) (Option T) where
-  relates := OptionRel p
+  relates := Option.Rel p.relates
   forward := by
     intro s t u h k
     cases h with

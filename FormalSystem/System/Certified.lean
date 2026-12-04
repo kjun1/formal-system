@@ -80,7 +80,7 @@ def compose (L R : CertifiedSystem A) (H : A → Prop) {U : Type}
   OuterState := U
   inner := syncProduct H L.inner R.inner
   outer := stateImage (syncProduct H L.outer R.outer) abstract
-  project := fun x => abstract (pairMap L.project R.project x)
+  project := fun x => abstract (Prod.map L.project R.project x)
   sound := functional_simulation_comp (functional_simulation_sync H L.sound R.sound)
     (stateImage_simulation (syncProduct H L.outer R.outer) abstract)
   contract := whole

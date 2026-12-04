@@ -41,12 +41,9 @@ theorem stateImage_bisimulation (b : LTS S A) (f : S → U)
     subst u
     exact lift s a v hs
 
-def pairMap (f : S → U) (g : T → V) : S × T → U × V :=
-  fun x => (f x.1,g x.2)
-
 theorem stateImage_sync_initial (H : A → Prop) (b : LTS S A) (c : LTS T A)
     (f : S → U) (g : T → V) (x : U × V) :
-    (stateImage (syncProduct H b c) (pairMap f g)).initial x ↔
+    (stateImage (syncProduct H b c) (Prod.map f g)).initial x ↔
       (syncProduct H (stateImage b f) (stateImage c g)).initial x := by
   constructor
   · intro h
@@ -59,7 +56,7 @@ theorem stateImage_sync_initial (H : A → Prop) (b : LTS S A) (c : LTS T A)
 
 theorem stateImage_sync_step_sound (H : A → Prop) (b : LTS S A) (c : LTS T A)
     (f : S → U) (g : T → V) {x y : U × V} {a : A}
-    (h : (stateImage (syncProduct H b c) (pairMap f g)).step x a y) :
+    (h : (stateImage (syncProduct H b c) (Prod.map f g)).step x a y) :
     (syncProduct H (stateImage b f) (stateImage c g)).step x a y := by
   obtain ⟨s,t,hs,hx,hy⟩ := h
   have hx1 : f s.1 = x.1 := congrArg Prod.fst hx
@@ -80,7 +77,7 @@ theorem stateImage_sync_step_complete (H : A → Prop) (b : LTS S A) (c : LTS T 
     (ontoF : Function.Surjective f) (ontoG : Function.Surjective g)
     {x y : U × V} {a : A}
     (h : (syncProduct H (stateImage b f) (stateImage c g)).step x a y) :
-    (stateImage (syncProduct H b c) (pairMap f g)).step x a y := by
+    (stateImage (syncProduct H b c) (Prod.map f g)).step x a y := by
   rcases h with ⟨hh,hb,hc⟩ | ⟨hh,hl | hr⟩
   · obtain ⟨s,s',hs,hx,hy⟩ := hb
     obtain ⟨t,t',ht,hx',hy'⟩ := hc
@@ -97,7 +94,7 @@ theorem stateImage_sync_step_complete (H : A → Prop) (b : LTS S A) (c : LTS T 
 
 theorem stateImage_sync_simulation (H : A → Prop) (b : LTS S A) (c : LTS T A)
     (f : S → U) (g : T → V) :
-    Simulation (stateImage (syncProduct H b c) (pairMap f g))
+    Simulation (stateImage (syncProduct H b c) (Prod.map f g))
       (syncProduct H (stateImage b f) (stateImage c g)) Eq := by
   constructor
   · intro x hx
@@ -109,7 +106,7 @@ theorem stateImage_sync_simulation (H : A → Prop) (b : LTS S A) (c : LTS T A)
 theorem stateImage_sync_bisimulation (H : A → Prop) (b : LTS S A) (c : LTS T A)
     (f : S → U) (g : T → V)
     (ontoF : Function.Surjective f) (ontoG : Function.Surjective g) :
-    Bisimulation (stateImage (syncProduct H b c) (pairMap f g))
+    Bisimulation (stateImage (syncProduct H b c) (Prod.map f g))
       (syncProduct H (stateImage b f) (stateImage c g)) Eq := by
   refine ⟨stateImage_sync_simulation H b c f g,?_⟩
   constructor
@@ -142,7 +139,7 @@ theorem functional_simulation_sync {S T U V A : Type}
     (h : Simulation b b' (fun s u => f s = u))
     (k : Simulation c c' (fun t v => g t = v)) :
     Simulation (syncProduct H b c) (syncProduct H b' c')
-      (fun x y => pairMap f g x = y) := by
+      (fun x y => Prod.map f g x = y) := by
   have sim := simulation_sync H h k
   constructor
   · intro x hx

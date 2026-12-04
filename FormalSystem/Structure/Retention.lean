@@ -49,45 +49,45 @@ def combine {L L' R R' : RootedStructure}
     Retention (RootedStructure.combine L R) (RootedStructure.combine L' R') where
   vertex := (l.vertex.sum r.vertex).option
   edge := (l.edge.sum r.edge).sum (PartialMatch.identity Bool)
-  root := PartialMatch.OptionRel.none
+  root := Option.Rel.none
   source := by
     intro e e' h
-    change PartialMatch.SumRel (l.edge.sum r.edge) (PartialMatch.identity Bool) e e' at h
+    change Sum.LiftRel (l.edge.sum r.edge).relates (PartialMatch.identity Bool).relates e e' at h
     cases h with
-    | left h =>
-      change PartialMatch.SumRel l.edge r.edge _ _ at h
+    | inl h =>
+      change Sum.LiftRel l.edge.relates r.edge.relates _ _ at h
       cases h with
-      | left h => exact PartialMatch.OptionRel.some (PartialMatch.SumRel.left (l.source _ _ h))
-      | right h => exact PartialMatch.OptionRel.some (PartialMatch.SumRel.right (r.source _ _ h))
-    | right h =>
+      | inl h => exact Option.Rel.some (Sum.LiftRel.inl (l.source _ _ h))
+      | inr h => exact Option.Rel.some (Sum.LiftRel.inr (r.source _ _ h))
+    | inr h =>
       change _ = _ at h
       cases h
       rename_i b
       cases b
-      · exact PartialMatch.OptionRel.some (PartialMatch.SumRel.left l.root)
-      · exact PartialMatch.OptionRel.some (PartialMatch.SumRel.right r.root)
+      · exact Option.Rel.some (Sum.LiftRel.inl l.root)
+      · exact Option.Rel.some (Sum.LiftRel.inr r.root)
   target := by
     intro e e' h
-    change PartialMatch.SumRel (l.edge.sum r.edge) (PartialMatch.identity Bool) e e' at h
+    change Sum.LiftRel (l.edge.sum r.edge).relates (PartialMatch.identity Bool).relates e e' at h
     cases h with
-    | left h =>
-      change PartialMatch.SumRel l.edge r.edge _ _ at h
+    | inl h =>
+      change Sum.LiftRel l.edge.relates r.edge.relates _ _ at h
       cases h with
-      | left h => exact PartialMatch.OptionRel.some (PartialMatch.SumRel.left (l.target _ _ h))
-      | right h => exact PartialMatch.OptionRel.some (PartialMatch.SumRel.right (r.target _ _ h))
-    | right _ => exact PartialMatch.OptionRel.none
+      | inl h => exact Option.Rel.some (Sum.LiftRel.inl (l.target _ _ h))
+      | inr h => exact Option.Rel.some (Sum.LiftRel.inr (r.target _ _ h))
+    | inr _ => exact Option.Rel.none
 
 theorem combine_left_vertex {L L' R R' : RootedStructure}
     (l : Retention L L') (r : Retention R R')
     {a : L.graph.Vertex} {b : L'.graph.Vertex} (h : l.vertex.relates a b) :
     (l.combine r).vertex.relates ((leftChild L R).vertex a) ((leftChild L' R').vertex b) :=
-  PartialMatch.OptionRel.some (PartialMatch.SumRel.left h)
+  Option.Rel.some (Sum.LiftRel.inl h)
 
 theorem combine_right_vertex {L L' R R' : RootedStructure}
     (l : Retention L L') (r : Retention R R')
     {a : R.graph.Vertex} {b : R'.graph.Vertex} (h : r.vertex.relates a b) :
     (l.combine r).vertex.relates ((rightChild L R).vertex a) ((rightChild L' R').vertex b) :=
-  PartialMatch.OptionRel.some (PartialMatch.SumRel.right h)
+  Option.Rel.some (Sum.LiftRel.inr h)
 
 end Retention
 end RootedStructure
