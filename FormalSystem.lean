@@ -89,6 +89,7 @@ import FormalSystem.Examples.Behavior.Pushout
 import FormalSystem.System.Observed
 import FormalSystem.System.ObservedBinding
 import FormalSystem.Examples.System.Observed
+import FormalSystem.System.CertifiedObservation
 import FormalSystem.System.SharedObservation
 import FormalSystem.Examples.System.SharedObservation
 import FormalSystem.System.Dynamic.Observation

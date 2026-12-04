@@ -1,4 +1,4 @@
-import FormalSystem.System.SharedObservation
+import FormalSystem.System.CertifiedObservation
 import FormalSystem.System.Dynamic.Certified
 
 set_option warningAsError true
