@@ -13,6 +13,10 @@ structure FeedbackState (S M : Type) where
   belief : Belief S
   memory : M
 
+-- Soundness is a property of the actual state and its belief, independent of the controller.
+def FeedbackState.Sound {S M : Type} (z : FeedbackState S M) : Prop :=
+  Belief.Sound z.belief z.actual
+
 /-- A round consists of a plant step, observation, belief update, and
     controller-memory update. The action label is assumed observable.
     Environment steps are not subject to controller choice. -/
@@ -40,18 +44,16 @@ def toLTS (c : FeedbackController S M U E O) (plant : LTS S (Sum U E)) :
       z'.belief = Belief.update plant c.observe z.belief ao.1 ao.2 ∧
       z'.memory = c.adapt z.memory z'.belief ao.1 ao.2
 
-def Sound (z : FeedbackState S M) : Prop := z.belief z.actual
-
 theorem step_sound (c : FeedbackController S M U E O) (plant : LTS S (Sum U E))
     {z z' : FeedbackState S M} {ao : Sum U E × O}
-    (hk : Sound z) (hs : (c.toLTS plant).step z ao z') : Sound z' := by
+    (hk : FeedbackState.Sound z) (hs : (c.toLTS plant).step z ao z') : FeedbackState.Sound z' := by
   change z'.belief z'.actual
   rw [hs.2.2.2.1]
   exact Belief.update_sound plant c.observe hk hs.2.1 hs.2.2.1
 
 theorem belief_invariant (c : FeedbackController S M U E O) (plant : LTS S (Sum U E))
-    (base : ∀ z, (c.toLTS plant).initial z → Sound z) :
-    (c.toLTS plant).Invariant Sound := by
+    (base : ∀ z, (c.toLTS plant).initial z → FeedbackState.Sound z) :
+    (c.toLTS plant).Invariant FeedbackState.Sound := by
   apply LTS.invariant_induction base
   intro z ao z' hk hs
   exact c.step_sound plant hk hs
@@ -60,13 +62,13 @@ theorem belief_invariant (c : FeedbackController S M U E O) (plant : LTS S (Sum 
 -- environment transitions to preserve the required state predicate.
 theorem closed_loop_safe (c : FeedbackController S M U E O) (plant : LTS S (Sum U E))
     (safe : S → Prop)
-    (baseBelief : ∀ z, (c.toLTS plant).initial z → Sound z)
+    (baseBelief : ∀ z, (c.toLTS plant).initial z → FeedbackState.Sound z)
     (baseSafe : ∀ s, plant.initial s → safe s)
     (controlSafe : ∀ m k u, c.choose m k u →
       Belief.StepSafe plant k (.inl u) safe)
     (envSafe : ∀ s e t, safe s → plant.step s (.inr e) t → safe t) :
     (c.toLTS plant).Invariant (fun z => safe z.actual) := by
-  have both : (c.toLTS plant).Invariant (fun z => Sound z ∧ safe z.actual) := by
+  have both : (c.toLTS plant).Invariant (fun z => FeedbackState.Sound z ∧ safe z.actual) := by
     apply LTS.invariant_induction
     · intro z hz
       exact ⟨baseBelief z hz,baseSafe z.actual hz.1⟩
@@ -96,7 +98,7 @@ theorem environment_step_available (c : FeedbackController S M U E O)
 theorem chosen_step_available (c : FeedbackController S M U E O)
     (plant : LTS S (Sum U E)) (obsTotal : ∀ s, ∃ o, c.observe.compatible s o)
     {z : FeedbackState S M} {u : U}
-    (hk : Sound z) (choice : c.choose z.memory z.belief u)
+    (hk : FeedbackState.Sound z) (choice : c.choose z.memory z.belief u)
     (enabled : Belief.EnabledForAll plant z.belief (.inl u)) :
     ∃ (o : O) (z' : FeedbackState S M),
       (c.toLTS plant).step z (.inl u,o) z' := by
@@ -109,7 +111,7 @@ theorem chosen_step_available (c : FeedbackController S M U E O)
 -- This proves one-step nonblocking, not eventual scheduling or termination.
 theorem nonblocking (c : FeedbackController S M U E O) (plant : LTS S (Sum U E))
     (obsTotal : ∀ s, ∃ o, c.observe.compatible s o)
-    (beliefSound : (c.toLTS plant).Invariant Sound)
+    (beliefSound : (c.toLTS plant).Invariant FeedbackState.Sound)
     (available : ∀ z, (c.toLTS plant).Reachable z →
       ∃ u, c.choose z.memory z.belief u ∧ Belief.EnabledForAll plant z.belief (.inl u)) :
     ∀ z, (c.toLTS plant).Reachable z →

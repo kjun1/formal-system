@@ -162,11 +162,11 @@ theorem start_initial : closedLoop.initial start :=
   ⟨rfl,⟨fun _ => Iff.rfl,rfl⟩⟩
 
 theorem initial_belief_sound : ∀ z, closedLoop.initial z →
-    FeedbackController.Sound z := by
+    FeedbackState.Sound z := by
   intro z hz
   exact (hz.2.1 z.actual).mpr hz.1
 
-theorem sound_reachable : closedLoop.Invariant FeedbackController.Sound :=
+theorem sound_reachable : closedLoop.Invariant FeedbackState.Sound :=
   controller.belief_invariant plant initial_belief_sound
 
 theorem integrity_invariant : closedLoop.Invariant (fun z => integrity z.actual) := by
