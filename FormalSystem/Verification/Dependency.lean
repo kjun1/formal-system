@@ -1,4 +1,3 @@
-import FormalSystem.Verification.Assessment
 import FormalSystem.Foundation.Relations
 
 set_option warningAsError true
@@ -79,17 +78,6 @@ theorem reuse_if_unaffected (dep : D → D → Prop) (root : D)
     (proofOld : claim old) : claim next :=
   reuse_of_agreement dep root locality
     ((unaffected_iff_agrees dep root old next).mp unaffected) proofOld
-
--- Conditional proof reuse needs stability of the whole proposition,
--- including its assumptions. Applicability is checked at the new state.
-theorem reuse_discharge (dep : D → D → Prop) (root : D)
-    (v : VerificationObligation (D → V))
-    (locality : LocalClaim dep root (fun state => v.assumption state → v.claim state))
-    {old next : D → V} (unaffected : ¬ Affected dep (Changed old next) root)
-    (proofOld : v.assumption old → v.claim old)
-    (newAssumption : v.assumption next) : v.DischargedAt next :=
-  ⟨newAssumption,
-    (reuse_if_unaffected dep root locality unaffected proofOld) newAssumption⟩
 
 end VerificationDependency
 end Holarchy

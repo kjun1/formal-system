@@ -25,11 +25,14 @@ import FormalSystem.Examples.System.Management
 import FormalSystem.Design.Intent
 import FormalSystem.Design.Allocation
 import FormalSystem.Examples.Design.Allocation
+import FormalSystem.Behavior.Observation
 import FormalSystem.Control.Decision
 import FormalSystem.Control.Feedback
 import FormalSystem.Examples.Control.Feedback
 import FormalSystem.Verification.Assessment
 import FormalSystem.Verification.Dependency
+import FormalSystem.Verification.Evidence
+import FormalSystem.Verification.Validation
 import FormalSystem.Examples.Verification.Assessment
 import FormalSystem.History.Timed
 import FormalSystem.Examples.History.Timed

@@ -1,5 +1,5 @@
-import FormalSystem.Control.Decision
-import FormalSystem.System.Dynamic.Model
+import FormalSystem.Behavior.Observation
+import FormalSystem.Behavior.Composition
 
 set_option warningAsError true
 
