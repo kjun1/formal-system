@@ -95,6 +95,8 @@ import FormalSystem.Profiles.Workflow
 import FormalSystem.Profiles.WorkflowBinding
 
 -- Examples and integration witnesses
+import FormalSystem.Examples.Foundation.PartialMatch
+
 import FormalSystem.Examples.Core.Basic
 import FormalSystem.Examples.Core.Category
 import FormalSystem.Examples.Core.Laws
@@ -136,8 +138,12 @@ import FormalSystem.Examples.History.Bound
 import FormalSystem.Examples.History.Cutover
 import FormalSystem.Examples.History.Timed
 import FormalSystem.Examples.History.Tracked
+import FormalSystem.Examples.History.Versioning
 
 import FormalSystem.Examples.Verification.Assessment
+import FormalSystem.Examples.Verification.Dependency
+import FormalSystem.Examples.Verification.Evidence
+import FormalSystem.Examples.Verification.Validation
 
 import FormalSystem.Examples.Profiles.Operation
 import FormalSystem.Examples.Profiles.Resources
