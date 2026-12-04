@@ -116,18 +116,16 @@ def changedInput (d : Nat) : Nat := if d = 2 then 1 else 0
 def changedUnrelated (d : Nat) : Nat := if d = 3 then 1 else 0
 
 theorem indirect_impact : Affected dep (Changed oldState changedInput) 0 := by
-  refine ⟨2, Or.inr (Relation.TransGen.trans (Relation.TransGen.single (Or.inl ⟨rfl,rfl⟩))
-    (Relation.TransGen.single (Or.inr ⟨rfl,rfl⟩))), ?_⟩
+  refine ⟨2, Relation.ReflTransGen.tail
+    (Relation.ReflTransGen.single (Or.inl ⟨rfl,rfl⟩)) (Or.inr ⟨rfl,rfl⟩), ?_⟩
   change (0 : Nat) ≠ 1
   decide
 
 theorem footprint_bound {d : Nat} (h : Footprint dep 0 d) : d ≤ 2 := by
-  cases h with
-  | inl he =>
-    subst d
+  rcases Relation.reflTransGen_iff_eq_or_transGen.mp h with he | hp
+  · subst d
     decide
-  | inr hp =>
-    have bound : ∀ a b, Relation.TransGen dep a b → b ≤ 2 := by
+  · have bound : ∀ a b, Relation.TransGen dep a b → b ≤ 2 := by
       intro a b path
       induction path using Relation.TransGen.trans_induction_on with
       | base he =>
@@ -150,8 +148,8 @@ def claim (s : Nat → Nat) : Prop := s 2 = 0
 theorem claim_local : LocalClaim dep 0 claim := by
   intro old next agree h
   have hf : Footprint dep 0 2 :=
-    Or.inr (Relation.TransGen.trans (Relation.TransGen.single (Or.inl ⟨rfl,rfl⟩))
-      (Relation.TransGen.single (Or.inr ⟨rfl,rfl⟩)))
+    Relation.ReflTransGen.tail
+      (Relation.ReflTransGen.single (Or.inl ⟨rfl,rfl⟩)) (Or.inr ⟨rfl,rfl⟩)
   exact (agree 2 hf).symm.trans h
 
 theorem reuse_unrelated_change : claim changedUnrelated :=
@@ -172,11 +170,10 @@ theorem incomplete_dependency_not_safe :
   constructor
   · intro h
     obtain ⟨d,hf,hc⟩ := h
-    cases hf with
-    | inl eq =>
-      subst d
+    rcases Relation.reflTransGen_iff_eq_or_transGen.mp hf with eq | p
+    · subst d
       exact hc rfl
-    | inr p => exact no_empty_path p
+    · exact no_empty_path p
   · constructor
     · rfl
     · intro h

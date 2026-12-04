@@ -149,11 +149,10 @@ def activeScope (m : Model) (t : m.Time) (root member : m.Individual) : Prop :=
 theorem active_scope_member_exists (m : Model) (wf : m.WellFormed) (t : m.Time)
     {root member : m.Individual} (h : m.activeScope t root member) :
     m.individualExists member t := by
-  cases h.2 with
-  | inl eq =>
-    subst member
+  rcases Relation.reflTransGen_iff_eq_or_transGen.mp h.2 with eq | hp
+  · subst member
     exact h.1
-  | inr hp => exact (path_endpoints m wf t hp).1
+  · exact (path_endpoints m wf t hp).1
 
 theorem active_scope_trans (m : Model) (t : m.Time)
     {a b c : m.Individual} (hab : m.activeScope t b a)
@@ -163,7 +162,7 @@ theorem active_scope_trans (m : Model) (t : m.Time)
 theorem absent_root_not_active (m : Model) (t : m.Time)
     (root : m.Individual) (absent : ¬ m.individualExists root t) :
     InScope (m.part t) root root ∧ ¬ m.activeScope t root root :=
-  ⟨Or.inl rfl,fun h => absent h.1⟩
+  ⟨Relation.ReflTransGen.refl,fun h => absent h.1⟩
 
 end Model
 

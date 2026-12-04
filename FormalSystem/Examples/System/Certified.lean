@@ -29,7 +29,7 @@ def singletonTopology : RootedStructure where
   covers := by
     intro v
     cases v
-    exact Or.inl rfl
+    exact Relation.ReflTransGen.refl
 
 -- Each component has an actual hidden Boolean state. A read toggles
 -- that state; only the read action is permitted.

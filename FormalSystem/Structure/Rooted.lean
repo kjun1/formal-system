@@ -120,10 +120,10 @@ theorem attach_edge (G : IdentifiedGraph) {J : Type} (attach : J → G.Vertex) (
 theorem path_to_parent (G : IdentifiedGraph) {J : Type} (attach : J → G.Vertex)
     (j : J) {x : G.Vertex} (h : InScope G.adj (attach j) x) :
     Relation.TransGen (addRoot G attach).adj (some x) none := by
-  rcases h with he | hp
-  · subst x
-    exact Relation.TransGen.single (attach_edge G attach j)
-  · exact Relation.TransGen.trans ((includeOld G attach).map_path hp) (Relation.TransGen.single (attach_edge G attach j))
+  have lifted : Relation.ReflTransGen (addRoot G attach).adj (some x) (some (attach j)) :=
+    Relation.ReflTransGen.lift (includeOld G attach).vertex
+      (fun _ _ e => (includeOld G attach).map_adj e) h
+  exact Relation.TransGen.tail' lifted (attach_edge G attach j)
 
 end IdentifiedGraph
 
@@ -149,20 +149,18 @@ def combinedGraph (L R : RootedStructure) : IdentifiedGraph :=
 theorem combined_covers (L R : RootedStructure) (v : (combinedGraph L R).Vertex) :
     InScope (combinedGraph L R).adj none v := by
   cases v with
-  | none => exact Or.inl rfl
+  | none => exact Relation.ReflTransGen.refl
   | some v =>
-    apply Or.inr
+    apply Relation.TransGen.to_reflTransGen
     cases v with
     | inl a =>
       apply path_to_parent (disjoint L.graph R.graph) (childRoots L R) false
-      rcases L.covers a with he | hp
-      · exact Or.inl (congrArg (disjointLeft L.graph R.graph).vertex he)
-      · exact Or.inr ((disjointLeft L.graph R.graph).map_path hp)
+      exact Relation.ReflTransGen.lift (disjointLeft L.graph R.graph).vertex
+        (fun _ _ e => (disjointLeft L.graph R.graph).map_adj e) (L.covers a)
     | inr b =>
       apply path_to_parent (disjoint L.graph R.graph) (childRoots L R) true
-      rcases R.covers b with he | hp
-      · exact Or.inl (congrArg (disjointRight L.graph R.graph).vertex he)
-      · exact Or.inr ((disjointRight L.graph R.graph).map_path hp)
+      exact Relation.ReflTransGen.lift (disjointRight L.graph R.graph).vertex
+        (fun _ _ e => (disjointRight L.graph R.graph).map_adj e) (R.covers b)
 
 def combine (L R : RootedStructure) : RootedStructure where
   graph := combinedGraph L R

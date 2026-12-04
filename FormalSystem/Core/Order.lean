@@ -26,16 +26,14 @@ def Model.ActiveIndividual (m : Model) (t : m.Time) :=
 def Model.activePartOrder (m : Model) (hv : m.HolarchyValid) (t : m.Time) :
     PartialOrder (m.ActiveIndividual t) where
   le := fun a b => InScope (m.part t) b.val a.val
-  le_refl := fun _ => Or.inl rfl
+  le_refl := fun _ => Relation.ReflTransGen.refl
   le_trans := fun _ _ _ h k => scope_trans h k
   le_antisymm := by
     intro a b hab hba
     apply Subtype.ext
-    rcases hab with he | hp
-    · exact he
-    · rcases hba with he | hq
-      · exact he.symm
-      · exact False.elim (hv.2 t a.val a.property (Relation.TransGen.trans hp hq))
+    rcases Relation.reflTransGen_iff_eq_or_transGen.mp hab with he | hp
+    · exact he.symm
+    · exact False.elim (hv.2 t a.val a.property (Relation.TransGen.trans_left hp hba))
 
 theorem Model.active_part_le (m : Model) (hv : m.HolarchyValid) (t : m.Time)
     (a b : m.ActiveIndividual t) :
@@ -56,14 +54,12 @@ theorem Model.active_part_lt (m : Model) (hv : m.HolarchyValid) (t : m.Time)
     ¬ InScope (m.part t) a.val b.val) ↔ Relation.TransGen (m.part t) a.val b.val
   constructor
   · intro h
-    rcases h.1 with he | hp
-    · exact False.elim (h.2 (Or.inl he.symm))
+    rcases Relation.reflTransGen_iff_eq_or_transGen.mp h.1 with he | hp
+    · exact False.elim (h.2 (Relation.reflTransGen_iff_eq_or_transGen.mpr (Or.inl he.symm)))
     · exact hp
   · intro hp
-    refine ⟨Or.inr hp,?_⟩
+    refine ⟨hp.to_reflTransGen,?_⟩
     intro h
-    rcases h with he | hq
-    · exact hv.2 t a.val a.property (by simpa only [he] using hp)
-    · exact hv.2 t a.val a.property (Relation.TransGen.trans hp hq)
+    exact hv.2 t a.val a.property (Relation.TransGen.trans_left hp h)
 
 end Holarchy

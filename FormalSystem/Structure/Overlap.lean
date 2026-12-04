@@ -43,22 +43,20 @@ theorem covers (o : Overlap L R) (v : o.graph.Vertex) :
     InScope o.graph.adj none v := by
   change InScope (addRoot o.glued o.roots).adj none v
   cases v with
-  | none => exact Or.inl rfl
+  | none => exact Relation.ReflTransGen.refl
   | some v =>
-    apply Or.inr
+    apply Relation.TransGen.to_reflTransGen
     refine Quot.inductionOn v ?_
     intro x
     cases x with
     | inl a =>
       apply path_to_parent o.glued o.roots false
-      rcases L.covers a with he | hp
-      · exact Or.inl (congrArg (inLeft o.left o.right).vertex he)
-      · exact Or.inr ((inLeft o.left o.right).map_path hp)
+      exact Relation.ReflTransGen.lift (inLeft o.left o.right).vertex
+        (fun _ _ e => (inLeft o.left o.right).map_adj e) (L.covers a)
     | inr b =>
       apply path_to_parent o.glued o.roots true
-      rcases R.covers b with he | hp
-      · exact Or.inl (congrArg (inRight o.left o.right).vertex he)
-      · exact Or.inr ((inRight o.left o.right).map_path hp)
+      exact Relation.ReflTransGen.lift (inRight o.left o.right).vertex
+        (fun _ _ e => (inRight o.left o.right).map_adj e) (R.covers b)
 
 def combine (o : Overlap L R) : RootedStructure where
   graph := o.graph

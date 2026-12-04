@@ -228,9 +228,7 @@ theorem map_active_scope (f : Hom X Y) {t : X.Time} {root a : X.Individual}
     (h : X.toModel.activeScope t root a) :
     Y.toModel.activeScope (f.time t) (f.individual root) (f.individual a) := by
   refine ⟨f.mapExists (.inl root) t h.1,?_⟩
-  rcases h.2 with he | hp
-  · exact Or.inl (congrArg f.individual he)
-  · exact Or.inr (f.map_path hp)
+  exact Relation.ReflTransGen.lift f.individual (fun _ _ hp => f.map_part hp) h.2
 
 theorem acyclic_of_target (f : Hom X Y) (valid : Y.toModel.HolarchyValid) :
     ∀ t i, X.toModel.individualExists i t → ¬ Relation.TransGen (X.toModel.part t) i i := by
