@@ -1,38 +1,10 @@
-import FormalSystem.Foundation.Relations
+import FormalSystem.Core.Structure
 import FormalSystem.System.Dynamic.Model
 import FormalSystem.Semantics.Contract
 
 set_option warningAsError true
 
 namespace Holarchy
-
-namespace Model
-
--- InScope is a generic graph predicate. A model-level scope also requires
--- the root individual to exist at the selected time.
-def activeScope (m : Model) (t : m.Time) (root member : m.Individual) : Prop :=
-  m.individualExists root t ∧ InScope (m.part t) root member
-
-theorem active_scope_member_exists (m : Model) (wf : m.WellFormed) (t : m.Time)
-    {root member : m.Individual} (h : m.activeScope t root member) :
-    m.individualExists member t := by
-  cases h.2 with
-  | inl eq =>
-    subst member
-    exact h.1
-  | inr hp => exact (path_endpoints m wf t hp).1
-
-theorem active_scope_trans (m : Model) (t : m.Time)
-    {a b c : m.Individual} (hab : m.activeScope t b a)
-    (hbc : m.activeScope t c b) : m.activeScope t c a :=
-  ⟨hbc.1,scope_trans hab.2 hbc.2⟩
-
-theorem absent_root_not_active (m : Model) (t : m.Time)
-    (root : m.Individual) (absent : ¬ m.individualExists root t) :
-    InScope (m.part t) root root ∧ ¬ m.activeScope t root root :=
-  ⟨Or.inl rfl,fun h => absent h.1⟩
-
-end Model
 
 -- A timed run is an explicit conformance witness for a recorded sequence
 -- of actions and target times. It is not a claim that a possible run

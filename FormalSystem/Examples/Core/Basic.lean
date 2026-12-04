@@ -1,4 +1,4 @@
-import FormalSystem.Foundation.Relations
+import FormalSystem.Core.Structure
 
 set_option warningAsError true
 

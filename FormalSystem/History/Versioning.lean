@@ -71,20 +71,6 @@ theorem selected_history_roundtrip (cat : VersionCatalog V I K C T)
 
 end VersionCatalog
 
--- A rank is an optional sufficient certificate of acyclicity, not calendar time.
-theorem path_rank_increases {X : Type} {r : X → X → Prop}
-    (rank : X → Nat) (strict : ∀ x y, r x y → rank x < rank y)
-    {x y : X} (h : Path r x y) : rank x < rank y := by
-  induction h with
-  | edge h => exact strict _ _ h
-  | join _ _ ih1 ih2 => exact Nat.lt_trans ih1 ih2
-
-theorem ranked_acyclic {X : Type} {r : X → X → Prop}
-    (rank : X → Nat) (strict : ∀ x y, r x y → rank x < rank y) :
-    ∀ x, ¬ Path r x x := by
-  intro x h
-  exact (Nat.lt_irrefl (rank x)) (path_rank_increases rank strict h)
-
 namespace VersionCatalog
 
 variable {V I K C T : Type}

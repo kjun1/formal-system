@@ -1,5 +1,6 @@
 import FormalSystem.History.Versioning
 import FormalSystem.System.Dynamic.Model
+import Mathlib.Logic.Relation
 
 set_option warningAsError true
 
@@ -101,6 +102,15 @@ theorem translated_satisfaction (m : Migration S T) {F J : Type}
     {s : S} {t : T} (hr : m.relates s t) (p : Specification F) :
     dst.Satisfies t (tr.translateSpec p) ↔ src.Satisfies s p := by
   rw [tr.satisfaction_iff t p, pres s t hr]
+
+theorem compose_relation (m : Migration S T) (n : Migration T U) :
+    (m.compose n).relates = Relation.Comp m.relates n.relates :=
+  rfl
+
+theorem compose_assoc_relation (m : Migration S T) (n : Migration T U)
+    (p : Migration U V) :
+    ((m.compose n).compose p).relates = (m.compose (n.compose p)).relates :=
+  Relation.comp_assoc
 
 end Migration
 

@@ -1,42 +1,9 @@
-import FormalSystem.History.Timed
-import FormalSystem.System.Management
-import Mathlib.Logic.Relation
+import FormalSystem.Core.Structure
 import Mathlib.Order.Defs.PartialOrder
 
 set_option warningAsError true
 
 namespace Holarchy
-
--- The existing positive closure and mathlib's standard closure describe
--- the same relation. Keep the domain-facing API while reusing library laws.
-theorem path_iff_transGen {X : Type} {r : X → X → Prop} {a b : X} :
-    Path r a b ↔ Relation.TransGen r a b := by
-  constructor
-  · intro h
-    induction h with
-    | edge h => exact Relation.TransGen.single h
-    | join _ _ ih1 ih2 => exact ih1.trans ih2
-  · intro h
-    induction h with
-    | single h => exact Path.edge h
-    | tail _ hstep ih => exact Path.join ih (Path.edge hstep)
-
-theorem path_eq_transGen {X : Type} (r : X → X → Prop) :
-    Path r = Relation.TransGen r :=
-  funext fun _ => funext fun _ => propext path_iff_transGen
-
-theorem scope_iff_reflTransGen {X : Type} {r : X → X → Prop} {a b : X} :
-    InScope r b a ↔ Relation.ReflTransGen r a b := by
-  rw [Relation.reflTransGen_iff_eq_or_transGen]
-  constructor
-  · intro h
-    rcases h with h | h
-    · exact Or.inl h.symm
-    · exact Or.inr (path_iff_transGen.mp h)
-  · intro h
-    rcases h with h | h
-    · exact Or.inl h.symm
-    · exact Or.inr (path_iff_transGen.mpr h)
 
 -- The current model supplies the order, rather than installing a
 -- global order instance for an arbitrary mathematical carrier.
@@ -99,18 +66,4 @@ theorem Model.active_part_lt (m : Model) (hv : m.HolarchyValid) (t : m.Time)
     · exact hv.2 t a.val a.property (by simpa only [he] using hp)
     · exact hv.2 t a.val a.property (Path.join hp hq)
 
-namespace Migration
-
-variable {S T U V : Type}
-
-theorem compose_relation (m : Migration S T) (n : Migration T U) :
-    (m.compose n).relates = Relation.Comp m.relates n.relates :=
-  rfl
-
-theorem compose_assoc_relation (m : Migration S T) (n : Migration T U)
-    (p : Migration U V) :
-    ((m.compose n).compose p).relates = (m.compose (n.compose p)).relates :=
-  Relation.comp_assoc
-
-end Migration
 end Holarchy
