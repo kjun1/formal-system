@@ -27,7 +27,7 @@ theorem matches_acyclic (binding : StructureBinding m G)
   intro i hp
   have hc : Relation.TransGen (m.part t) i i :=
     Relation.TransGen.mono (fun a b h => (hmatch.2 a b).mp h) hp
-  exact (holarchy_strict_order m valid t).1 i hc
+  exact (m.holarchy_strict_order valid t).1 i hc
 
 end StructureBinding
 
