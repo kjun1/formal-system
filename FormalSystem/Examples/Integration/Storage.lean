@@ -4,6 +4,7 @@ import FormalSystem.Verification.Assessment
 import FormalSystem.History.Versioning
 import FormalSystem.Design.Allocation
 import FormalSystem.Verification.Validation
+import FormalSystem.Core.Binding
 
 set_option warningAsError true
 

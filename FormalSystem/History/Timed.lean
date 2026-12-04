@@ -1,6 +1,6 @@
-import FormalSystem.Core.Structure
-import FormalSystem.System.Dynamic.Model
-import FormalSystem.Semantics.Contract
+import FormalSystem.Core.Model
+import FormalSystem.Behavior.LTS
+import Mathlib.Data.List.Basic
 
 set_option warningAsError true
 
@@ -49,53 +49,29 @@ theorem initial_trace (run : TimedRun m b stateAt t entries u)
     b.FiniteTrace (entries.map Prod.fst) :=
   ⟨stateAt t,stateAt u,initial,run.to_run⟩
 
-theorem contract_of_run (run : TimedRun m b stateAt t entries u)
-    (initial : b.initial (stateAt t)) (c : Contract (List A))
-    (conforms : c.Conforms b.FiniteTrace)
-    (premise : c.premise (entries.map Prod.fst)) :
-    c.promise (entries.map Prod.fst) :=
-  conforms _ (run.initial_trace initial) premise
+-- A recorded finite run constrains the observed start and target times.
+-- It does not constrain unobserved intermediate physical times.
+theorem end_visited (run : TimedRun m b stateAt t entries u) :
+    u ∈ t :: entries.map Prod.snd := by
+  induction run with
+  | nil t => exact List.mem_cons_self
+  | cons _ _ _ _ ih => exact List.mem_cons_of_mem _ ih
+
+theorem reachable_visited (run : TimedRun m b stateAt t entries u) :
+    b.Reachable (stateAt t) →
+      ∀ v, v ∈ t :: entries.map Prod.snd → b.Reachable (stateAt v) := by
+  induction run with
+  | nil t =>
+    intro hr v hv
+    have he : v = t := by simpa using hv
+    subst v
+    exact hr
+  | @cons t next u a tail _ _ hs _ ih =>
+    intro hr v hv
+    rcases List.mem_cons.mp hv with he | hm
+    · subst v
+      exact hr
+    · exact ih (LTS.reachable_step hr hs) v hm
 
 end TimedRun
-
--- This is a partial structural view, not a complete graph encoding.
--- The same Individual carrier is used for the Core and the configuration.
-structure StructureBinding (m : Model) (G : Type) where
-  active : G → m.Individual → Prop
-  part : G → m.Individual → m.Individual → Prop
-
-namespace StructureBinding
-
-variable {m : Model} {G A R : Type} {Local : G → Type}
-
-def Matches (binding : StructureBinding m G) (g : G) (t : m.Time) : Prop :=
-  (∀ i, binding.active g i ↔ m.individualExists i t) ∧
-  (∀ a b, binding.part g a b ↔ m.part t a b)
-
-theorem matches_acyclic (binding : StructureBinding m G)
-    (valid : m.HolarchyValid) {g : G} {t : m.Time}
-    (hmatch : binding.Matches g t) :
-    ∀ i, ¬ Path (binding.part g) i i := by
-  intro i hp
-  have hc : Path (m.part t) i i :=
-    path_mono (fun a b h => (hmatch.2 a b).mp h) hp
-  exact (holarchy_strict_order m valid t).1 i hc
-
--- Normal steps cannot change the matched active-individual or Part-of
--- projection. Other Relationship kinds are outside this view.
-theorem normal_step_preserves_slice (binding : StructureBinding m G)
-    (d : DynamicSystem G Local A R)
-    {t u : m.Time} {x y : DynamicState G Local} {a : A}
-    (hx : binding.Matches x.1 t) (hy : binding.Matches y.1 u)
-    (hs : d.toLTS.step x (.inl a) y) :
-    (∀ i, m.individualExists i t ↔ m.individualExists i u) ∧
-      (∀ p q, m.part t p q ↔ m.part u p q) := by
-  have he : x.1 = y.1 := d.normal_preserves_structure hs
-  constructor
-  · intro i
-    rw [← hx.1 i, ← hy.1 i, he]
-  · intro p q
-    rw [← hx.2 p q, ← hy.2 p q, he]
-
-end StructureBinding
 end Holarchy

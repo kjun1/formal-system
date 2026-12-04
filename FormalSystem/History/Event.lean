@@ -1,8 +1,23 @@
-import FormalSystem.Core.Binding
+import FormalSystem.History.Timed
+import FormalSystem.Semantics.Contract
 
 set_option warningAsError true
 
 namespace Holarchy
+
+namespace TimedRun
+
+variable {m : Model} {S A : Type} {b : LTS S A} {stateAt : m.Time → S}
+variable {t u : m.Time} {entries : List (A × m.Time)}
+
+theorem contract_of_run (run : TimedRun m b stateAt t entries u)
+    (initial : b.initial (stateAt t)) (c : Contract (List A))
+    (conforms : c.Conforms b.FiniteTrace)
+    (premise : c.premise (entries.map Prod.fst)) :
+    c.promise (entries.map Prod.fst) :=
+  conforms _ (run.initial_trace initial) premise
+
+end TimedRun
 
 -- Events are Individuals with an event classification and occurrence
 -- semantics. A recorded action label is not itself an occurrence.

@@ -37,6 +37,7 @@ import FormalSystem.Examples.Verification.Assessment
 import FormalSystem.History.Timed
 import FormalSystem.Examples.History.Timed
 import FormalSystem.Core.Binding
+import FormalSystem.System.Dynamic.Binding
 import FormalSystem.History.Event
 import FormalSystem.Examples.History.Binding
 import FormalSystem.Behavior.Shared
@@ -76,6 +77,7 @@ import FormalSystem.Examples.Behavior.Recovery
 import FormalSystem.Behavior.Liveness
 import FormalSystem.Examples.Behavior.Liveness
 import FormalSystem.Profiles.Workflow
+import FormalSystem.Profiles.WorkflowBinding
 import FormalSystem.Examples.Profiles.Workflow
 import FormalSystem.Profiles.Operation
 import FormalSystem.Examples.Profiles.Operation
@@ -99,5 +101,6 @@ import FormalSystem.System.Dynamic.Observation
 import FormalSystem.Examples.System.Dynamic.Observation
 import FormalSystem.History.Cutover
 import FormalSystem.Examples.History.Cutover
+import FormalSystem.History.Retained
 import FormalSystem.History.Tracked
 import FormalSystem.Examples.History.Tracked

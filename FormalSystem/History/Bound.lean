@@ -1,105 +1,10 @@
 import FormalSystem.History.Event
 import Mathlib.Data.List.Basic
+import FormalSystem.Core.Binding
 
 set_option warningAsError true
 
 namespace Holarchy
-
-/-- A single state view supplies the graph and metadata of the same Core
-    slice. The configuration projection need not be injective: attributes
-    and classifications may change without a structural reconfiguration. -/
-structure ConfigurationBinding (m : Model) (G S : Type) where
-  configuration : S → G
-  graph : GraphBinding m G
-  metadata : MetadataBinding m S
-
-namespace ConfigurationBinding
-
-variable {m : Model} {G S : Type}
-
-def Matches (b : ConfigurationBinding m G S) (s : S) (t : m.Time) : Prop :=
-  b.graph.Matches (b.configuration s) t ∧ b.metadata.Matches s t
-
-def toStructureBinding (b : ConfigurationBinding m G S) : StructureBinding m S where
-  active s := b.graph.activeIndividual (b.configuration s)
-  part s := b.graph.part (b.configuration s)
-
-theorem projected_matches (b : ConfigurationBinding m G S)
-    {s : S} {t : m.Time} (h : b.Matches s t) :
-    b.toStructureBinding.Matches s t :=
-  b.graph.projected_matches h.1
-
-theorem projected_acyclic (b : ConfigurationBinding m G S)
-    (valid : m.HolarchyValid) {s : S} {t : m.Time} (h : b.Matches s t) :
-    ∀ i, ¬ Path (b.toStructureBinding.part s) i i :=
-  b.toStructureBinding.matches_acyclic valid (b.projected_matches h)
-
--- Endpoint existence uses the endpoint's own time, not the time anchor
--- of the relationship slice.
-theorem endpoint_exists_at_reference (b : ConfigurationBinding m G S)
-    (wf : m.WellFormed) {s : S} {t : m.Time} (h : b.Matches s t)
-    {q : m.Relationship} (active : b.graph.activeRelationship (b.configuration s) q)
-    {refs : List (RelativeEndpoint m)}
-    (ends : b.graph.endpointRefs (b.configuration s) q = some refs)
-    {e : RelativeEndpoint m} (member : e ∈ refs) :
-    m.individualExists (RelativeEndpoint.resolve (m := m) t e).1
-      (RelativeEndpoint.resolve (m := m) t e).2 := by
-  have decoded := b.graph.endpoint_roundtrip h.1 active
-  rw [ends] at decoded
-  have exactEnds : m.endpoints q t =
-      some (refs.map (RelativeEndpoint.resolve (m := m) t)) := decoded.symm
-  exact wf.endpointExistence q t _ ((h.1.relationships q).mp active)
-    exactEnds _ (List.mem_map.mpr ⟨e,member,rfl⟩)
-
-theorem same_configuration_preserves_identities (b : ConfigurationBinding m G S)
-    {s u : S} {t v : m.Time} (hs : b.Matches s t) (hu : b.Matches u v)
-    (eq : b.configuration s = b.configuration u) :
-    (∀ i, m.individualExists i t ↔ m.individualExists i v) ∧
-      (∀ q, m.relationshipExists q t ↔ m.relationshipExists q v) := by
-  constructor
-  · intro i
-    rw [← hs.1.individuals i, ← hu.1.individuals i, eq]
-  · intro q
-    rw [← hs.1.relationships q, ← hu.1.relationships q, eq]
-
-theorem attribute_exact (b : ConfigurationBinding m G S)
-    {s : S} {t : m.Time} (h : b.Matches s t)
-    (a : m.Attribute) {x : Sum m.Individual m.Relationship} (active : m.existsAt x t) :
-    b.metadata.attrValue a s x = m.attrValue a x t :=
-  h.2.attributes a x active
-
-end ConfigurationBinding
-
-namespace TimedRun
-
-variable {m : Model} {S A : Type} {b : LTS S A} {stateAt : m.Time → S}
-variable {t u : m.Time} {entries : List (A × m.Time)}
-
--- A recorded finite run constrains the observed start and target times.
--- It does not constrain unobserved intermediate physical times.
-theorem end_visited (run : TimedRun m b stateAt t entries u) :
-    u ∈ t :: entries.map Prod.snd := by
-  induction run with
-  | nil t => exact List.mem_cons_self
-  | cons _ _ _ _ ih => exact List.mem_cons_of_mem _ ih
-
-theorem reachable_visited (run : TimedRun m b stateAt t entries u) :
-    b.Reachable (stateAt t) →
-      ∀ v, v ∈ t :: entries.map Prod.snd → b.Reachable (stateAt v) := by
-  induction run with
-  | nil t =>
-    intro hr v hv
-    have he : v = t := by simpa using hv
-    subst v
-    exact hr
-  | @cons t next u a tail _ _ hs _ ih =>
-    intro hr v hv
-    rcases List.mem_cons.mp hv with he | hm
-    · subst v
-      exact hr
-    · exact ih (LTS.reachable_step hr hs) v hm
-
-end TimedRun
 
 /-- A bounded evidence claim over one common Model, state trajectory and
     explicit event log. Behavioral conformance cannot create occurrences.
