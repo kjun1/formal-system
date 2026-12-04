@@ -1,5 +1,4 @@
-import FormalSystem.History.Versioning
-import FormalSystem.System.Dynamic.Model
+import FormalSystem.Behavior.LTS
 import Mathlib.Logic.Relation
 
 set_option warningAsError true
@@ -93,15 +92,6 @@ theorem preserves_predicate (m : Migration S T)
     (hp : p (f s)) : p (g t) := by
   rw [← pres s t hr]
   exact hp
-
--- A migration compatible with the model reduct transports satisfaction.
-theorem translated_satisfaction (m : Migration S T) {F J : Type}
-    {src : Semantics S F} {dst : Semantics T J}
-    (tr : SemanticTranslation src dst)
-    (pres : ∀ s t, m.relates s t → tr.reduct t = s)
-    {s : S} {t : T} (hr : m.relates s t) (p : Specification F) :
-    dst.Satisfies t (tr.translateSpec p) ↔ src.Satisfies s p := by
-  rw [tr.satisfaction_iff t p, pres s t hr]
 
 theorem compose_relation (m : Migration S T) (n : Migration T U) :
     (m.compose n).relates = Relation.Comp m.relates n.relates :=

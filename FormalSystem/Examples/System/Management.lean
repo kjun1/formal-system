@@ -1,5 +1,6 @@
 import FormalSystem.System.Management
 import FormalSystem.Examples.Representation.Codec
+import FormalSystem.History.Replay
 
 set_option warningAsError true
 
