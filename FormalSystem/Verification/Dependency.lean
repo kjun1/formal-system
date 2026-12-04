@@ -10,24 +10,15 @@ variable {D V : Type}
 /- Edge direction is dependent -> prerequisite. The footprint includes the
    root itself, so changes to a verification target are not omitted. -/
 def Footprint (dep : D → D → Prop) (root item : D) : Prop :=
-  item = root ∨ Relation.TransGen dep root item
+  Relation.ReflTransGen dep root item
 
 def Affected (dep : D → D → Prop) (changed : D → Prop) (root : D) : Prop :=
   ∃ item, Footprint dep root item ∧ changed item
 
 theorem footprint_trans {dep : D → D → Prop} {root mid item : D}
     (h : Footprint dep root mid) (k : Footprint dep mid item) :
-    Footprint dep root item := by
-  cases h with
-  | inl eq =>
-    subst mid
-    exact k
-  | inr hp =>
-    cases k with
-    | inl eq =>
-      subst item
-      exact Or.inr hp
-    | inr hq => exact Or.inr (Relation.TransGen.trans hp hq)
+    Footprint dep root item :=
+  Relation.ReflTransGen.trans h k
 
 theorem affected_propagates {dep : D → D → Prop} {changed : D → Prop}
     {root mid : D} (h : Footprint dep root mid) (k : Affected dep changed mid) :
