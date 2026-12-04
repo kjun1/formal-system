@@ -1,4 +1,4 @@
-import FormalSystem.Semantics.Behavior
+import FormalSystem.Behavior.Composition
 
 set_option warningAsError true
 
@@ -186,14 +186,6 @@ theorem bisimulation_shared (H : A → Prop)
     simulation_shared H h.backward k.backward left' right' left right
       (fun u s hr => (presLeft s u hr).symm)
       (fun v t hr => (presRight t v hr).symm)⟩
-
--- A contract proved for the independent product remains sound for its
--- shared-state restriction. Applicability is a separate obligation.
-theorem shared_contract (H : A → Prop) (b : LTS S A) (c : LTS T A)
-    (left : S → K) (right : T → K) (contract : Contract (List A))
-    (ok : contract.Conforms (syncProduct H b c).FiniteTrace) :
-    contract.Conforms (sharedProduct H b c left right).FiniteTrace :=
-  trace_contract_of_refinement (shared_trace_refines H b c left right) ok
 
 end LTS
 end Holarchy

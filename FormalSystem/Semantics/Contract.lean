@@ -1,4 +1,4 @@
-import FormalSystem.Semantics.Specification
+import Lean
 
 set_option warningAsError true
 
@@ -142,21 +142,4 @@ theorem serial_sound {X H1 H2 : Type}
   exact sufficient h ha hh.1 g1 g2
 
 end Contract
-
-namespace LTS
-
-variable {S T A : Type}
-
-theorem trace_contract_of_refinement {b : LTS S A} {c : LTS T A}
-    {k : Contract (List A)} (h : b.TraceRefines c)
-    (hc : k.Conforms c.FiniteTrace) : k.Conforms b.FiniteTrace :=
-  Contract.conforms_mono h hc
-
-theorem trace_contract_of_simulation {b : LTS S A} {c : LTS T A}
-    {R : S → T → Prop} {k : Contract (List A)}
-    (h : Simulation b c R) (hc : k.Conforms c.FiniteTrace) :
-    k.Conforms b.FiniteTrace :=
-  trace_contract_of_refinement h.trace_refines hc
-
-end LTS
 end Holarchy

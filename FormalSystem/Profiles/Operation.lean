@@ -1,4 +1,5 @@
 import FormalSystem.Semantics.Contract
+import FormalSystem.Behavior.LTS
 
 set_option warningAsError true
 
