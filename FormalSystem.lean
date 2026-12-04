@@ -1,106 +1,145 @@
-import FormalSystem.Core.Model
-import FormalSystem.Core.Structure
+-- Full-library entry point, including all checked examples.
+-- Imports are grouped by responsibility; each module declares its own dependencies.
+
+-- Foundation
+import FormalSystem.Foundation.Gluing
+import FormalSystem.Foundation.PartialMatch
 import FormalSystem.Foundation.Relations
-import FormalSystem.Examples.Core.Basic
-import FormalSystem.Behavior.LTS
-import FormalSystem.Examples.Behavior.LTS
-import FormalSystem.Behavior.Simulation
-import FormalSystem.Behavior.Composition
-import FormalSystem.Examples.Behavior.Composition
-import FormalSystem.System.Dynamic.Model
+
+-- Core
+import FormalSystem.Core.Binding
+import FormalSystem.Core.Category
 import FormalSystem.Core.Edits
-import FormalSystem.Examples.System.Dynamic.Model
-import FormalSystem.Semantics.Specification
-import FormalSystem.Semantics.Contract
+import FormalSystem.Core.Laws
+import FormalSystem.Core.Model
+import FormalSystem.Core.Order
+import FormalSystem.Core.PartGraph
+import FormalSystem.Core.Structure
+
+-- Structure
+import FormalSystem.Structure.Graph
+import FormalSystem.Structure.Overlap
+import FormalSystem.Structure.Pushout
+import FormalSystem.Structure.Retention
+import FormalSystem.Structure.Rooted
+
+-- Behavior
+import FormalSystem.Behavior.Abstraction
+import FormalSystem.Behavior.Category
+import FormalSystem.Behavior.Composition
+import FormalSystem.Behavior.LTS
+import FormalSystem.Behavior.Liveness
+import FormalSystem.Behavior.Observation
+import FormalSystem.Behavior.Pushout
+import FormalSystem.Behavior.Recovery
+import FormalSystem.Behavior.Shared
+import FormalSystem.Behavior.Simulation
+import FormalSystem.Behavior.Transaction
+
+-- Semantics
 import FormalSystem.Semantics.Behavior
-import FormalSystem.Examples.Semantics.Contracts
+import FormalSystem.Semantics.Composition
+import FormalSystem.Semantics.Contract
+import FormalSystem.Semantics.Institution
+import FormalSystem.Semantics.Specification
+import FormalSystem.Semantics.Transport
+
+-- Representation
 import FormalSystem.Representation.Codec
 import FormalSystem.Representation.Replay
-import FormalSystem.Examples.Representation.Codec
-import FormalSystem.History.Versioning
-import FormalSystem.System.Management
-import FormalSystem.Semantics.Transport
-import FormalSystem.History.Replay
-import FormalSystem.Examples.System.Management
-import FormalSystem.Design.Intent
+
+-- Design
 import FormalSystem.Design.Allocation
-import FormalSystem.Examples.Design.Allocation
-import FormalSystem.Behavior.Observation
+import FormalSystem.Design.Intent
+
+-- Control
 import FormalSystem.Control.Decision
 import FormalSystem.Control.Feedback
-import FormalSystem.Examples.Control.Feedback
+import FormalSystem.Control.Hierarchy
+
+-- System
+import FormalSystem.System.Certified
+import FormalSystem.System.CertifiedObservation
+import FormalSystem.System.Dynamic.Async
+import FormalSystem.System.Dynamic.Binding
+import FormalSystem.System.Dynamic.Certified
+import FormalSystem.System.Dynamic.Model
+import FormalSystem.System.Dynamic.Observation
+import FormalSystem.System.Management
+import FormalSystem.System.Observed
+import FormalSystem.System.ObservedBinding
+import FormalSystem.System.Shared
+import FormalSystem.System.SharedObservation
+
+-- History
+import FormalSystem.History.Bound
+import FormalSystem.History.Cutover
+import FormalSystem.History.Event
+import FormalSystem.History.Replay
+import FormalSystem.History.Retained
+import FormalSystem.History.Timed
+import FormalSystem.History.Tracked
+import FormalSystem.History.Versioning
+
+-- Verification
 import FormalSystem.Verification.Assessment
 import FormalSystem.Verification.Dependency
 import FormalSystem.Verification.Evidence
 import FormalSystem.Verification.Validation
-import FormalSystem.Examples.Verification.Assessment
-import FormalSystem.History.Timed
-import FormalSystem.Examples.History.Timed
-import FormalSystem.Core.Binding
-import FormalSystem.System.Dynamic.Binding
-import FormalSystem.History.Event
-import FormalSystem.Examples.History.Binding
-import FormalSystem.Behavior.Shared
-import FormalSystem.Examples.Behavior.Shared
-import FormalSystem.Core.Laws
-import FormalSystem.Examples.Core.Laws
-import FormalSystem.Examples.Integration.Storage
-import FormalSystem.Examples.Integration.StorageEvidence
-import FormalSystem.Core.Order
-import FormalSystem.Core.Category
-import FormalSystem.Examples.Core.Category
-import FormalSystem.Semantics.Institution
-import FormalSystem.Examples.Semantics.Institution
-import FormalSystem.Foundation.Gluing
-import FormalSystem.Structure.Graph
-import FormalSystem.Core.PartGraph
-import FormalSystem.Structure.Pushout
-import FormalSystem.Examples.Structure.Pushout
-import FormalSystem.Semantics.Composition
-import FormalSystem.Behavior.Abstraction
-import FormalSystem.Examples.Behavior.Abstraction
-import FormalSystem.Structure.Rooted
-import FormalSystem.System.Certified
-import FormalSystem.Examples.System.Certified
-import FormalSystem.Structure.Overlap
-import FormalSystem.System.Shared
-import FormalSystem.Examples.System.Shared
-import FormalSystem.Foundation.PartialMatch
-import FormalSystem.Structure.Retention
-import FormalSystem.System.Dynamic.Certified
-import FormalSystem.Examples.System.Dynamic.Certified
-import FormalSystem.System.Dynamic.Async
-import FormalSystem.Examples.System.Dynamic.Async
-import FormalSystem.Behavior.Recovery
-import FormalSystem.Behavior.Transaction
-import FormalSystem.Examples.Behavior.Recovery
-import FormalSystem.Behavior.Liveness
-import FormalSystem.Examples.Behavior.Liveness
+
+-- Profiles
+import FormalSystem.Profiles.Operation
+import FormalSystem.Profiles.Resources
 import FormalSystem.Profiles.Workflow
 import FormalSystem.Profiles.WorkflowBinding
-import FormalSystem.Examples.Profiles.Workflow
-import FormalSystem.Profiles.Operation
-import FormalSystem.Examples.Profiles.Operation
-import FormalSystem.Profiles.Resources
-import FormalSystem.Examples.Profiles.Resources
-import FormalSystem.Control.Hierarchy
-import FormalSystem.Examples.Control.Hierarchy
-import FormalSystem.History.Bound
-import FormalSystem.Examples.History.Bound
-import FormalSystem.Behavior.Category
+
+-- Examples and integration witnesses
+import FormalSystem.Examples.Core.Basic
+import FormalSystem.Examples.Core.Category
+import FormalSystem.Examples.Core.Laws
+
+import FormalSystem.Examples.Structure.Pushout
+
+import FormalSystem.Examples.Behavior.Abstraction
 import FormalSystem.Examples.Behavior.Category
-import FormalSystem.Behavior.Pushout
+import FormalSystem.Examples.Behavior.Composition
+import FormalSystem.Examples.Behavior.LTS
+import FormalSystem.Examples.Behavior.Liveness
 import FormalSystem.Examples.Behavior.Pushout
-import FormalSystem.System.Observed
-import FormalSystem.System.ObservedBinding
-import FormalSystem.Examples.System.Observed
-import FormalSystem.System.CertifiedObservation
-import FormalSystem.System.SharedObservation
-import FormalSystem.Examples.System.SharedObservation
-import FormalSystem.System.Dynamic.Observation
+import FormalSystem.Examples.Behavior.Recovery
+import FormalSystem.Examples.Behavior.Shared
+
+import FormalSystem.Examples.Semantics.Contracts
+import FormalSystem.Examples.Semantics.Institution
+
+import FormalSystem.Examples.Representation.Codec
+
+import FormalSystem.Examples.Design.Allocation
+
+import FormalSystem.Examples.Control.Feedback
+import FormalSystem.Examples.Control.Hierarchy
+
+import FormalSystem.Examples.System.Certified
+import FormalSystem.Examples.System.Dynamic.Async
+import FormalSystem.Examples.System.Dynamic.Certified
+import FormalSystem.Examples.System.Dynamic.Model
 import FormalSystem.Examples.System.Dynamic.Observation
-import FormalSystem.History.Cutover
+import FormalSystem.Examples.System.Management
+import FormalSystem.Examples.System.Observed
+import FormalSystem.Examples.System.Shared
+import FormalSystem.Examples.System.SharedObservation
+
+import FormalSystem.Examples.History.Binding
+import FormalSystem.Examples.History.Bound
 import FormalSystem.Examples.History.Cutover
-import FormalSystem.History.Retained
-import FormalSystem.History.Tracked
+import FormalSystem.Examples.History.Timed
 import FormalSystem.Examples.History.Tracked
+
+import FormalSystem.Examples.Verification.Assessment
+
+import FormalSystem.Examples.Profiles.Operation
+import FormalSystem.Examples.Profiles.Resources
+import FormalSystem.Examples.Profiles.Workflow
+
+import FormalSystem.Examples.Integration.Storage
+import FormalSystem.Examples.Integration.StorageEvidence
