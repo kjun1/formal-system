@@ -46,6 +46,9 @@ import FormalSystem.Core.Category
 import FormalSystem.Examples.Core.Category
 import FormalSystem.Semantics.Institution
 import FormalSystem.Examples.Semantics.Institution
+import FormalSystem.Foundation.Gluing
+import FormalSystem.Structure.Graph
+import FormalSystem.Core.PartGraph
 import FormalSystem.Structure.Pushout
 import FormalSystem.Examples.Structure.Pushout
 import FormalSystem.Semantics.Composition
@@ -82,6 +85,7 @@ import FormalSystem.Examples.Behavior.Category
 import FormalSystem.Behavior.Pushout
 import FormalSystem.Examples.Behavior.Pushout
 import FormalSystem.System.Observed
+import FormalSystem.System.ObservedBinding
 import FormalSystem.Examples.System.Observed
 import FormalSystem.System.SharedObservation
 import FormalSystem.Examples.System.SharedObservation

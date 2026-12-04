@@ -1,5 +1,7 @@
 import FormalSystem.History.Cutover
 import FormalSystem.History.Bound
+import FormalSystem.Core.PartGraph
+import FormalSystem.History.Versioning
 
 set_option warningAsError true
 
@@ -98,41 +100,6 @@ theorem public_run (h : RetainedRun F x w y p) :
 end RetainedRun
 
 end CertifiedFamily
-
-/-- A snapshot-specific binding of an identified Part-of graph to the
-    common Core registry. A local graph is only a selected scope: this
-    does not assert surjectivity over all active Core identities. -/
-structure PartIdentityMap (m : Model) (G : IdentifiedGraph) where
-  individual : G.Vertex → m.Individual
-  relationship : G.Edge → m.Relationship
-
-namespace PartIdentityMap
-
-variable {m : Model} {G : IdentifiedGraph}
-
-structure MatchesAt (b : PartIdentityMap m G) (t : m.Time) : Prop where
-  individualsInjective : Function.Injective b.individual
-  relationshipsInjective : Function.Injective b.relationship
-  activeIndividual : ∀ v, m.individualExists (b.individual v) t
-  activeRelationship : ∀ e, m.relationshipExists (b.relationship e) t
-  partKind : ∀ e, m.kind (b.relationship e) = m.partKind
-  endpoints : ∀ e, m.endpoints (b.relationship e) t =
-    some [(b.individual (G.source e),t),(b.individual (G.target e),t)]
-
-def toPartSlice (b : PartIdentityMap m G) {t : m.Time}
-    (h : b.MatchesAt t) : IdentifiedGraph.Hom G (IdentifiedGraph.partSlice m t) where
-  vertex := b.individual
-  edge e := ⟨(b.relationship e,b.individual (G.source e),b.individual (G.target e)),
-    h.activeRelationship e,h.partKind e,h.endpoints e⟩
-  mapSource := fun _ => rfl
-  mapTarget := fun _ => rfl
-
-theorem part_preserved (b : PartIdentityMap m G) {t : m.Time}
-    (h : b.MatchesAt t) {v w : G.Vertex} (edge : G.adj v w) :
-    m.part t (b.individual v) (b.individual w) :=
-  (IdentifiedGraph.partSlice_adj m t _ _).mp ((b.toPartSlice h).map_adj edge)
-
-end PartIdentityMap
 
 namespace RootedStructure.Retention
 

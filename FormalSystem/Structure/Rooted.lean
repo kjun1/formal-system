@@ -1,4 +1,4 @@
-import FormalSystem.Structure.Pushout
+import FormalSystem.Structure.Graph
 
 set_option warningAsError true
 
